@@ -12,3 +12,6 @@ Ne jamais déposer de clés ou tokens dans GitHub.
 ## État
 Prototype non audité et non testé en production. À tester avec deux comptes fictifs avant de déposer des données personnelles.
 À compléter avant ouverture publique : séparation du couple et récupération/export/suppression de données, validation plus stricte des champs, édition des entrées, tâches structurées, pagination, synchronisation en direct, notifications, tests d'accès croisés, protection anti-abus et audit de sécurité. Les données privées sont isolées par les contrôles serveur ; pas de chiffrement de bout en bout.
+
+## Relance du premier build
+Une fois le dépôt connecté au Worker existant, un nouveau commit sur `main` déclenche le build Cloudflare. Si le site affiche encore Hello World, vérifier Deployments > View Build History et consulter les logs du build avant de modifier les ressources.
