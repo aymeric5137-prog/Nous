@@ -29,5 +29,10 @@
   ],
   "vars": {
     "MAIL_FROM": "noreply@aftech.app"
+  },
+  "assets": {
+    "directory": "./assets",
+    "binding": "AVATARS",
+    "run_worker_first": true
   }
 }
