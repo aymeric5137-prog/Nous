@@ -49,8 +49,9 @@ async function api(req,env,path){
  if(await limited(env,"api:"+ip,300,60000))return fail("Trop de demandes.",429);
  let data={};
  if(method==="POST"&&path!=="/api/photos"){
-  if(Number(req.headers.get("Content-Length")||0)>50000)return fail("Demande trop volumineuse.",413);
-  const raw=await req.text();if(raw.length>50000)return fail("Demande trop volumineuse.",413);
+  const bodyLimit=path==="/api/entries"?500000:50000;
+  if(Number(req.headers.get("Content-Length")||0)>bodyLimit)return fail("Demande trop volumineuse.",413);
+  const raw=await req.text();if(raw.length>bodyLimit)return fail("Demande trop volumineuse.",413);
   try{data=JSON.parse(raw||"{}");if(!data||typeof data!=="object"||Array.isArray(data))return fail("Données invalides.");}catch{return fail("Données invalides.");}
  }
  if(method==="POST"&&path==="/api/register"){
