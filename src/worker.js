@@ -151,7 +151,13 @@ async function api(req,env,path){
   const entries=rows.results.map(r=>({...r,payload:JSON.parse(r.payload)}));
   if(k==="connection"){
    const mine=new Set(entries.filter(e=>e.owner_id===u.id&&e.couple_id&&e.payload.safeType==="game").map(e=>JSON.stringify([e.payload.deck,e.payload.round,e.payload.question])));
-   return json({entries:entries.filter(e=>e.owner_id===u.id||e.payload.safeType!=="game"||mine.has(JSON.stringify([e.payload.deck,e.payload.round,e.payload.question])))});
+   const result=entries.filter(e=>e.owner_id===u.id||(!["limits","preferences"].includes(e.payload.safeType)&&(e.payload.safeType!=="game"||mine.has(JSON.stringify([e.payload.deck,e.payload.round,e.payload.question])))));
+   const choices=["cozy","creative","playful","outside","food","talk","music","relax"];
+   const own=entries.find(e=>e.owner_id===u.id&&!e.couple_id&&e.payload.safeType==="preferences");
+   const other=c?await db(env,"SELECT payload FROM nous_entries WHERE kind='connection' AND owner_id=? AND couple_id IS NULL AND json_extract(payload,'$.safeType')='preferences' ORDER BY created_at DESC LIMIT 1",c.partner_id).first():null;
+   const op=other?JSON.parse(other.payload):null;
+   const common=own?.payload.match===true&&op?.match===true?choices.filter(x=>own.payload.tags?.includes(x)&&op.tags?.includes(x)):[];
+   return json({entries:result,common,matchingReady:own?.payload.match===true&&op?.match===true});
   }
   return json({entries});
  }
@@ -211,6 +217,23 @@ async function api(req,env,path){
   if(data.kind==="connection"&&data.payload.safeType){
    const p=data.payload;
    if(p.safeType==="limits"||p.safeType==="preferences"){if(shared)return fail("Ces données sont personnelles.");}
+   if(p.safeType==="preferences"){
+    if(!Array.isArray(p.tags)||p.tags.length>8||p.tags.some(x=>!["cozy","creative","playful","outside","food","talk","music","relax"].includes(x))||typeof p.match!=="boolean")return fail("Préférences invalides.");
+    await db(env,"DELETE FROM nous_entries WHERE kind='connection' AND owner_id=? AND couple_id IS NULL AND json_extract(payload,'$.safeType')='preferences'",u.id).run();
+   }
+   if(p.safeType==="challenge"){
+    if(!shared||!string(p.text,250))return fail("Défi invalide.");
+   }
+   if(p.safeType==="challengeDone"||p.safeType==="challengeAccept"){
+    if(!shared||!string(p.challengeId,100))return fail("Défi invalide.");
+    const root=await db(env,"SELECT owner_id,payload FROM nous_entries WHERE id=? AND kind='connection' AND couple_id=?",p.challengeId,c.id).first();
+    if(!root||JSON.parse(root.payload).safeType!=="challenge")return fail("Défi introuvable.",404);
+    if(p.safeType==="challengeAccept"&&root.owner_id===u.id)return fail("Tu as déjà proposé ce défi.");
+    const agreed=await db(env,"SELECT id FROM nous_entries WHERE kind='connection' AND couple_id=? AND owner_id=? AND json_extract(payload,'$.safeType')='challengeAccept' AND json_extract(payload,'$.challengeId')=?",c.id,root.owner_id===u.id?c.partner_id:u.id,p.challengeId).first();
+    if(p.safeType==="challengeDone"&&!agreed)return fail("Le défi doit d’abord être accepté.");
+    const old=await db(env,"SELECT id FROM nous_entries WHERE kind='connection' AND couple_id=? AND owner_id=? AND json_extract(payload,'$.safeType')=? AND json_extract(payload,'$.challengeId')=?",c.id,u.id,p.safeType,p.challengeId).first();
+    if(old)return json({id:old.id});
+   }
    if(p.safeType==="game"){
     if(!shared||!["who","prefer","know"].includes(p.deck)||!string(p.question,250)||!string(p.round,100)||!Number.isInteger(p.choice)||p.choice<0||p.choice>3)return fail("Réponse de jeu invalide.");
     const old=await db(env,"SELECT id FROM nous_entries WHERE kind='connection' AND couple_id=? AND owner_id=? AND json_extract(payload,'$.safeType')='game' AND json_extract(payload,'$.round')=? AND json_extract(payload,'$.deck')=? AND json_extract(payload,'$.question')=?",c.id,u.id,p.round,p.deck,p.question).first();
