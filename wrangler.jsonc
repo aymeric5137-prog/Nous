@@ -1,0 +1,33 @@
+{
+  "name": "nous",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-05",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "nous.aftech.app",
+      "custom_domain": true
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nous-db",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "PHOTOS",
+      "bucket_name": "nous-photos"
+    }
+  ],
+  "send_email": [
+    {
+      "name": "EMAIL"
+    }
+  ],
+  "vars": {
+    "MAIL_FROM": "noreply@aftech.app"
+  }
+}
