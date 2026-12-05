@@ -148,7 +148,12 @@ async function api(req,env,path){
   const k=new URL(req.url).searchParams.get("kind");
   if(!kinds.has(k))return fail("Module invalide.");
   const rows=await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind=? AND (owner_id=? AND couple_id IS NULL OR couple_id=?) ORDER BY created_at DESC LIMIT 200",k,u.id,c?.id||"").all();
-  return json({entries:rows.results.map(r=>({...r,payload:JSON.parse(r.payload)}))});
+  const entries=rows.results.map(r=>({...r,payload:JSON.parse(r.payload)}));
+  if(k==="connection"){
+   const mine=new Set(entries.filter(e=>e.owner_id===u.id&&e.couple_id&&e.payload.safeType==="game").map(e=>JSON.stringify([e.payload.deck,e.payload.round,e.payload.question])));
+   return json({entries:entries.filter(e=>e.owner_id===u.id||e.payload.safeType!=="game"||mine.has(JSON.stringify([e.payload.deck,e.payload.round,e.payload.question])))});
+  }
+  return json({entries});
  }
  if(method==="POST"&&path==="/api/entries"){
   if(!kinds.has(data.kind)||!data.payload||typeof data.payload!=="object"||Array.isArray(data.payload)||JSON.stringify(data.payload).length>(data.kind==="journal"?120000:12000))return fail("Données invalides.");
@@ -202,6 +207,15 @@ async function api(req,env,path){
    const existing=await db(env,"SELECT id,payload FROM nous_entries WHERE kind='shopping' AND ((?=0 AND owner_id=? AND couple_id IS NULL) OR (?=1 AND couple_id=?))",shared?1:0,u.id,shared?1:0,shared?c.id:"").all();
    const same=existing.results.find(e=>{let q=JSON.parse(e.payload);return !q.itemId&&q.text&&norm(q.text)===norm(p.text)});
    if(same){let q=JSON.parse(same.payload);if(q.checked){q.checked=false;await db(env,"UPDATE nous_entries SET payload=?,updated_at=? WHERE id=?",JSON.stringify(q),now,same.id).run()}return json({id:same.id});}
+  }
+  if(data.kind==="connection"&&data.payload.safeType){
+   const p=data.payload;
+   if(p.safeType==="limits"||p.safeType==="preferences"){if(shared)return fail("Ces données sont personnelles.");}
+   if(p.safeType==="game"){
+    if(!shared||!["who","prefer","know"].includes(p.deck)||!string(p.question,250)||!string(p.round,100)||!Number.isInteger(p.choice)||p.choice<0||p.choice>3)return fail("Réponse de jeu invalide.");
+    const old=await db(env,"SELECT id FROM nous_entries WHERE kind='connection' AND couple_id=? AND owner_id=? AND json_extract(payload,'$.safeType')='game' AND json_extract(payload,'$.round')=? AND json_extract(payload,'$.deck')=? AND json_extract(payload,'$.question')=?",c.id,u.id,p.round,p.deck,p.question).first();
+    if(old)return fail("Tu as déjà répondu à cette carte.");
+   }
   }
   const id=crypto.randomUUID();
   await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",id,u.id,shared?c.id:null,data.kind,JSON.stringify(data.payload),now,now).run();
