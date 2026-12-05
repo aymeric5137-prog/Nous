@@ -3,7 +3,7 @@ import { app } from "./app.js";
 const ORIGIN = "https://nous.aftech.app";
 const encoder = new TextEncoder();
 const DAY = 86400000;
-const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","appearance","attentionprefs","weatherprefs","familymember","shiftmodel","relay","relayreply"]);
+const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","appearance","attentionprefs","weatherprefs","familymember","shiftmodel","relay","relayreply","companion"]);
 const random = () => [...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,"0")).join("");
 const hex = x => [...new Uint8Array(x)].map(b=>b.toString(16).padStart(2,"0")).join("");
 const hash = async x => hex(await crypto.subtle.digest("SHA-256",encoder.encode(x)));
@@ -144,6 +144,10 @@ async function api(req,env,path){
   // Désassociation à implémenter avec politique d'export et d'effacement avant mise en production.
   return fail("La désassociation n’est pas encore disponible.",501);
  }
+ if(method==="GET"&&path==="/api/companion-partner"){
+ if(!c)return json({companion:null});let row=await db(env,"SELECT payload FROM nous_entries WHERE kind='companion' AND owner_id=? AND couple_id IS NULL ORDER BY created_at DESC LIMIT 1",c.partner_id).first();let p=row?JSON.parse(row.payload):null;
+ if(!p||p.share!==true||p.couple!==c.id)return json({companion:null});return json({companion:{name:p.name,shape:p.shape,color:p.color,eyes:p.eyes,accessories:p.accessories}});
+ }
  if(method==="GET"&&path==="/api/attention"){
  if(!c)return json({suggestion:null});
  const get=async k=>{let row=await db(env,"SELECT payload FROM nous_entries WHERE owner_id=? AND couple_id IS NULL AND kind=? ORDER BY created_at DESC LIMIT 1",c.partner_id,k).first();return row?JSON.parse(row.payload):null};
@@ -174,7 +178,9 @@ async function api(req,env,path){
  if(method==="POST"&&path==="/api/entries"){
   if(!kinds.has(data.kind)||!data.payload||typeof data.payload!=="object"||Array.isArray(data.payload)||JSON.stringify(data.payload).length>(data.kind==="journal"?120000:12000))return fail("Données invalides.");
   const shared=data.shared===true;
-  if(["cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","appearance","attentionprefs","weatherprefs","shiftmodel"].includes(data.kind)&&shared)return fail("Ces données sont personnelles.");
+ if(data.kind==="companion"){let p=data.payload;if(typeof p.name!=="string"||p.name.length>30||!["blob","round","pear","ears"].includes(p.shape)||!/^#[0-9a-f]{6}$/i.test(p.color)||!["happy","round","sleepy"].includes(p.eyes)||!Array.isArray(p.accessories)||p.accessories.length>3||p.accessories.some(x=>typeof x!=="string"||x.length>24)||typeof p.share!=="boolean")return fail("Compagnon invalide.");p.couple=p.share&&c?c.id:null;}
+ 
+  if(["cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","appearance","attentionprefs","weatherprefs","shiftmodel","companion"].includes(data.kind)&&shared)return fail("Ces données sont personnelles.");
   if(data.kind==="medtake"&&(!Number.isFinite(Date.parse(data.payload.takenAt))||Date.parse(data.payload.takenAt)>Date.now()+60000||typeof data.payload.name!=="string"||!data.payload.name.trim()||typeof data.payload.dose!=="string"||!data.payload.dose.trim()))return fail("Prise invalide.");
   if(shared&&!c)return fail("Associe ton partenaire d’abord.");
   if(data.kind==="message"&&!shared)return fail("La messagerie nécessite un partenaire.");
