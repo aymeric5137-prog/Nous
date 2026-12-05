@@ -200,11 +200,20 @@ async function api(req,env,path){
  }
  return fail("Page introuvable.",404);
 }
+function pngIcon(n){
+ const bytes=new Uint8Array(n*(1+n*3));let k=0;
+ for(let y=0;y<n;y++){bytes[k++]=0;for(let x=0;x<n;x++){let a=(x+.5)/n*3-1.5,b=1.35-(y+.5)/n*3;let heart=(a*a+b*b-1)**3-a*a*b*b*b<=0;bytes[k++]=heart?250:135;bytes[k++]=heart?243:75;bytes[k++]=heart?238:89}}
+ const u32=v=>[(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255];
+ const chunk=(name,data)=>{let t=Array.from(name,c=>c.charCodeAt(0)),crc=0xffffffff;for(const b of [...t,...data]){crc^=b;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}return [...u32(data.length),...t,...data,...u32((crc^0xffffffff)>>>0)]};
+ let z=[0x78,0x01],a=1,b=0;for(let i=0;i<bytes.length;i+=65535){let part=bytes.subarray(i,i+65535),l=part.length;z.push(i+l===bytes.length?1:0,l&255,l>>>8,(~l)&255,((~l)>>>8)&255);for(const v of part){z.push(v);a=(a+v)%65521;b=(b+a)%65521}}z.push(...u32((b<<16)|a));
+ return new Uint8Array([137,80,78,71,13,10,26,10,...chunk("IHDR",[...u32(n),...u32(n),8,2,0,0,0]),...chunk("IDAT",z),...chunk("IEND",[])]);
+}
 export default {async fetch(req,env){
  const path=new URL(req.url).pathname;
  try{
   if(path.startsWith("/api/"))return await api(req,env,path);
-  if(path==="/manifest.webmanifest")return json({name:"NOUS",short_name:"NOUS",start_url:"/",display:"standalone",background_color:"#faf3ee",theme_color:"#874b59",icons:[{src:"/icon.svg",sizes:"any",type:"image/svg+xml",purpose:"any"}]});
+  if(path==="/manifest.webmanifest")return new Response(JSON.stringify({id:"/",name:"NOUS — Notre vie, notre équilibre, nos projets",short_name:"NOUS",lang:"fr",start_url:"/",scope:"/",display:"standalone",background_color:"#faf3ee",theme_color:"#874b59",icons:[{src:"/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},{src:"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any maskable"}]}),{headers:{"Content-Type":"application/manifest+json","Cache-Control":"no-cache"}});
+  if(path==="/icon-192.png"||path==="/icon-512.png")return new Response(pngIcon(path.includes("192")?192:512),{headers:{"Content-Type":"image/png","Cache-Control":"public, max-age=86400"}});
   if(path==="/icon.svg")return new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#874b59"/><path d="M96 143 44 91C10 55 58 17 96 60c38-43 86-5 52 31Z" fill="#faf3ee"/></svg>',{headers:{"Content-Type":"image/svg+xml"}});
   if(path==="/sw.js")return new Response("self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',()=>{});",{headers:{"Content-Type":"text/javascript","Cache-Control":"no-cache"}});
   if(path!=="/")return new Response("Introuvable",{status:404});
