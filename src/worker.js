@@ -309,6 +309,10 @@ export default {async fetch(req,env){
  const path=new URL(req.url).pathname;
  try{
   if(path.startsWith("/api/"))return await api(req,env,path);
+  if(path==="/sport-portraits.jpg"){
+   try{const img=await fetch("https://raw.githubusercontent.com/aymeric5137-prog/Nous/main/assets/sport-portraits.jpg",{redirect:"error",cf:{cacheTtl:3600,cacheEverything:true}});if(img.ok&&img.headers.get("content-type")?.includes("image/"))return new Response(img.body,{headers:{"Content-Type":"image/jpeg","Cache-Control":"public, max-age=3600","X-Content-Type-Options":"nosniff"}})}catch{}
+   return new Response("Illustrations indisponibles",{status:404,headers:{"Cache-Control":"no-store"}});
+  }
   if(path==="/manifest.webmanifest")return new Response(JSON.stringify({id:"/",name:"NOUS — Notre vie, notre équilibre, nos projets",short_name:"NOUS",lang:"fr",start_url:"/",scope:"/",display:"standalone",background_color:"#faf3ee",theme_color:"#874b59",icons:[{src:"/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},{src:"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any maskable"}]}),{headers:{"Content-Type":"application/manifest+json","Cache-Control":"no-cache"}});
   if(path==="/icon-192.png"||path==="/icon-512.png")return new Response(pngIcon(path.includes("192")?192:512),{headers:{"Content-Type":"image/png","Cache-Control":"public, max-age=86400"}});
   if(path==="/icon.svg")return new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#874b59"/><path d="M96 143 44 91C10 55 58 17 96 60c38-43 86-5 52 31Z" fill="#faf3ee"/></svg>',{headers:{"Content-Type":"image/svg+xml"}});
