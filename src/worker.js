@@ -160,6 +160,30 @@ async function api(req,env,path){
   if(data.kind==="message"&&!shared)return fail("La messagerie nécessite un partenaire.");
   if(data.kind==="global"&&(!Number.isInteger(data.payload.level)||data.payload.level<0||data.payload.level>4))return fail("Niveau invalide.");
   if(data.kind==="battery"&&(!Array.isArray(data.payload.levels)||data.payload.levels.length!==4||data.payload.levels.some(x=>!Number.isInteger(x)||x<0||x>100)))return fail("Niveaux invalides.");
+  if(data.kind==="task"&&data.payload.taskId){
+   const p=data.payload;
+   if(!string(p.taskId,100)||!["take","done"].includes(p.action)||typeof p.day!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(p.day))return fail("Action invalide.");
+   const root=await db(env,"SELECT owner_id,couple_id,payload FROM nous_entries WHERE id=? AND kind='task'",p.taskId).first();
+   if(!root||JSON.parse(root.payload).taskId|| (shared?root.couple_id!==c.id:root.couple_id!==null||root.owner_id!==u.id))return fail("Tâche introuvable.",404);
+   if(p.action==="take"&&!shared)return fail("Le relais nécessite un partenaire.");
+  }
+  if(data.kind==="task"&&!data.payload.taskId&&data.payload.assignee!==undefined){
+   const p=data.payload;
+   if(![u.id,...(shared?[c.partner_id,"together","any"]:[])].includes(p.assignee)||!["none","daily","weekly"].includes(p.repeat)||!["do","think"].includes(p.type)||!string(p.text,160))return fail("Tâche invalide.");
+  }
+  if(data.kind==="council"&&data.payload.topicId){
+   const p=data.payload;
+   if(!string(p.topicId,100)||!["comment","proposal","accept"].includes(p.type))return fail("Action invalide.");
+   const root=await db(env,"SELECT owner_id,couple_id,payload FROM nous_entries WHERE id=? AND kind='council'",p.topicId).first();
+   if(!root||JSON.parse(root.payload).topicId||(shared?root.couple_id!==c.id:root.couple_id!==null||root.owner_id!==u.id))return fail("Sujet introuvable.",404);
+   if(p.type==="accept"){
+    if(!shared||!string(p.proposalId,100))return fail("Accord invalide.");
+    const proposal=await db(env,"SELECT owner_id,payload FROM nous_entries WHERE id=? AND kind='council' AND couple_id=?",p.proposalId,c.id).first();
+    if(!proposal||proposal.owner_id===u.id)return fail("Accord invalide.");
+    const q=JSON.parse(proposal.payload);
+    if(q.type!=="proposal"||q.topicId!==p.topicId)return fail("Accord invalide.");
+   }else if(!string(p.text,2000))return fail("Texte invalide.");
+  }
   const id=crypto.randomUUID();
   await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",id,u.id,shared?c.id:null,data.kind,JSON.stringify(data.payload),now,now).run();
   return json({id},201);
