@@ -3,7 +3,7 @@ import { app } from "./app.js";
 const ORIGIN = "https://nous.aftech.app";
 const encoder = new TextEncoder();
 const DAY = 86400000;
-const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz"]);
+const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","appearance","attentionprefs","weatherprefs","familymember","shiftmodel","relay","relayreply"]);
 const random = () => [...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,"0")).join("");
 const hex = x => [...new Uint8Array(x)].map(b=>b.toString(16).padStart(2,"0")).join("");
 const hash = async x => hex(await crypto.subtle.digest("SHA-256",encoder.encode(x)));
@@ -144,6 +144,27 @@ async function api(req,env,path){
   // Désassociation à implémenter avec politique d'export et d'effacement avant mise en production.
   return fail("La désassociation n’est pas encore disponible.",501);
  }
+ if(method==="GET"&&path==="/api/attention"){
+ if(!c)return json({suggestion:null});
+ const get=async k=>{let row=await db(env,"SELECT payload FROM nous_entries WHERE owner_id=? AND couple_id IS NULL AND kind=? ORDER BY created_at DESC LIMIT 1",c.partner_id,k).first();return row?JSON.parse(row.payload):null};
+ const prefs=await get("attentionprefs");if(!prefs||prefs.couple!==c.id||!prefs.enabled)return json({suggestion:null});
+ const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(now));
+ const rows=await db(env,"SELECT payload FROM nous_entries WHERE owner_id=? AND couple_id IS NULL AND kind='cycleday' ORDER BY created_at DESC LIMIT 200",c.partner_id).all();
+ const days=new Map();for(let r of rows.results){let p=JSON.parse(r.payload);if(!days.has(p.day))days.set(p.day,p)}
+ let day=days.get(today),previous=new Date(today+"T12:00:00Z");previous.setUTCDate(previous.getUTCDate()-1);
+ let reason=day?.period?(!days.get(previous.toISOString().slice(0,10))?.period?"Début des règles renseigné":"Règles renseignées"):day?.symptoms?.includes("Migraine")?"Migraine renseignée":null;
+ let type=day?.period?"period":reason?"symptom":null;
+ if(!reason){let p=await get("cyclepref");if(p&&!p.irregular&&Number.isInteger(p.length)&&p.length>=15&&p.length<=60&&p.start){let starts=[p.start,...[...days].filter(([d,x])=>x.period&&!days.get(new Date(Date.parse(d+"T12:00:00Z")-DAY).toISOString().slice(0,10))?.period).map(([d])=>d)].filter(d=>d<=today).sort();let last=starts.at(-1),delta=Math.round((Date.parse(today)-Date.parse(last))/DAY);if(delta>=0&&delta<=p.length&&p.length-delta<=3){reason="Prochaines règles estimées";type="estimate"}else if(delta>=0&&delta<=p.length&&Math.abs(delta-(p.length-14))<=1){reason="Ovulation estimée (incertaine)";type="estimate"}}}
+ if(!reason)return json({suggestion:null});if(type==="period"&&!prefs.period||type==="symptom"&&!prefs.symptom||type==="estimate"&&!prefs.estimate){if(!prefs.discreet)return json({suggestion:null});reason=null}
+ let comfort=prefs.comfort===true?await get("happiness"):null;
+ let choices=Array.isArray(comfort?.comforts)?comfort.comforts.filter(x=>typeof x==="string").slice(0,60):[];
+ return json({suggestion:{reason,text:choices.length?"Et si tu lui proposais : "+choices[Math.floor(now/DAY)%choices.length]+" ?":"Propose un petit coup de main ou un moment de calme, selon ses envies."}});
+ }
+ if(method==="GET"&&path==="/api/weather"){
+ const q=new URL(req.url).searchParams.get("city")||"";if(!string(q,100))return fail("Indique une commune.");
+ try{const geo=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=5&language=fr&format=json&countryCode=FR");if(!geo.ok)return fail("Météo indisponible.",503);let places=(await geo.json()).results||[];if(!places.length)return fail("Commune introuvable.",404);
+ let p=places[0];const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+p.latitude+"&longitude="+p.longitude+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FParis&forecast_days=7");if(!r.ok)return fail("Météo indisponible.",503);let d=(await r.json()).daily;return json({place:p.name+", "+(p.admin1||"France"),days:d.time.map((day,i)=>({day,min:d.temperature_2m_min[i],max:d.temperature_2m_max[i],rain:d.precipitation_probability_max[i],wind:d.wind_speed_10m_max[i],code:d.weather_code[i]}))})}catch{return fail("Météo indisponible.",503)}
+ }
  if(method==="GET"&&path==="/api/entries"){
   const k=new URL(req.url).searchParams.get("kind");
   if(!kinds.has(k))return fail("Module invalide.");
@@ -153,7 +174,7 @@ async function api(req,env,path){
  if(method==="POST"&&path==="/api/entries"){
   if(!kinds.has(data.kind)||!data.payload||typeof data.payload!=="object"||Array.isArray(data.payload)||JSON.stringify(data.payload).length>(data.kind==="journal"?120000:12000))return fail("Données invalides.");
   const shared=data.shared===true;
-  if(["cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz"].includes(data.kind)&&shared)return fail("Ces données sont personnelles.");
+  if(["cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","appearance","attentionprefs","weatherprefs","shiftmodel"].includes(data.kind)&&shared)return fail("Ces données sont personnelles.");
   if(data.kind==="medtake"&&(!Number.isFinite(Date.parse(data.payload.takenAt))||Date.parse(data.payload.takenAt)>Date.now()+60000||typeof data.payload.name!=="string"||!data.payload.name.trim()||typeof data.payload.dose!=="string"||!data.payload.dose.trim()))return fail("Prise invalide.");
   if(shared&&!c)return fail("Associe ton partenaire d’abord.");
   if(data.kind==="message"&&!shared)return fail("La messagerie nécessite un partenaire.");
@@ -162,6 +183,11 @@ async function api(req,env,path){
   const id=crypto.randomUUID();
   await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",id,u.id,shared?c.id:null,data.kind,JSON.stringify(data.payload),now,now).run();
   return json({id},201);
+ }
+ if(method==="POST"&&path.startsWith("/api/event-update/")){
+ const id=path.split("/").pop();let row=await db(env,"SELECT id,owner_id,couple_id FROM nous_entries WHERE id=? AND kind='event'",id).first();if(!row||row.owner_id!==u.id&&(!c||row.couple_id!==c.id))return fail("Événement inaccessible.",403);
+ let p=data.payload;if(!p||!string(p.title,120)||!string(p.day,10)||JSON.stringify(p).length>12000)return fail("Événement invalide.");
+ await db(env,"UPDATE nous_entries SET payload=?,updated_at=? WHERE id=?",JSON.stringify(p),now,id).run();return json({ok:true});
  }
  if(method==="DELETE"&&path.startsWith("/api/entries/")){
   await db(env,"DELETE FROM nous_entries WHERE id=? AND owner_id=?",path.slice(13),u.id).run();
