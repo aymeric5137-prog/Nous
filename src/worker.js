@@ -3,7 +3,7 @@ import { app } from "./app.js";
 const ORIGIN = "https://nous.aftech.app";
 const encoder = new TextEncoder();
 const DAY = 86400000;
-const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing"]);
+const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global"]);
 const random = () => [...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,"0")).join("");
 const hex = x => [...new Uint8Array(x)].map(b=>b.toString(16).padStart(2,"0")).join("");
 const hash = async x => hex(await crypto.subtle.digest("SHA-256",encoder.encode(x)));
@@ -154,6 +154,7 @@ async function api(req,env,path){
   const shared=data.shared===true;
   if(shared&&!c)return fail("Associe ton partenaire d’abord.");
   if(data.kind==="message"&&!shared)return fail("La messagerie nécessite un partenaire.");
+  if(data.kind==="global"&&(!Number.isInteger(data.payload.level)||data.payload.level<0||data.payload.level>4))return fail("Niveau invalide.");
   if(data.kind==="battery"&&(!Array.isArray(data.payload.levels)||data.payload.levels.length!==4||data.payload.levels.some(x=>!Number.isInteger(x)||x<0||x>100)))return fail("Niveaux invalides.");
   const id=crypto.randomUUID();
   await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",id,u.id,shared?c.id:null,data.kind,JSON.stringify(data.payload),now,now).run();
