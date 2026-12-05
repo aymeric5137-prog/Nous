@@ -151,7 +151,7 @@ async function api(req,env,path){
   const entries=rows.results.map(r=>({...r,payload:JSON.parse(r.payload)}));
   if(k==="connection"){
    const mine=new Set(entries.filter(e=>e.owner_id===u.id&&e.couple_id&&e.payload.safeType==="game").map(e=>JSON.stringify([e.payload.deck,e.payload.round,e.payload.question])));
-   const result=entries.filter(e=>e.owner_id===u.id||(!["limits","preferences"].includes(e.payload.safeType)&&(e.payload.safeType!=="game"||mine.has(JSON.stringify([e.payload.deck,e.payload.round,e.payload.question])))));
+   const result=entries.filter(e=>e.owner_id===u.id||(!["limits","preferences"].includes(e.payload.safeType)&&(e.payload.safeType!=="game"||mine.has(JSON.stringify([e.payload.deck,e.payload.round,e.payload.question])))&&(e.payload.safeType!=="gift"||!e.payload.deliverAt||Date.parse(e.payload.deliverAt)<=Date.now())));
    const choices=["cozy","creative","playful","outside","food","talk","music","relax"];
    const own=entries.find(e=>e.owner_id===u.id&&!e.couple_id&&e.payload.safeType==="preferences");
    const other=c?await db(env,"SELECT payload FROM nous_entries WHERE kind='connection' AND owner_id=? AND couple_id IS NULL AND json_extract(payload,'$.safeType')='preferences' ORDER BY created_at DESC LIMIT 1",c.partner_id).first():null;
@@ -232,6 +232,18 @@ async function api(req,env,path){
     const agreed=await db(env,"SELECT id FROM nous_entries WHERE kind='connection' AND couple_id=? AND owner_id=? AND json_extract(payload,'$.safeType')='challengeAccept' AND json_extract(payload,'$.challengeId')=?",c.id,root.owner_id===u.id?c.partner_id:u.id,p.challengeId).first();
     if(p.safeType==="challengeDone"&&!agreed)return fail("Le défi doit d’abord être accepté.");
     const old=await db(env,"SELECT id FROM nous_entries WHERE kind='connection' AND couple_id=? AND owner_id=? AND json_extract(payload,'$.safeType')=? AND json_extract(payload,'$.challengeId')=?",c.id,u.id,p.safeType,p.challengeId).first();
+    if(old)return json({id:old.id});
+   }
+   if(p.safeType==="gift"){
+    if(!shared||!["note","coupon"].includes(p.giftType)||!string(p.text,1000)||typeof p.deliverAt!=="string"||(p.deliverAt&&(!Number.isFinite(Date.parse(p.deliverAt))||Date.parse(p.deliverAt)>Date.now()+366*DAY)))return fail("Attention invalide.");
+   }
+   if(p.safeType==="giftUsed"){
+    if(!shared||!string(p.giftId,100))return fail("Bon invalide.");
+    const root=await db(env,"SELECT owner_id,payload FROM nous_entries WHERE id=? AND kind='connection' AND couple_id=?",p.giftId,c.id).first();
+    if(!root||root.owner_id===u.id)return fail("Bon introuvable.",404);
+    const gift=JSON.parse(root.payload);
+    if(gift.safeType!=="gift"||gift.giftType!=="coupon"||(gift.deliverAt&&Date.parse(gift.deliverAt)>Date.now()))return fail("Bon indisponible.");
+    const old=await db(env,"SELECT id FROM nous_entries WHERE kind='connection' AND couple_id=? AND owner_id=? AND json_extract(payload,'$.safeType')='giftUsed' AND json_extract(payload,'$.giftId')=?",c.id,u.id,p.giftId).first();
     if(old)return json({id:old.id});
    }
    if(p.safeType==="game"){
