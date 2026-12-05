@@ -1,0 +1,13 @@
+import {execFileSync} from "node:child_process";
+import {readFileSync,writeFileSync} from "node:fs";
+const cli="node_modules/wrangler/bin/wrangler.js";
+const run=(args,opts={})=>execFileSync(process.execPath,[cli,...args],opts);
+const cfg=JSON.parse(readFileSync("wrangler.jsonc","utf8"));
+const result=JSON.parse(run(["d1","list","--json"],{encoding:"utf8"}));
+const database=result.find(x=>x.name==="nous-db");
+const id=database?.uuid||database?.id;
+if(!id||!/^[-a-f0-9]{36}$/i.test(id))throw Error("Base existante nous-db introuvable. Aucun déploiement effectué.");
+cfg.d1_databases[0].database_id=id;
+writeFileSync("wrangler.jsonc",JSON.stringify(cfg,null,2));
+run(["d1","migrations","apply","DB","--remote"],{stdio:"inherit"});
+run(["deploy"],{stdio:"inherit"});
