@@ -21,7 +21,7 @@ const safeEmail=x=>String(x||"").trim().toLowerCase();
 const db=(env,q,...args)=>env.DB.prepare(q).bind(...args);
 async function limited(env,key,limit,period){
  const now=Date.now(),bucket=await hash(key);
- const row=await db(env,"INSERT INTO rate_limits(bucket,hits,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=CASE WHEN expires_at<=? THEN 1 ELSE hits+1 END, expires_at=CASE WHEN expires_at<=? THEN excluded.expires_at ELSE expires_at END RETURNING hits",bucket,now+period,now,now).first();
+ const row=await db(env,"INSERT INTO nous_rate_limits(bucket,hits,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=CASE WHEN expires_at<=? THEN 1 ELSE hits+1 END, expires_at=CASE WHEN expires_at<=? THEN excluded.expires_at ELSE expires_at END RETURNING hits",bucket,now+period,now,now).first();
  return row.hits>limit;
 }
 async function mail(env,to,subject,text){
@@ -30,16 +30,16 @@ async function mail(env,to,subject,text){
 }
 async function issueToken(env,user,purpose){
  const token=random(),ttl=purpose==="verify"?DAY:30*60000;
- await db(env,"INSERT INTO auth_tokens(token_hash,user_id,purpose,expires_at) VALUES(?,?,?,?)",await hash(token),user,purpose,Date.now()+ttl).run();
+ await db(env,"INSERT INTO nous_auth_tokens(token_hash,user_id,purpose,expires_at) VALUES(?,?,?,?)",await hash(token),user,purpose,Date.now()+ttl).run();
  return token;
 }
 async function getUser(req,env){
  const t=req.headers.get("Cookie")?.match(/(?:^|; )nous_session=([a-f0-9]{64})(?:;|$)/)?.[1];
  if(!t)return null;
- return db(env,"SELECT u.id,u.email,u.name,u.nickname FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.verified=1",await hash(t),Date.now()).first();
+ return db(env,"SELECT u.id,u.email,u.name,u.nickname FROM nous_sessions s JOIN nous_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.verified=1",await hash(t),Date.now()).first();
 }
 async function couple(env,id){
- return db(env,"SELECT c.id, u.id AS partner_id,u.name AS partner_name,u.nickname AS partner_nickname FROM couples c JOIN users u ON u.id=CASE WHEN c.a=? THEN c.b ELSE c.a END WHERE c.a=? OR c.b=?",id,id,id).first();
+ return db(env,"SELECT c.id, u.id AS partner_id,u.name AS partner_name,u.nickname AS partner_nickname FROM nous_couples c JOIN nous_users u ON u.id=CASE WHEN c.a=? THEN c.b ELSE c.a END WHERE c.a=? OR c.b=?",id,id,id).first();
 }
 async function api(req,env,path){
  if(!env.DB)return fail("Base de données non configurée.",503);
@@ -57,9 +57,9 @@ async function api(req,env,path){
   const email=safeEmail(data.email);
   if(!emailValid(email)||!string(data.name,60)||typeof data.password!=="string"||data.password.length<12||data.password.length>128)return fail("Nom, adresse email et mot de passe de 12 caractères minimum requis.");
   if(await limited(env,"register:"+ip,5,3600000)||await limited(env,"mail:"+email,3,3600000))return fail("Réessaie plus tard.",429);
-  if(!await db(env,"SELECT id FROM users WHERE email=?",email).first()){
+  if(!await db(env,"SELECT id FROM nous_users WHERE email=?",email).first()){
    const id=crypto.randomUUID(),salt=random();
-   await db(env,"INSERT INTO users(id,email,name,salt,password_hash,created_at) VALUES(?,?,?,?,?,?)",id,email,data.name.trim(),salt,await passwordHash(data.password,salt),now).run();
+   await db(env,"INSERT INTO nous_users(id,email,name,salt,password_hash,created_at) VALUES(?,?,?,?,?,?)",id,email,data.name.trim(),salt,await passwordHash(data.password,salt),now).run();
    const token=await issueToken(env,id,"verify");
    await mail(env,email,"Bienvenue dans NOUS","Vérifie ton adresse : "+ORIGIN+"/#verify="+token);
   }
@@ -68,7 +68,7 @@ async function api(req,env,path){
  if(method==="POST"&&["/api/resend","/api/forgot"].includes(path)){
   const email=safeEmail(data.email);if(!emailValid(email))return fail("Email invalide.");
   if(await limited(env,"mail:"+email,3,3600000)||await limited(env,"recovery:"+ip,8,3600000))return fail("Réessaie plus tard.",429);
-  const user=await db(env,"SELECT id,verified FROM users WHERE email=?",email).first();
+  const user=await db(env,"SELECT id,verified FROM nous_users WHERE email=?",email).first();
   const purpose=path==="/api/resend"?"verify":"reset";
   if(user&&((purpose==="verify"&&!user.verified)||(purpose==="reset"&&user.verified))){
    const token=await issueToken(env,user.id,purpose);
@@ -81,14 +81,14 @@ async function api(req,env,path){
   if(typeof data.token!=="string"||!/^[a-f0-9]{64}$/.test(data.token))return fail("Lien invalide.");
   if(purpose==="reset"&&(typeof data.password!=="string"||data.password.length<12||data.password.length>128))return fail("12 caractères minimum.");
   const th=await hash(data.token);
-  const token=await db(env,"SELECT user_id FROM auth_tokens WHERE token_hash=? AND purpose=? AND expires_at>?",th,purpose,now).first();
+  const token=await db(env,"SELECT user_id FROM nous_auth_tokens WHERE token_hash=? AND purpose=? AND expires_at>?",th,purpose,now).first();
   if(!token)return fail("Lien expiré ou invalide.");
-  const consume=await db(env,"DELETE FROM auth_tokens WHERE token_hash=? AND expires_at>? RETURNING user_id",th,now).first();
+  const consume=await db(env,"DELETE FROM nous_auth_tokens WHERE token_hash=? AND expires_at>? RETURNING user_id",th,now).first();
   if(!consume)return fail("Lien déjà utilisé.");
-  if(purpose==="verify")await db(env,"UPDATE users SET verified=1 WHERE id=?",token.user_id).run();
+  if(purpose==="verify")await db(env,"UPDATE nous_users SET verified=1 WHERE id=?",token.user_id).run();
   else{
    const salt=random(),ph=await passwordHash(data.password,salt);
-   await env.DB.batch([db(env,"UPDATE users SET salt=?,password_hash=? WHERE id=?",salt,ph,token.user_id),db(env,"DELETE FROM sessions WHERE user_id=?",token.user_id),db(env,"DELETE FROM auth_tokens WHERE user_id=? AND purpose='reset'",token.user_id)]);
+   await env.DB.batch([db(env,"UPDATE nous_users SET salt=?,password_hash=? WHERE id=?",salt,ph,token.user_id),db(env,"DELETE FROM nous_sessions WHERE user_id=?",token.user_id),db(env,"DELETE FROM nous_auth_tokens WHERE user_id=? AND purpose='reset'",token.user_id)]);
   }
   return json({ok:true});
  }
@@ -96,12 +96,12 @@ async function api(req,env,path){
   const email=safeEmail(data.email);
   if(!emailValid(email)||typeof data.password!=="string"||data.password.length>128)return fail("Identifiants invalides.",401);
   if(await limited(env,"login:"+email,10,900000)||await limited(env,"login-ip:"+ip,30,900000))return fail("Trop de tentatives.",429);
-  const u=await db(env,"SELECT id,salt,password_hash,verified FROM users WHERE email=?",email).first();
+  const u=await db(env,"SELECT id,salt,password_hash,verified FROM nous_users WHERE email=?",email).first();
   const test=await passwordHash(data.password,u?.salt||"0".repeat(64));
   if(!u||!equal(test,u.password_hash))return fail("Identifiants invalides.",401);
   if(!u.verified)return fail("Vérifie ton adresse email avant de te connecter.",403);
   const token=random();
-  await db(env,"INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,?)",await hash(token),u.id,now+30*DAY).run();
+  await db(env,"INSERT INTO nous_sessions(token_hash,user_id,expires_at) VALUES(?,?,?)",await hash(token),u.id,now+30*DAY).run();
   return json({ok:true},200,{"Set-Cookie":cookie(token,30*86400)});
  }
  const u=await getUser(req,env);if(!u)return fail("Connexion requise.",401);
@@ -109,12 +109,12 @@ async function api(req,env,path){
  if(method==="GET"&&path==="/api/me")return json({user:u,couple:c});
  if(method==="POST"&&path==="/api/logout"){
   const t=req.headers.get("Cookie").match(/nous_session=([a-f0-9]{64})/)[1];
-  await db(env,"DELETE FROM sessions WHERE token_hash=?",await hash(t)).run();
+  await db(env,"DELETE FROM nous_sessions WHERE token_hash=?",await hash(t)).run();
   return json({ok:true},200,{"Set-Cookie":cookie("",0)});
  }
  if(method==="POST"&&path==="/api/profile"){
   if(!string(data.name,60)||typeof data.nickname!=="string"||data.nickname.length>60)return fail("Profil invalide.");
-  await db(env,"UPDATE users SET name=?,nickname=? WHERE id=?",data.name.trim(),data.nickname.trim(),u.id).run();
+  await db(env,"UPDATE nous_users SET name=?,nickname=? WHERE id=?",data.name.trim(),data.nickname.trim(),u.id).run();
   return json({ok:true});
  }
  if(method==="POST"&&path==="/api/invite"){
@@ -123,7 +123,7 @@ async function api(req,env,path){
   if(!emailValid(email)||email===u.email)return fail("Adresse du partenaire invalide.");
   if(await limited(env,"invite:"+u.id,5,DAY))return fail("Limite d’invitations atteinte.",429);
   const token=random();
-  await db(env,"INSERT INTO invitations(token_hash,sender,target_email,expires_at) VALUES(?,?,?,?)",await hash(token),u.id,email,now+7*DAY).run();
+  await db(env,"INSERT INTO nous_invitations(token_hash,sender,target_email,expires_at) VALUES(?,?,?,?)",await hash(token),u.id,email,now+7*DAY).run();
   await mail(env,email,"Une invitation à NOUS",u.name+" t’invite à partager un espace privé NOUS. Crée un compte avec cette adresse, connecte-toi puis ouvre "+ORIGIN+"/#invite="+token);
   return json({ok:true});
  }
@@ -131,9 +131,9 @@ async function api(req,env,path){
   if(c)return fail("Tu es déjà associé à un partenaire.",409);
   if(typeof data.token!=="string"||!/^[a-f0-9]{64}$/.test(data.token))return fail("Invitation invalide.");
   const th=await hash(data.token);
-  const inv=await db(env,"SELECT sender FROM invitations WHERE token_hash=? AND target_email=? AND expires_at>?",th,u.email,now).first();
+  const inv=await db(env,"SELECT sender FROM nous_invitations WHERE token_hash=? AND target_email=? AND expires_at>?",th,u.email,now).first();
   if(!inv||inv.sender===u.id)return fail("Invitation invalide ou expirée.");
-  try{await env.DB.batch([db(env,"INSERT INTO couples(id,a,b,created_at) VALUES(?,?,?,?)",crypto.randomUUID(),inv.sender,u.id,now),db(env,"DELETE FROM invitations WHERE sender IN (?,?) OR target_email=?",inv.sender,u.id,u.email)]);}
+  try{await env.DB.batch([db(env,"INSERT INTO nous_couples(id,a,b,created_at) VALUES(?,?,?,?)",crypto.randomUUID(),inv.sender,u.id,now),db(env,"DELETE FROM nous_invitations WHERE sender IN (?,?) OR target_email=?",inv.sender,u.id,u.email)]);}
   catch{return fail("Un compte est déjà associé.",409);}
   return json({ok:true});
  }
@@ -146,7 +146,7 @@ async function api(req,env,path){
  if(method==="GET"&&path==="/api/entries"){
   const k=new URL(req.url).searchParams.get("kind");
   if(!kinds.has(k))return fail("Module invalide.");
-  const rows=await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM entries WHERE kind=? AND (owner_id=? AND couple_id IS NULL OR couple_id=?) ORDER BY created_at DESC LIMIT 200",k,u.id,c?.id||"").all();
+  const rows=await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind=? AND (owner_id=? AND couple_id IS NULL OR couple_id=?) ORDER BY created_at DESC LIMIT 200",k,u.id,c?.id||"").all();
   return json({entries:rows.results.map(r=>({...r,payload:JSON.parse(r.payload)}))});
  }
  if(method==="POST"&&path==="/api/entries"){
@@ -156,16 +156,16 @@ async function api(req,env,path){
   if(data.kind==="message"&&!shared)return fail("La messagerie nécessite un partenaire.");
   if(data.kind==="battery"&&(!Array.isArray(data.payload.levels)||data.payload.levels.length!==4||data.payload.levels.some(x=>!Number.isInteger(x)||x<0||x>100)))return fail("Niveaux invalides.");
   const id=crypto.randomUUID();
-  await db(env,"INSERT INTO entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",id,u.id,shared?c.id:null,data.kind,JSON.stringify(data.payload),now,now).run();
+  await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",id,u.id,shared?c.id:null,data.kind,JSON.stringify(data.payload),now,now).run();
   return json({id},201);
  }
  if(method==="DELETE"&&path.startsWith("/api/entries/")){
-  await db(env,"DELETE FROM entries WHERE id=? AND owner_id=?",path.slice(13),u.id).run();
+  await db(env,"DELETE FROM nous_entries WHERE id=? AND owner_id=?",path.slice(13),u.id).run();
   return json({ok:true});
  }
  if(path==="/api/photos"&&method==="GET"){
   if(!c)return json({photos:[]});
-  const rows=await db(env,"SELECT id,owner_id,mime,size,created_at FROM photos WHERE couple_id=? ORDER BY created_at DESC LIMIT 200",c.id).all();
+  const rows=await db(env,"SELECT id,owner_id,mime,size,created_at FROM nous_photos WHERE couple_id=? ORDER BY created_at DESC LIMIT 200",c.id).all();
   return json({photos:rows.results});
  }
  if(path==="/api/photos"&&method==="POST"){
@@ -183,17 +183,17 @@ async function api(req,env,path){
   if(!valid)return fail("Format de photo invalide.");
   const id=crypto.randomUUID(),key=c.id+"/"+id;
   await env.PHOTOS.put(key,bytes,{httpMetadata:{contentType:mime}});
-  try{await db(env,"INSERT INTO photos(id,owner_id,couple_id,object_key,mime,size,created_at) VALUES(?,?,?,?,?,?,?)",id,u.id,c.id,key,mime,bytes.byteLength,now).run();}
+  try{await db(env,"INSERT INTO nous_photos(id,owner_id,couple_id,object_key,mime,size,created_at) VALUES(?,?,?,?,?,?,?)",id,u.id,c.id,key,mime,bytes.byteLength,now).run();}
   catch(e){await env.PHOTOS.delete(key);throw e;}
   return json({id},201);
  }
  if(path.startsWith("/api/photos/")&&["GET","DELETE"].includes(method)){
   if(!c||!env.PHOTOS)return fail("Photo introuvable.",404);
-  const p=await db(env,"SELECT * FROM photos WHERE id=? AND couple_id=?",path.slice(12),c.id).first();
+  const p=await db(env,"SELECT * FROM nous_photos WHERE id=? AND couple_id=?",path.slice(12),c.id).first();
   if(!p)return fail("Photo introuvable.",404);
   if(method==="DELETE"){
    if(p.owner_id!==u.id)return fail("Accès refusé.",403);
-   await env.PHOTOS.delete(p.object_key);await db(env,"DELETE FROM photos WHERE id=?",p.id).run();return json({ok:true});
+   await env.PHOTOS.delete(p.object_key);await db(env,"DELETE FROM nous_photos WHERE id=?",p.id).run();return json({ok:true});
   }
   const obj=await env.PHOTOS.get(p.object_key);if(!obj)return fail("Photo introuvable.",404);
   return new Response(obj.body,{headers:{"Content-Type":p.mime,"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'none'"}});
