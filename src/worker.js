@@ -184,6 +184,25 @@ async function api(req,env,path){
     if(q.type!=="proposal"||q.topicId!==p.topicId)return fail("Accord invalide.");
    }else if(!string(p.text,2000))return fail("Texte invalide.");
   }
+  if(data.kind==="shopping"){
+   const p=data.payload;
+   if(p.itemId){
+    if(!string(p.itemId,100)||!["check","uncheck","remove","quantity"].includes(p.action))return fail("Action invalide.");
+    const root=await db(env,"SELECT owner_id,couple_id,payload FROM nous_entries WHERE id=? AND kind='shopping'",p.itemId).first();
+    if(!root||JSON.parse(root.payload).itemId||(shared?root.couple_id!==c.id:root.couple_id!==null||root.owner_id!==u.id))return fail("Produit introuvable.",404);
+    if(p.action==="quantity"&&(!Number.isFinite(p.quantity)||p.quantity<=0||p.quantity>9999||!["unité","g","kg","ml","L","paquet"].includes(p.unit)))return fail("Quantité invalide.");
+    const q=JSON.parse(root.payload);
+    if(p.action==="remove"){await db(env,"DELETE FROM nous_entries WHERE id=?",p.itemId).run();return json({ok:true});}
+    if(p.action==="quantity"){q.quantity=p.quantity;q.unit=p.unit;}else q.checked=p.action==="check";
+    await db(env,"UPDATE nous_entries SET payload=?,updated_at=? WHERE id=?",JSON.stringify(q),now,p.itemId).run();return json({ok:true});
+   }
+   if(!string(p.text,160))return fail("Produit invalide.");
+   if(p.quantity!==undefined&&(!Number.isFinite(p.quantity)||p.quantity<=0||p.quantity>9999))return fail("Quantité invalide.");
+   const norm=x=>String(x).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/œ/g,"oe");
+   const existing=await db(env,"SELECT id,payload FROM nous_entries WHERE kind='shopping' AND ((?=0 AND owner_id=? AND couple_id IS NULL) OR (?=1 AND couple_id=?))",shared?1:0,u.id,shared?1:0,shared?c.id:"").all();
+   const same=existing.results.find(e=>{let q=JSON.parse(e.payload);return !q.itemId&&q.text&&norm(q.text)===norm(p.text)});
+   if(same){let q=JSON.parse(same.payload);if(q.checked){q.checked=false;await db(env,"UPDATE nous_entries SET payload=?,updated_at=? WHERE id=?",JSON.stringify(q),now,same.id).run()}return json({id:same.id});}
+  }
   const id=crypto.randomUUID();
   await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",id,u.id,shared?c.id:null,data.kind,JSON.stringify(data.payload),now,now).run();
   return json({id},201);
