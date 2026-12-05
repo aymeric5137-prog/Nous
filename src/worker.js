@@ -150,7 +150,7 @@ async function api(req,env,path){
   return json({entries:rows.results.map(r=>({...r,payload:JSON.parse(r.payload)}))});
  }
  if(method==="POST"&&path==="/api/entries"){
-  if(!kinds.has(data.kind)||!data.payload||typeof data.payload!=="object"||Array.isArray(data.payload)||JSON.stringify(data.payload).length>12000)return fail("Données invalides.");
+  if(!kinds.has(data.kind)||!data.payload||typeof data.payload!=="object"||Array.isArray(data.payload)||JSON.stringify(data.payload).length>(data.kind==="journal"?120000:12000))return fail("Données invalides.");
   const shared=data.shared===true;
   if(shared&&!c)return fail("Associe ton partenaire d’abord.");
   if(data.kind==="message"&&!shared)return fail("La messagerie nécessite un partenaire.");
