@@ -316,7 +316,21 @@ async function api(req,env,path,ctx){
    await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,NULL,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",id,u.id,kind,JSON.stringify(clean),now,now).run();
    return json({id});
   }
-  if(data.kind==="fruitpandora"&&(!shared||!string(data.payload.text,4000)||!(await fruitPactOpen(env,u,c))))return fail("Pacte fermé ou confidence invalide.",403);
+  if(data.kind==="fruitpandora"){
+   const p=data.payload,type=p.type||"confidence";
+   if(!shared||!string(p.text,4000)||!(await fruitPactOpen(env,u,c)))return fail("Pacte fermé ou confidence invalide.",403);
+   if(!["confidence","question","desire","limit","answer"].includes(type))return fail("Type d’échange invalide.");
+   if(type==="answer"){
+    if(typeof p.parentId!=="string"||!c)return fail("Question invalide.");
+    const root=await db(env,"SELECT payload,owner_id FROM nous_entries WHERE id=? AND kind='fruitpandora' AND couple_id=?",p.parentId,c.id).first();
+    if(!root||root.owner_id!==c.partner_id||JSON.parse(root.payload).type!=="question")return fail("Question indisponible.",404);
+    const previous=await db(env,"SELECT id FROM nous_entries WHERE kind='fruitpandora' AND couple_id=? AND owner_id=? AND json_extract(payload,'$.type')='answer' AND json_extract(payload,'$.parentId')=?",c.id,u.id,p.parentId).first();
+    if(previous)return fail("Tu as déjà répondu à cette question.");
+   }
+   if(!p.text.trim())return fail("Échange vide.");
+   const level=p.level||"personnel";if(!["decouverte","audace","sansfiltre","personnel"].includes(level))return fail("Intensité invalide.");
+   data.payload={text:p.text.trim(),type,level,...(type==="answer"?{parentId:p.parentId}:{})};
+  }
   if(data.kind==="appmode"){if(shared||!["solo","couple"].includes(data.payload.mode))return fail("Mode invalide.");const id=await hash("appmode:"+u.id);await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",id,u.id,null,"appmode",JSON.stringify({mode:data.payload.mode}),now,now).run();return json({id});}
   if(["cyclepref","cycleday","medication","medtake","medschedule","welcome","happiness","magquiz","avatarpref","sport","wellness","media"].includes(data.kind)&&shared)return fail("Ces données sont personnelles.");
   if(data.kind==="avatarpref"&&(typeof data.payload.name!=="string"||data.payload.name.length>30||!["neutral","woman","man"].includes(data.payload.gender)||!["default","rose","blue","green","gold","purple"].includes(data.payload.color)||!["","🎀","👑","🎩","🌸","⭐","🧢","🦋","tuft","flower","beanie","glasses","headphones","heart","star","moon","bow"].includes(data.payload.accessory)))return fail("Personnalisation invalide.");
