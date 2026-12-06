@@ -226,7 +226,7 @@ async function api(req,env,path,ctx){
   }
   if(data.kind==="mascot"){
    const p=data.payload;
-   if(!["pref","memory"].includes(p.type)||typeof p.name!=="string"||p.name.length>30||!["auto","base","scarf","plaid","hoodie"].includes(p.outfit)||!["cream","caramel","chocolate","sage","terracotta"].includes(p.color)||typeof p.surprises!=="boolean"||typeof p.animation!=="boolean"||typeof p.anniversary!=="string"||(p.anniversary&&!/^\d{4}-\d{2}-\d{2}$/.test(p.anniversary))||(p.type==="memory"&&(!string(p.day,10)||!string(p.caption,160))))return fail("Personnalisation invalide.");
+   if(!["pref","memory"].includes(p.type)||typeof p.name!=="string"||p.name.length>30||!["auto","base","scarf","plaid","hoodie","spring","summer","winter"].includes(p.outfit)||!["cream","caramel","chocolate","sage","terracotta"].includes(p.color)||typeof p.surprises!=="boolean"||typeof p.animation!=="boolean"||typeof p.anniversary!=="string"||(p.anniversary&&!/^\d{4}-\d{2}-\d{2}$/.test(p.anniversary))||(p.type==="memory"&&(!string(p.day,10)||!string(p.caption,160))))return fail("Personnalisation invalide.");
   }
   if(data.kind==="housebudget"){
    const p=data.payload;
@@ -477,6 +477,7 @@ function pngIcon(n){
 export default {async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env,event.scheduledTime).catch(e=>console.error("NOUS reminders failed",e?.name||"Error")))},async fetch(req,env,ctx){
  const path=new URL(req.url).pathname;
  try{
+  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-06-aquarelle"});
   if(path.startsWith("/api/"))return await api(req,env,path,ctx);
   if(/^\/avatars\/avatar-(0[1-9]|1[0-2])\.webp$/.test(path)&&(req.method==="GET"||req.method==="HEAD")){
    if(!env.AVATARS)return new Response("Illustrations indisponibles",{status:503,headers:{"Cache-Control":"no-store"}});
