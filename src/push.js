@@ -48,7 +48,8 @@ async function send(env,sub,notice){
  const body=await encryptPush(sub,notice);
  const res=await fetch(sub.endpoint,{method:"POST",redirect:"error",headers:{Authorization:"vapid t="+jwt+"."+signature+", k="+k.public_key,"Content-Encoding":"aes128gcm","Content-Type":"application/octet-stream",TTL:"3600",Urgency:notice.route==="message"?"high":"normal"},body,signal:AbortSignal.timeout(8000)});
  if(res.status===404||res.status===410)await db(env,"DELETE FROM nous_push_subs WHERE endpoint=?",sub.endpoint).run();
- return res.ok;
+ if(!res.ok){const err=new Error("Push rejected");err.pushStatus=res.status;throw err}
+ return true;
 }
 const enabled=(s,cat)=>{try{return JSON.parse(s.prefs).includes(cat)}catch{return false}};
 const activeSubs=(env,user)=>db(env,"SELECT s.* FROM nous_push_subs s JOIN nous_sessions a ON a.token_hash=s.session_hash AND a.user_id=s.user_id AND a.expires_at>? WHERE s.user_id=? LIMIT 8",Date.now(),user).all();
@@ -62,12 +63,13 @@ async function once(env,s,key,n){
 }
 export async function notifyUser(env,user,cat,n,key){
  const rows=await activeSubs(env,user);
- await Promise.allSettled(rows.results.filter(s=>enabled(s,cat)).map(s=>once(env,s,key,n)));
+ const results=await Promise.allSettled(rows.results.filter(s=>enabled(s,cat)).map(s=>once(env,s,key,n)));
+ for(const r of results)if(r.status==="rejected")console.warn("Mind & Days push failed",r.reason?.pushStatus||r.reason?.name||"Error");
 }
 export async function entryPush(env,c,u,kind,p,id){
  if(!c)return;
  let cat,n;
- if(kind==="message"){cat="messages";n=notice("Nouveau message",p.type==="voice"?"Ton partenaire t’a envoyé un vocal.":p.type==="photo"?"Ton partenaire t’a envoyé une photo.":"Ton partenaire t’a envoyé un message.","message","message-"+id)}
+ if(kind==="message"){cat="messages";n=notice("Nouveau message",p.type==="voice"?"Ton partenaire t’a envoyé un vocal.":p.type==="photo"?"Ton partenaire t’a envoyé une photo.":p.type==="video"?"Ton partenaire t’a envoyé une vidéo.":"Ton partenaire t’a envoyé un message.","message","message-"+id)}
  else if(kind==="connection"&&p.safeType==="gift"&&(!p.deliverAt||Date.parse(p.deliverAt)<=Date.now())){cat="surprises";n=notice("Une petite surprise","Ton partenaire a pensé à toi.","surprises","gift-"+id)}
  else if(kind==="event"){cat="planning";n=notice("Notre planning","Un événement partagé a été ajouté.","event","event-"+id)}
  else if(kind==="task"&&!p.taskId&&(p.assignee===c.partner_id||p.assignee==="together"||p.assignee==="any")){cat="tasks";n=notice("Notre quotidien","Une nouvelle tâche vous attend.","task","task-"+id)}
@@ -90,7 +92,7 @@ export async function pushAPI(req,env,u,data,path){
   if(!row)return fail("Active d’abord les notifications.");
   if(Date.now()-(row.last_test||0)<30000)return fail("Attends 30 secondes avant un autre test.",429);
   await db(env,"UPDATE nous_push_subs SET last_test=? WHERE endpoint=?",Date.now(),endpoint).run();
-  try{if(await send(env,row,notice("Mind & Days","Les notifications sont bien configurées ♡","home","test")))return json({ok:true})}catch{}
+  try{if(await send(env,row,notice("Mind & Days","Les notifications sont bien configurées ♡","home","test")))return json({ok:true})}catch(e){const status=e?.pushStatus;console.warn("Mind & Days push test failed",status||e?.name||"Error");if(status===404||status===410)return fail("Abonnement expiré. Répare les notifications puis relance le test.",410);if(status===401||status===403)return fail("Le service push refuse les clés du serveur (HTTP "+status+"). Répare les notifications puis réessaie.",502);if(status)return fail("Le service push a refusé le test (HTTP "+status+").",502);return fail("Impossible de joindre le service push ou de chiffrer le test.",502)}
   return fail("Le service de notification n’a pas accepté le test.",502)
  }
  if(path==="/api/push/subscribe"){
