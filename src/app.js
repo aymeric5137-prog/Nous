@@ -560,6 +560,13 @@ html[data-nous-theme="night"] #screen :is(.home-gourmet-reminder,.inspiration-ca
 #screen .cocon-visual-grid .cocon-more{position:absolute;right:4px;top:4px;width:30px;min-width:30px;min-height:30px;z-index:1}
 #screen .cocon-library-footer{bottom:calc(78px + env(safe-area-inset-bottom));background:var(--paper,var(--bg));padding:8px 0}
 #screen .cocon-library-footer button{min-height:44px}
+/* Keep the pastel meal calendar readable in every theme, including night. */
+html[data-nous-theme="night"] #screen:not([data-space="complicity"]) .daily-menu-strip .daily-menu-date[data-meal-status="empty"]{background:#fae8e5!important;color:#713d3d!important}
+html[data-nous-theme="night"] #screen:not([data-space="complicity"]) .daily-menu-strip .daily-menu-date[data-meal-status="partial"]{background:#fff1d8!important;color:#685120!important}
+html[data-nous-theme="night"] #screen:not([data-space="complicity"]) .daily-menu-strip .daily-menu-date[data-meal-status="full"]{background:#e2edda!important;color:#31532c!important}
+html[data-nous-theme="night"] #screen .daily-menu-strip .daily-menu-date[data-meal-status] .daily-menu-mark.filled{background:#c9e0bc!important;color:#183b20!important}
+html[data-nous-theme="night"] #screen .daily-menu-strip .daily-menu-date[data-meal-status] .daily-menu-mark.missing{background:#f6d2ce!important;color:#692d29!important}
+html[data-nous-theme="night"] #screen .daily-menu-strip .daily-menu-date[data-meal-status] .daily-menu-mark{font-weight:750;opacity:1!important}
 </style></head>
 <body><main><header><div><div class="mind-brand"><img src="/icon.svg?v=mind-days" alt="" width="50" height="50"><div><div class="brand">Mind &amp; Days</div><div class="tag">La vie, en harmonie.</div></div></div></div><div><button id="install" type="button" class="secondary">Installer</button><div id="top"></div></div></header><div id="screen"></div><div id="status" class="status" role="status" aria-live="polite"></div></main><nav class="nav" id="nav" aria-label="Navigation principale" hidden></nav>
 <script src="/fruit-aymeric.js"></script>
