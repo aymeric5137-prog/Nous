@@ -1,4 +1,5 @@
 import { app } from "./app.js";
+import {pushAPI,pushLogout,entryPush,runReminders} from "./push.js";
 
 const ORIGIN = "https://nous.aftech.app";
 const encoder = new TextEncoder();
@@ -65,7 +66,7 @@ async function schoolCalendar(req){
  return json({days,schoolDays,covered});
 }
 
-async function api(req,env,path){
+async function api(req,env,path,ctx){
  if(!env.DB)return fail("Base de données non configurée.",503);
  const method=req.method,ip=req.headers.get("CF-Connecting-IP")||"unknown",now=Date.now();
  if(!["GET","POST","DELETE"].includes(method))return fail("Méthode non autorisée.",405);
@@ -131,6 +132,7 @@ async function api(req,env,path){
  }
  const u=await getUser(req,env);if(!u)return fail("Connexion requise.",401);
  const c=await couple(env,u.id);
+ if(path.startsWith("/api/push/"))return pushAPI(req,env,u,data,path);
  if(method==="GET"&&path==="/api/me")return json({user:u,couple:c});
  if(method==="GET"&&path==="/api/tata-planning"){
   const q=new URL(req.url).searchParams,from=q.get("from"),to=q.get("to");
@@ -147,6 +149,7 @@ async function api(req,env,path){
 
  if(method==="GET"&&path==="/api/school-calendar")return schoolCalendar(req);
  if(method==="POST"&&path==="/api/logout"){
+  await pushLogout(req,env).catch(()=>{});
   const t=req.headers.get("Cookie").match(/nous_session=([a-f0-9]{64})/)[1];
   await db(env,"DELETE FROM nous_sessions WHERE token_hash=?",await hash(t)).run();
   return json({ok:true},200,{"Set-Cookie":cookie("",0)});
@@ -294,6 +297,7 @@ async function api(req,env,path){
   }
   const id=crypto.randomUUID();
   await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",id,u.id,shared?c.id:null,data.kind,JSON.stringify(data.payload),now,now).run();
+  if(shared&&ctx)ctx.waitUntil(entryPush(env,c,u,data.kind,data.payload,id).catch(()=>{}));
   return json({id},201);
  }
  if(method==="DELETE"&&path.startsWith("/api/entries/")){
@@ -320,6 +324,7 @@ async function api(req,env,path){
   await env.PHOTOS.put(key,bytes,{httpMetadata:{contentType:mime}});
   try{await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",id,u.id,c.id,"message",JSON.stringify({type:"voice",duration,mime,size}),now,now).run()}
   catch(e){await env.PHOTOS.delete(key);throw e}
+  if(ctx)ctx.waitUntil(entryPush(env,c,u,"message",{type:"voice"},id).catch(()=>{}));
   return json({id},201);
  }
  if(path.startsWith("/api/voice/")&&method==="GET"){
@@ -385,10 +390,10 @@ function pngIcon(n){
  let z=[0x78,0x01],a=1,b=0;for(let i=0;i<bytes.length;i+=65535){let part=bytes.subarray(i,i+65535),l=part.length;z.push(i+l===bytes.length?1:0,l&255,l>>>8,(~l)&255,((~l)>>>8)&255);for(const v of part){z.push(v);a=(a+v)%65521;b=(b+a)%65521}}z.push(...u32((b<<16)|a));
  return new Uint8Array([137,80,78,71,13,10,26,10,...chunk("IHDR",[...u32(n),...u32(n),8,2,0,0,0]),...chunk("IDAT",z),...chunk("IEND",[])]);
 }
-export default {async fetch(req,env){
+export default {async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env,event.scheduledTime).catch(e=>console.error("NOUS reminders failed",e?.name||"Error")))},async fetch(req,env,ctx){
  const path=new URL(req.url).pathname;
  try{
-  if(path.startsWith("/api/"))return await api(req,env,path);
+  if(path.startsWith("/api/"))return await api(req,env,path,ctx);
   if(/^\/avatars\/avatar-(0[1-9]|1[0-2])\.webp$/.test(path)&&(req.method==="GET"||req.method==="HEAD")){
    if(!env.AVATARS)return new Response("Illustrations indisponibles",{status:503,headers:{"Cache-Control":"no-store"}});
    return env.AVATARS.fetch(req);
@@ -396,7 +401,7 @@ export default {async fetch(req,env){
   if(path==="/manifest.webmanifest")return new Response(JSON.stringify({id:"/",name:"NOUS — Notre vie, notre équilibre, nos projets",short_name:"NOUS",lang:"fr",start_url:"/",scope:"/",display:"standalone",background_color:"#faf3ee",theme_color:"#874b59",icons:[{src:"/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},{src:"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any maskable"}]}),{headers:{"Content-Type":"application/manifest+json","Cache-Control":"no-cache"}});
   if(path==="/icon-192.png"||path==="/icon-512.png")return new Response(pngIcon(path.includes("192")?192:512),{headers:{"Content-Type":"image/png","Cache-Control":"public, max-age=86400"}});
   if(path==="/icon.svg")return new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#874b59"/><path d="M96 143 44 91C10 55 58 17 96 60c38-43 86-5 52 31Z" fill="#faf3ee"/></svg>',{headers:{"Content-Type":"image/svg+xml"}});
-  if(path==="/sw.js")return new Response("self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',()=>{});",{headers:{"Content-Type":"text/javascript","Cache-Control":"no-cache"}});
+  if(path==="/sw.js")return new Response("self.addEventListener(\"install\",()=>self.skipWaiting());\nself.addEventListener(\"activate\",e=>e.waitUntil(self.clients.claim()));\nself.addEventListener(\"fetch\",()=>{});\nconst routes=[\"home\",\"message\",\"surprises\",\"event\",\"birthdays\",\"task\",\"shopping\",\"stock\",\"toi\"];\nself.addEventListener(\"push\",e=>{let p={};try{p=e.data?.json()||{}}catch{};e.waitUntil(self.registration.showNotification(p.title||\"NOUS\",{body:p.body||\"Tu as une nouvelle notification.\",icon:\"/icon-192.png\",badge:\"/icon-192.png\",tag:p.tag||\"nous\",data:{route:routes.includes(p.route)?p.route:\"home\"}}))});\nself.addEventListener(\"notificationclick\",e=>{e.notification.close();const route=routes.includes(e.notification.data?.route)?e.notification.data.route:\"home\";e.waitUntil((async()=>{const clients=await self.clients.matchAll({type:\"window\",includeUncontrolled:true});const client=clients.find(c=>new URL(c.url).origin===self.location.origin);if(client){await client.focus();client.postMessage({type:\"nous-push-open\",route});return}await self.clients.openWindow(\"/#open=\"+route)})())});\n",{headers:{"Content-Type":"text/javascript","Cache-Control":"no-cache"}});
   if(path!=="/")return new Response("Introuvable",{status:404});
   return new Response(app,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}});
  }catch(e){console.error("NOUS request failed",e?.name||"Error");return fail("Service momentanément indisponible.",503);}
