@@ -10,7 +10,7 @@ const DAY = 86400000;
 const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","medschedule","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread","shoppingrule","intimatemessage","appmode","fruitprofile","fruitmood","fruitpact","fruitpandora","fruitcatalog","household"]);
 
 const fruitTopics=["seduction","tenderness","words","intimacy","novelty","games","surprise","space"];
-const fruitCatalogKeys=["face","side","sitting","standing","supported","comfort"];
+const fruitCatalogKeys=["face","side","kd-03","kd-04","kd-05","kd-06","kd-07","kd-08","supported","kd-10","sitting","standing","kd-13","comfort","kd-15","kd-16"];
 async function fruitPrivate(env,owner,kind,scope){
  const id=await hash("fruit:"+kind+":"+owner+":"+scope);
  const row=await db(env,"SELECT payload FROM nous_entries WHERE id=? AND owner_id=? AND couple_id IS NULL AND kind=?",id,owner,kind).first();
@@ -102,7 +102,7 @@ async function schoolCalendar(req){
  const fmt=new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"});
  const dateParts=value=>{let d=new Date(value);if(!Number.isFinite(+d))return null;let p=Object.fromEntries(fmt.formatToParts(d).map(x=>[x.type,x.value]));return {day:p.year+"-"+p.month+"-"+p.day,hour:Number(p.hour)}};
  const step=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10);
- let records=data.results.filter(r=>!String(r.population||"").toLowerCase().includes("enseignant")).map(r=>({name:String(r.description||""),start:dateParts(r.start_date),end:dateParts(r.end_date),year:r.annee_scolaire})).filter(r=>r.start&&r.end);
+ let records=data.results.filter(r=>!(/enseignant/i.test(String(r.population||""))&&!/élève|eleve/i.test(String(r.population||"")))).map(r=>({name:String(r.description||""),start:dateParts(r.start_date),end:dateParts(r.end_date),year:r.annee_scolaire})).filter(r=>r.start&&r.end);
  let rentrees=records.filter(r=>/rentrée/i.test(r.name)).map(r=>r.start.day).sort(),summer=records.filter(r=>/vacances d.été/i.test(r.name)).map(r=>({start:r.start.hour>=12?step(r.start.day,1):r.start.day,end:r.end.day})).sort((a,b)=>a.start.localeCompare(b.start));
  let periods=[];for(let r of records){if(!/vacances|pont|ascension/i.test(r.name)||/vacances d.été/i.test(r.name))continue;let start=r.start.hour>=12?step(r.start.day,1):r.start.day,end=r.end.day;if(end>start)periods.push({start,end,title:r.name})}
  for(let r of summer){let end=r.end>r.start?r.end:rentrees.find(x=>x>r.start);if(end)periods.push({start:r.start,end,title:"Vacances d’été"})}
@@ -185,13 +185,13 @@ async function api(req,env,path,ctx){
   const q=new URL(req.url).searchParams,from=q.get("from"),to=q.get("to");
   const valid=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
   if(!valid(from)||!valid(to)||to<from||Date.parse(to)-Date.parse(from)>31*86400000)return fail("Période invalide.");
-  if(!env.MIFAMILY_CALENDAR)return fail("Liaison serveur TataNounou non configurée.",503);
+  if(!env.MIFAMILY_CALENDAR)return fail("Synchronisation des plannings non configurée.",503);
   try{
    const r=await env.MIFAMILY_CALENDAR.readPlanning(u.email,from,to);
-   if(r?.error)return fail(r.error,r.status===404?404:400);
+   if(r?.error)return fail(r.status===404?"Aucun compte associé vérifié avec cette adresse.":"Synchronisation des plannings indisponible.",r.status===404?404:400);
    if(!Array.isArray(r?.children))return fail("Réponse planning incompatible.",502);
    return json({children:r.children});
-  }catch{return fail("Liaison serveur TataNounou indisponible. Réessaie.",503)}
+  }catch{return fail("Synchronisation des plannings indisponible. Réessaie.",503)}
  }
 
  if(method==="GET"&&["/api/weather/search","/api/weather/forecast"].includes(path))return planningWeather(req,path);
