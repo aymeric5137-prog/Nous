@@ -392,17 +392,14 @@ html[data-nous-theme] #screen form button[type=submit],html[data-nous-theme] #sc
 #screen .fruit-room{min-height:65vh;padding:34px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:15px;background:radial-gradient(ellipse at 70% 0%,#6b263e 0%,#341423 40%,#1d1019 85%);color:#f1d8c8;border-radius:26px}#screen .fruit-room h1,#screen .fruit-room h2,#screen[data-space="complicity"] h1{font-family:Georgia,serif;font-weight:400;font-style:italic;letter-spacing:-.03em}#screen .fruit-room h1{font-size:clamp(34px,8vw,56px);color:#f1d8c8}#screen .fruit-room p,#screen .fruit-room small{color:#d2a9b5}#screen .fruit-link{border:0;border-bottom:1px solid #744150;border-radius:0;background:transparent;color:#f1d8c8;box-shadow:none;padding:13px 10px;font:italic 22px Georgia,serif;width:90%}#screen .nous-topic{display:flex;flex-direction:column;text-align:left;width:100%;border:0;border-bottom:1px solid var(--line,#ddd0c2);border-radius:0;background:transparent;color:inherit;box-shadow:none;padding:16px 3px}#screen .nous-topic small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#screen .nous-thread{display:flex;flex-direction:column;gap:10px;padding:12px 0;min-height:120px}#screen .nous-bubble{align-self:flex-start;border-radius:18px 18px 18px 4px;background:#e8ddd2;color:#47382e;padding:10px 15px;max-width:84%;overflow-wrap:anywhere}#screen .nous-bubble.own{align-self:flex-end;background:#dce7d3;color:#35452c;border-radius:18px 18px 4px 18px}#screen .nous-bubble p{margin:0 0 4px;white-space:pre-wrap}#screen .nous-bubble small{display:block;font-size:10px;opacity:.75;text-align:right}#screen .fruit-thread .nous-bubble{background:#562c41;color:#f2dce3}#screen .fruit-thread .nous-bubble.own{background:#804159;color:#fff0eb}#screen .nous-chore-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:12px 0}#screen .nous-chore-week button{font-size:11px;padding:8px 2px;white-space:normal;min-width:0}#screen .nous-chore-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;border-bottom:1px solid var(--line,#ddd0c2);padding:10px 0}#screen .nous-chore-row label{flex:1;display:flex;align-items:center;gap:8px;min-width:120px}#screen .nous-chore-row input{width:auto}#screen .nous-chore-row button{padding:3px;font-size:12px}#screen .chat-list{background:radial-gradient(ellipse at 0% 0%,#d1c2a726,transparent 65%),radial-gradient(ellipse at 90% 80%,#a1b39624,transparent 60%);border-radius:20px;padding:12px}#nav [data-nav="nous"] .nous-nav-icon{width:30px;height:30px;color:#a2556e}#screen .nous-cycle-tip{padding:10px 0;border-top:1px solid #c6a9a44d;display:grid;gap:4px}#screen .nous-cycle-tip p{margin:0;font-size:14px}#screen .nous-mode-choice{max-width:560px;margin:20px auto;display:grid;gap:16px;padding:12px}#screen .nous-mode-choice h1{font:italic 38px Georgia,serif;margin:0}#screen .nous-mode-option{display:flex;align-items:center;text-align:left;background:transparent;color:inherit;border:0;border-bottom:1px solid #ad947955;border-radius:0;box-shadow:none;padding:14px 0;gap:16px;width:100%}#screen .nous-mode-option .moi-art{width:96px;max-width:35%;flex-shrink:0}#screen .nous-mode-option strong{display:block;font:24px Georgia,serif}#screen .nous-mode-option small{display:block;margin-top:8px;white-space:normal}
 #screen.nous-compact-home .home-dashboard-card{padding:12px;margin:9px 0;border-radius:18px}
 #screen.nous-compact-home .home-dashboard-card h2{margin:0 0 9px;font-size:17px}
-#screen .home-battery-grid,#screen .home-meal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#screen .home-battery-grid.solo{grid-template-columns:minmax(0,1fr)}
-#screen .home-battery-tile{min-width:0;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:center}
-#screen .home-battery-name{font-size:14px;max-width:100%;overflow-wrap:anywhere}
-#screen .home-battery-gauge{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font-size:13px}
-#screen .home-battery-shell{width:53px;height:20px;display:flex;gap:2px;position:relative;padding:2px;border:1.5px solid var(--muted);border-radius:4px;flex-shrink:0;margin-right:3px}
-#screen .home-battery-shell:after{content:"";position:absolute;right:-4px;top:5px;width:3px;height:7px;border-radius:0 2px 2px 0;background:var(--muted)}
-#screen .home-battery-shell i{flex:1;background:var(--line);border-radius:1px}
-#screen .home-battery-controls{display:flex;gap:7px;justify-content:center;width:100%}
-#screen .home-battery-controls button{width:44px;min-width:0;min-height:44px;padding:0!important;font-size:21px;border-radius:10px}
-#screen .home-battery-note{display:block;font-size:11px;line-height:1.3;margin-top:3px;overflow-wrap:anywhere}
+#screen .home-weather-grid,#screen .home-meal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#screen .home-weather-grid.solo{grid-template-columns:minmax(0,1fr)}
+#screen .home-weather-tile{min-width:0;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:center}
+#screen .home-weather-name{font-size:14px;max-width:100%;overflow-wrap:anywhere}
+#screen .home-weather-gauge{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;font-size:13px;text-align:center;min-height:54px}#screen .home-weather-icon{font-size:30px;line-height:1.1}
+#screen .home-weather-controls{display:flex;gap:7px;justify-content:center;width:100%}
+#screen .home-weather-controls button{width:44px;min-width:0;min-height:44px;padding:0!important;font-size:21px;border-radius:10px}
+#screen .home-weather-note{display:block;font-size:11px;line-height:1.3;margin-top:3px;overflow-wrap:anywhere}
 #screen .home-meal-tile{min-width:0;display:grid;gap:4px;text-align:left;padding:10px!important;align-content:start;color:var(--ink);overflow-wrap:anywhere}
 #screen .home-meal-tile small{font-weight:500;color:var(--muted)}
 #screen .home-meal-tile strong{font-size:14px}
@@ -680,30 +677,29 @@ function eventNotice(e,slot){let p=e.payload,today=dayKey(),birthday=p.eventType
 async function homeNotices(slot){let r=await api("entries?kind=event");if(current!=="home"||!slot.isConnected)return;let rows=r.entries.filter(e=>e.payload.day).sort((a,b)=>{let x=a.payload,y=b.payload;return (x.eventType==="birthday"?birthdayNext(x.day):x.day).localeCompare(y.eventType==="birthday"?birthdayNext(y.day):y.day)});for(let e of rows)eventNotice(e,slot)}
 async function birthdaysPage(){screen.append(button("‹ Calendrier",()=>show("event"),"link"),el("h1","Les dates qui comptent"));let r=await api("entries?kind=event");if(current!=="birthdays")return;let c=card("Un anniversaire"),[nl,n]=field("Prénom ou nom","text","",{required:true,maxLength:120}),[dl,d]=field("Date d’anniversaire","date","",{required:true}),[il,i]=personalSelect("Importance",[["important","Important"],["normal","Classique : le jour J"],["silent","Sans rappel"]],"normal"),[gl,g]=personalSelect("Rappel cadeau",[["0","Aucun"],["30","Un mois avant"],["14","Deux semaines avant"],["7","Une semaine avant"]],"14"),wish=el("input"),share=el("input");wish.type=share.type="checkbox";wish.checked=true;share.disabled=!me.couple;let wl=el("label","Rappel le jour J"),sl=el("label","Partager la date avec mon partenaire");wl.prepend(wish);sl.prepend(share);function draw(){gl.hidden=i.value!=="important";wl.hidden=i.value!=="important"}i.onchange=draw;draw();let f=form(async()=>{await api("entries","POST",{kind:"event",shared:share.checked&&!!me.couple,payload:{eventType:"birthday",title:n.value.trim(),day:d.value,importance:i.value,giftReminder:i.value==="important"&&g.value!=="0",giftLead:Number(g.value),wishReminder:i.value==="normal"||i.value==="important"&&wish.checked}});await show("birthdays")});f.append(nl,dl,il,gl,wl,sl,submit("Garder cette date"));c.append(f);screen.append(c);let rows=r.entries.filter(e=>e.payload.eventType==="birthday").sort((a,b)=>birthdayNext(a.payload.day).localeCompare(birthdayNext(b.payload.day)));for(let e of rows){let p=e.payload,day=birthdayNext(p.day),year=day.slice(0,4),state=birthdayState(e.id,year),b=card(p.title),[gl,g]=personalSelect("Mon cadeau (privé)",[["none","Pas encore"],["idea","Une idée"],["bought","Acheté"],["ready","Prêt"]],state.gift||"none"),[nl,n]=field("Mon idée de cadeau (privée)","textarea",state.idea||"",{maxLength:1000});b.append(el("p",new Date(day+"T12:00:00").toLocaleDateString("fr-FR"),"muted"));if(p.importance==="important"){g.onchange=()=>{state={...state,gift:g.value};saveBirthdayState(e.id,year,state)};n.onchange=()=>{state={...state,idea:n.value};saveBirthdayState(e.id,year,state)};b.append(gl,nl)}if(day===dayKey()&&p.wishReminder)b.append(button(state.wished?"Souhaité ♡":"J’ai souhaité son anniversaire",()=>{saveBirthdayState(e.id,year,{...state,wished:!state.wished});return show("birthdays")},"secondary"));if(e.owner_id===me.user.id)b.append(button("Retirer cette date",async()=>{if(confirm("Retirer cet anniversaire ?")){await api("entries/"+e.id,"DELETE");await show("birthdays")}},"link"));screen.append(b)}}
 async function discoveryFlower(slot){let d=await discoveryData();if(current!=="home"||!slot.isConnected)return;let total=discoveryQuestions().length,count=discoveryQuestions().filter(q=>d.answers[q.id]).length,stage=Math.min(5,Math.ceil(count/total*5)),b=button("",()=>show("portrait"),"home-flower"),v=document.createElementNS("http://www.w3.org/2000/svg","svg");v.setAttribute("viewBox","0 0 80 90");v.setAttribute("width","58");v.setAttribute("height","66");function shape(tag,attrs){let e=document.createElementNS(v.namespaceURI,tag);for(let [k,x] of Object.entries(attrs))e.setAttribute(k,x);v.append(e)}shape("path",{d:"M40 82 Q34 55 40 33",stroke:"#82936d","stroke-width":3,fill:"none"});shape("path",{d:"M38 66 Q8 64 12 48 Q34 48 38 66 M39 54 Q68 31 69 47 Q57 62 39 54",fill:"#a2af8a"});for(let j=0;j<stage;j++)shape("ellipse",{cx:40,cy:18,rx:9,ry:17,fill:"#d9a69c",transform:"rotate("+(j*72)+" 40 33)"});shape("circle",{cx:40,cy:33,r:stage?8:6,fill:"#d7b779"});b.append(v,append(el("div"),el("strong","Au fil de moi"),el("small",count?"Mon jardin de découvertes":"Une petite graine à planter")),el("span","›"));slot.append(b)}
-function compactHomeBatteries(){
- let c=card(isSolo()?"Ma batterie":"Nos batteries"),grid=el("div",null,"home-battery-grid"),today=dayKey(),ids=[me.user.id,...(me.couple?[me.couple.partner_id]:[])],levels=new Map(),busy=false,loaded=false;
+function compactHomeWeather(){
+ let c=card(isSolo()?"Ma météo intérieure":"Nos météos intérieures"),grid=el("div",null,"home-weather-grid"),today=dayKey(),ids=[me.user.id,...(me.couple?[me.couple.partner_id]:[])],levels=new Map(),busy=false,loaded=false;
  c.classList.add("home-dashboard-card");c.append(grid);
  if(isSolo())grid.classList.add("solo");
  function draw(){
   grid.replaceChildren();
   for(let id of ids){
-   let own=id===me.user.id,v=levels.get(id),box=el("div",null,"home-battery-tile"),g=el("div",null,"home-battery-gauge"),shell=el("div",null,"home-battery-shell"),controls=el("div",null,"home-battery-controls");
-   for(let i=0;i<4;i++){let segment=el("i");if(v!=null&&i<v)segment.style.background=["#bd656b","#d29851","#9ba767","#578767"][v-1];shell.append(segment)}
-   g.append(shell,el("strong",v==null?"—":String(v*25)+" %"));
-   box.append(el("strong",own?"Moi":person(id),"home-battery-name"),g);
+   let own=id===me.user.id,v=levels.get(id),box=el("div",null,"home-weather-tile"),g=el("div",null,"home-weather-gauge"),controls=el("div",null,"home-weather-controls");
+   let weather=checkinModes.weather,valid=Number.isInteger(v)&&v>=0&&v<weather.labels.length,icon=el("span",valid?weather.icons[v]:"—","home-weather-icon");icon.setAttribute("aria-hidden","true");g.append(icon,el("strong",valid?weather.labels[v]:"Non renseignée"));
+   box.append(el("strong",own?"Moi":person(id),"home-weather-name"),g);
    if(own){
     for(let delta of [-1,1]){
      let b=button(delta<0?"−":"+",async()=>{if(!loaded||busy)return;let next=Math.max(0,Math.min(4,(levels.get(id)??2)+delta));if(levels.get(id)===next)return;busy=true;try{await api("entries","POST",{kind:"global",shared:!!me.couple,payload:{level:next,day:today}});levels.set(id,next)}finally{busy=false;if(c.isConnected)draw()}},"secondary");
-     b.setAttribute("aria-label",delta<0?"Diminuer ma batterie":"Augmenter ma batterie");b.disabled=!loaded||busy;controls.append(b);
+     b.setAttribute("aria-label",delta<0?"Météo moins favorable":"Météo plus favorable");b.disabled=!loaded||busy;controls.append(b);
     }
     box.append(controls);
-   }else box.append(el("small",v==null?"Non renseignée":"Mise à jour par "+person(id),"muted home-battery-note"));
+   }else box.append(el("small",v==null?"En attente":"Mise à jour par "+person(id),"muted home-weather-note"));
    grid.append(box);
   }
  }
  draw();
- api("entries?kind=global").then(r=>{if(!c.isConnected)return;for(let id of ids){let e=r.entries.find(e=>e.owner_id===id&&e.payload.day===today&&(id===me.user.id||!!e.couple_id));if(e&&Number.isInteger(e.payload.level))levels.set(id,e.payload.level)}loaded=true;draw()}).catch(()=>{if(c.isConnected)c.append(el("small","Batteries indisponibles. Actualise pour réessayer.","muted"))});
- if(!isSolo())c.append(el("small","Chacun ajuste sa batterie ; le niveau est partagé avec son partenaire.","muted home-battery-note"));
+ api("entries?kind=global").then(r=>{if(!c.isConnected)return;for(let id of ids){let e=r.entries.find(e=>e.owner_id===id&&e.payload.day===today&&(id===me.user.id||!!e.couple_id));if(e&&Number.isInteger(e.payload.level))levels.set(id,e.payload.level)}loaded=true;draw()}).catch(()=>{if(c.isConnected)c.append(el("small","Météos indisponibles. Actualise pour réessayer.","muted"))});
+ if(!isSolo())c.append(el("small","Chacun ajuste sa météo ; son ressenti est partagé avec son partenaire.","muted home-weather-note"));
  return c;
 }
 function compactHomeMeals(){
@@ -735,9 +731,10 @@ function compactHomeFeed(){
 }
 async function newHome(){
  let d=new Date();screen.classList.add("nous-compact-home");
- screen.append(el("div",d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}),"muted home-date"),compactHomeBatteries());
- let agenda=homeAgenda();agenda.querySelector("h2").textContent="Ma journée";screen.append(agenda,compactHomeMeals(),compactHomeFeed());
+ screen.append(el("div",d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}),"muted home-date"));
  if(homePrefs().quote!==false)screen.append(el("div","« "+quotes[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)%quotes.length]+" »","home-quote"));
+ screen.append(compactHomeWeather());
+ let agenda=homeAgenda();agenda.querySelector("h2").textContent="Ma journée";screen.append(agenda,compactHomeMeals(),compactHomeFeed());
 }
 const cycleSymptoms=["Migraine","Mal de tête","Crampes","Fatigue","Ballonnements","Seins sensibles","Insomnie","Tristesse","Irritabilité","Fringales","Bouffées de chaleur","Nausées","Mal de dos","Spotting"];
 function localDay(s){return new Date(s+"T12:00:00")}
