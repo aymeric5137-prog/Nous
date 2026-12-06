@@ -72,7 +72,7 @@ async function api(req,env,path){
  if(method!=="GET"&&req.headers.get("Origin")!==ORIGIN)return fail("Origine non autorisée.",403);
  if(await limited(env,"api:"+ip,300,60000))return fail("Trop de demandes.",429);
  let data={};
- if(method==="POST"&&path!=="/api/photos"){
+ if(method==="POST"&&path!=="/api/photos"&&path!=="/api/voice"){
   const bodyLimit=path==="/api/entries"?500000:50000;
   if(Number(req.headers.get("Content-Length")||0)>bodyLimit)return fail("Demande trop volumineuse.",413);
   const raw=await req.text();if(raw.length>bodyLimit)return fail("Demande trop volumineuse.",413);
@@ -206,7 +206,7 @@ async function api(req,env,path){
   if(data.kind==="avatarpref"&&(typeof data.payload.name!=="string"||data.payload.name.length>30||!["neutral","woman","man"].includes(data.payload.gender)||!["default","rose","blue","green","gold","purple"].includes(data.payload.color)||!["","🎀","👑","🎩","🌸","⭐","🧢","🦋","tuft","flower","beanie","glasses","headphones","heart","star","moon","bow"].includes(data.payload.accessory)))return fail("Personnalisation invalide.");
   if(data.kind==="medtake"&&(!Number.isFinite(Date.parse(data.payload.takenAt))||Date.parse(data.payload.takenAt)>Date.now()+60000||typeof data.payload.name!=="string"||!data.payload.name.trim()||typeof data.payload.dose!=="string"||!data.payload.dose.trim()))return fail("Prise invalide.");
   if(shared&&!c)return fail("Associe ton partenaire d’abord.");
-  if(data.kind==="message"&&!shared)return fail("La messagerie nécessite un partenaire.");
+  if(data.kind==="message"&&(!shared||data.payload.type==="voice"||!string(data.payload.text,4000)))return fail("Message invalide.");
   if(data.kind==="global"&&(!Number.isInteger(data.payload.level)||data.payload.level<0||data.payload.level>4))return fail("Niveau invalide.");
   if(data.kind==="battery"&&(!Array.isArray(data.payload.levels)||data.payload.levels.length!==4||data.payload.levels.some(x=>!Number.isInteger(x)||x<0||x>100)))return fail("Niveaux invalides.");
   if(data.kind==="task"&&data.payload.taskId){
@@ -297,8 +297,48 @@ async function api(req,env,path){
   return json({id},201);
  }
  if(method==="DELETE"&&path.startsWith("/api/entries/")){
-  await db(env,"DELETE FROM nous_entries WHERE id=? AND owner_id=?",path.slice(13),u.id).run();
+  const id=path.slice(13),row=await db(env,"SELECT kind,couple_id,payload FROM nous_entries WHERE id=? AND owner_id=?",id,u.id).first();
+  if(row?.kind==="message"&&JSON.parse(row.payload).type==="voice"){if(!c||row.couple_id!==c.id||!env.PHOTOS)return fail("Vocal indisponible.",404);await env.PHOTOS.delete("voice/"+c.id+"/"+id)}
+  await db(env,"DELETE FROM nous_entries WHERE id=? AND owner_id=?",id,u.id).run();
   return json({ok:true});
+ }
+ if(path==="/api/voice"&&method==="POST"){
+  if(!c)return fail("Associe ton partenaire d’abord.");
+  if(!env.PHOTOS)return fail("Stockage indisponible.",503);
+  if(await limited(env,"voice:"+u.id,60,DAY))return fail("Limite quotidienne de vocaux atteinte.",429);
+  const max=5*1024*1024,mime=(req.headers.get("Content-Type")||"").split(";")[0].toLowerCase(),duration=Number(new URL(req.url).searchParams.get("duration"));
+  if(!["audio/webm","audio/mp4","audio/ogg"].includes(mime)||!Number.isInteger(duration)||duration<1||duration>120)return fail("Format audio ou durée invalide.");
+  if(Number(req.headers.get("Content-Length")||0)>max)return fail("Vocal de 5 Mo maximum.",413);
+  if(!req.body)return fail("Vocal vide.");
+  const reader=req.body.getReader(),chunks=[];let size=0;
+  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>max){await reader.cancel();return fail("Vocal de 5 Mo maximum.",413)}chunks.push(value)}}finally{reader.releaseLock()}
+  if(size<12)return fail("Vocal vide ou invalide.");
+  const bytes=new Uint8Array(size);let offset=0;for(const x of chunks){bytes.set(x,offset);offset+=x.byteLength}
+  const valid=mime==="audio/webm"?[26,69,223,163].every((v,i)=>bytes[i]===v):mime==="audio/ogg"?String.fromCharCode(...bytes.slice(0,4))==="OggS":String.fromCharCode(...bytes.slice(4,8))==="ftyp";
+  if(!valid)return fail("Format audio invalide.");
+  const id=crypto.randomUUID(),key="voice/"+c.id+"/"+id;
+  await env.PHOTOS.put(key,bytes,{httpMetadata:{contentType:mime}});
+  try{await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",id,u.id,c.id,"message",JSON.stringify({type:"voice",duration,mime,size}),now,now).run()}
+  catch(e){await env.PHOTOS.delete(key);throw e}
+  return json({id},201);
+ }
+ if(path.startsWith("/api/voice/")&&method==="GET"){
+  if(!c||!env.PHOTOS)return fail("Vocal introuvable.",404);
+  const id=path.slice(11);
+  const row=await db(env,"SELECT payload FROM nous_entries WHERE id=? AND kind='message' AND couple_id=?",id,c.id).first();
+  if(!row)return fail("Vocal introuvable.",404);
+  const p=JSON.parse(row.payload);
+  if(p.type!=="voice"||!["audio/webm","audio/mp4","audio/ogg"].includes(p.mime))return fail("Vocal introuvable.",404);
+  const obj=await env.PHOTOS.get("voice/"+c.id+"/"+id);if(!obj)return fail("Vocal introuvable.",404);
+  const headers={"Content-Type":p.mime,"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'none'","Accept-Ranges":"bytes"};
+  const range=req.headers.get("Range"),size=obj.size;
+  if(range){
+   const m=/^bytes=([0-9]*)-([0-9]*)$/.exec(range);let start=0,end=size-1;
+   if(m&&(m[1]||m[2])){if(m[1]){start=Number(m[1]);if(m[2])end=Math.min(end,Number(m[2]))}else start=Math.max(0,size-Number(m[2]))}
+   if(!m||(!m[1]&&!m[2])||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>=size||end<start){await obj.body.cancel();return new Response(null,{status:416,headers:{...headers,"Content-Range":"bytes */"+size}})}
+   const bytes=await obj.arrayBuffer();return new Response(bytes.slice(start,end+1),{status:206,headers:{...headers,"Content-Range":"bytes "+start+"-"+end+"/"+size,"Content-Length":String(end-start+1)}})
+  }
+  return new Response(obj.body,{headers:{...headers,"Content-Length":String(size)}});
  }
  if(path==="/api/photos"&&method==="GET"){
   if(!c)return json({photos:[]});
@@ -358,6 +398,6 @@ export default {async fetch(req,env){
   if(path==="/icon.svg")return new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#874b59"/><path d="M96 143 44 91C10 55 58 17 96 60c38-43 86-5 52 31Z" fill="#faf3ee"/></svg>',{headers:{"Content-Type":"image/svg+xml"}});
   if(path==="/sw.js")return new Response("self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',()=>{});",{headers:{"Content-Type":"text/javascript","Cache-Control":"no-cache"}});
   if(path!=="/")return new Response("Introuvable",{status:404});
-  return new Response(app,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}});
+  return new Response(app,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}});
  }catch(e){console.error("NOUS request failed",e?.name||"Error");return fail("Service momentanément indisponible.",503);}
 }};
