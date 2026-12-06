@@ -37,6 +37,65 @@ html[data-nous-theme="night"] .nous-theme-preview button{color:inherit}
 .nous-theme-preview button strong{padding:0 4px;font-size:13px}
 @media(prefers-reduced-motion:no-preference){html[data-nous-motion="on"] .nous-scene::before{animation:nous-drift 16s ease-in-out infinite alternate}@keyframes nous-drift{from{transform:scale(1)}to{transform:scale(1.045)}}}
 
+
+/* Editorial scrapbook: each universe has its own material and stationery. */
+html[data-nous-theme="autumn"]{--paper:#fff5e5;--trim:#b57849;--stamp:#8d503c;--button-ink:#fff8ec;--ornament:"❧";--material:repeating-linear-gradient(105deg,#af77490b 0 1px,transparent 1px 5px)}
+html[data-nous-theme="raw"]{--paper:#efebe2;--trim:#a38b67;--stamp:#42483f;--button-ink:#fffaf0;--ornament:"◇";--material:repeating-linear-gradient(0deg,#514a400b 0 1px,transparent 1px 4px)}
+html[data-nous-theme="winter"]{--paper:#f7fbff;--trim:#8ba9bf;--stamp:#46647d;--button-ink:#fff;--ornament:"❄";--material:radial-gradient(#91b5cc20 1px,transparent 1px)}
+html[data-nous-theme="spring"]{--paper:#fffaf0;--trim:#a2a984;--stamp:#556e4c;--button-ink:#fffaf0;--ornament:"✿";--material:radial-gradient(#9b8a6c15 .8px,transparent .8px)}
+html[data-nous-theme="summer"]{--paper:#fff5df;--trim:#bc9556;--stamp:#956126;--button-ink:#fff9ed;--ornament:"☼";--material:repeating-linear-gradient(90deg,#ac81470b 0 1px,transparent 1px 5px)}
+html[data-nous-theme="night"]{--paper:#303a50;--trim:#bba16c;--stamp:#e1c38f;--button-ink:#252d40;--ornament:"✦";--material:radial-gradient(#efd6a01a .8px,transparent .8px)}
+html[data-nous-theme] body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55}
+html[data-nous-theme] header{padding:10px 0 14px;border-bottom:1px solid var(--trim);margin-bottom:20px;position:relative}
+html[data-nous-theme] .brand{font-family:Georgia,serif;font-size:clamp(31px,8vw,46px);letter-spacing:.14em;font-weight:400;line-height:1}
+html[data-nous-theme] .tag{font-family:Georgia,serif;font-style:italic;letter-spacing:.03em}
+html[data-nous-theme] h1{font-size:clamp(29px,7vw,43px);line-height:1.15;letter-spacing:-.035em;font-weight:400;margin:20px 0 10px}
+html[data-nous-theme] h2{font-size:clamp(21px,5vw,27px);line-height:1.25;font-weight:400}
+html[data-nous-font="sans"] h1,html[data-nous-font="sans"] h2{font-family:system-ui,sans-serif;font-weight:650;letter-spacing:-.045em}
+html[data-nous-font="rounded"] h1,html[data-nous-font="rounded"] h2{font-family:ui-rounded,"Trebuchet MS",sans-serif;font-weight:600}
+html[data-nous-theme] #screen>.card{position:relative;isolation:isolate;background-color:var(--paper);border:1px solid var(--trim);margin:24px 0;padding:24px 18px;box-shadow:3px 4px 0 color-mix(in srgb,var(--trim) 22%,transparent),0 12px 25px #24170e12}
+html[data-nous-texture="on"][data-nous-theme] #screen>.card{background-image:var(--material);background-size:9px 9px}
+html[data-nous-theme] #screen>.card:has(>h2)::before{content:var(--ornament);position:absolute;right:13px;top:-16px;width:36px;height:36px;display:grid;place-items:center;background:var(--paper);border:1px solid var(--trim);color:var(--stamp);border-radius:50%;font:24px Georgia,serif;box-shadow:0 2px 6px #0001;pointer-events:none}
+html[data-nous-theme] #screen>.card>h2{padding-right:22px;border-bottom:1px solid color-mix(in srgb,var(--trim) 40%,transparent);padding-bottom:10px}
+html[data-nous-theme="raw"] #screen>.card{border-radius:5px;border-left:5px solid var(--trim);box-shadow:3px 5px 0 #5c51481a}
+html[data-nous-theme="raw"] #screen>.card:has(>h2)::before{border-radius:3px;font-size:20px}
+html[data-nous-theme="winter"] #screen>.card{box-shadow:0 0 0 3px #ffffff45,0 12px 25px #4e6d8515}
+html[data-nous-theme="spring"] #screen>.card{border-radius:22px 9px 22px 9px}
+html[data-nous-theme="night"] #screen>.card{box-shadow:0 0 0 3px #e1c38f0c,0 8px 26px #0003}
+html[data-nous-theme] .quote{font-family:Georgia,serif;font-size:clamp(18px,4.5vw,24px);line-height:1.5;padding:30px 22px;margin:18px 5px 26px;background:var(--paper);color:var(--ink);border:1px solid var(--trim);border-radius:3px 16px 5px 14px;box-shadow:3px 5px 0 color-mix(in srgb,var(--trim) 25%,transparent);position:relative}
+html[data-nous-theme] .quote::before{content:var(--ornament);font-size:25px;color:var(--stamp)}
+html[data-nous-theme] .quote::after{content:"";position:absolute;top:-8px;left:calc(50% - 35px);width:70px;height:15px;transform:rotate(-5deg);background:color-mix(in srgb,var(--trim) 45%,transparent);pointer-events:none}
+html[data-nous-theme] label{font-size:13px;font-weight:650;letter-spacing:.02em;color:var(--ink);margin-top:5px}
+html[data-nous-theme] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]),html[data-nous-theme] textarea:not(.journal-note),html[data-nous-theme] select{background-color:color-mix(in srgb,var(--paper) 82%,var(--bg));border:1px solid var(--trim);border-radius:4px 12px 4px 12px;padding:13px 12px;color:var(--ink);box-shadow:inset 0 2px 5px #00000006;font-size:16px}
+html[data-nous-theme] textarea:not(.journal-note){line-height:28px;background-image:repeating-linear-gradient(transparent 0,transparent 27px,color-mix(in srgb,var(--trim) 23%,transparent) 27px,color-mix(in srgb,var(--trim) 23%,transparent) 28px);background-origin:content-box;background-clip:padding-box;min-height:112px}
+html[data-nous-theme] input::placeholder,html[data-nous-theme] textarea::placeholder{color:var(--muted);opacity:.85;font-family:Georgia,serif;font-style:italic}
+html[data-nous-theme] input:focus-visible,html[data-nous-theme] textarea:focus-visible,html[data-nous-theme] select:focus-visible,html[data-nous-theme] button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+html[data-nous-theme] form button[type=submit],html[data-nous-theme] .nous-action{background:var(--stamp);color:var(--button-ink);border:1px solid var(--stamp);border-radius:7px 17px 7px 17px;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--button-ink) 32%,transparent),0 3px 6px #0001;min-height:46px;padding:12px 19px;font-weight:600;letter-spacing:.015em}
+html[data-nous-theme="raw"] form button[type=submit],html[data-nous-theme="raw"] .nous-action{border-radius:4px}
+html[data-nous-theme] button.secondary:not(.mood):not(.module-link){background:var(--paper);color:var(--ink);border:1px solid var(--trim);box-shadow:0 2px 0 color-mix(in srgb,var(--trim) 20%,transparent)}
+html[data-nous-theme] button.link{color:var(--accent);text-decoration-style:dotted;text-underline-offset:4px}
+html[data-nous-theme] .module-list{gap:15px}
+html[data-nous-theme] .module-link{background:var(--paper);color:var(--ink);border:1px solid var(--trim);border-radius:7px 20px 7px 20px;box-shadow:2px 3px 0 color-mix(in srgb,var(--trim) 20%,transparent);padding:16px 12px}
+html[data-nous-theme] .module-link .symbol{background:var(--soft);border:1px solid var(--trim);color:var(--ink);border-radius:50%;min-width:45px;padding:6px}
+html[data-nous-theme] .module-link strong{font-family:Georgia,serif;font-weight:500;font-size:18px}
+html[data-nous-theme] .personal-link small{color:var(--muted)}
+html[data-nous-theme] .nav{background:var(--paper);border-top:1px solid var(--trim);z-index:20}
+html[data-nous-theme] .nav button{color:var(--ink);font-weight:550}
+html[data-nous-theme] .nav .central-mic{background:var(--stamp);color:var(--button-ink);border:2px solid var(--trim)}
+html[data-nous-theme] .quick-mood .battery-object{margin:0;width:100%;justify-content:center;min-height:38px;gap:0}
+html[data-nous-theme] .quick-mood .battery-shell{width:37px;max-width:85%;height:22px;gap:1px;padding:2px}
+html[data-nous-theme] .quick-mood .battery-object span{display:none}
+html[data-nous-theme] .quick-mood[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+html[data-nous-theme] .nous-scene{border:3px double var(--trim);border-radius:5px 25px 5px 25px;min-height:178px}
+html[data-nous-theme] .nous-scene-text{border:3px double var(--trim);border-radius:3px;background:var(--paper);padding:14px 20px}
+html[data-nous-theme="raw"] .nous-scene,html[data-nous-theme="raw"] .module-link{border-radius:4px}
+html[data-nous-shape="square"][data-nous-theme] #screen>.card,html[data-nous-shape="square"][data-nous-theme] .module-link{border-radius:5px}
+html[data-nous-shape="round"][data-nous-theme] #screen>.card,html[data-nous-shape="round"][data-nous-theme] .module-link{border-radius:30px}
+html[data-nous-theme] .nous-theme-preview button{border:1px solid var(--trim);box-shadow:none}
+html[data-nous-theme="night"] .nav button:not(.central-mic),html[data-nous-theme="night"] .feed-item,html[data-nous-theme="night"] .quick-mood,html[data-nous-theme="night"] .module-link{color:var(--ink)}
+html[data-nous-theme="night"] .voice-sheet,html[data-nous-theme="night"] .voice-preview,html[data-nous-theme="night"] .composer{background:var(--paper);color:var(--ink)}
+@media(max-width:480px){html[data-nous-theme] #screen>.card{padding:21px 14px}html[data-nous-theme] .nous-scene{min-height:150px}html[data-nous-theme] .module-link{gap:10px}}
+
 </style></head>
 <body><main><header><div><div class="brand">NOUS ♡</div><div class="tag">Notre vie, notre équilibre, nos projets</div></div><div><button id="install" type="button" class="secondary">Installer NOUS</button><div id="top"></div></div></header><div id="screen"></div><div id="status" class="status" role="status" aria-live="polite"></div></main><nav class="nav" id="nav" hidden></nav>
 <script>
@@ -44,12 +103,13 @@ html[data-nous-theme="night"] .nous-theme-preview button{color:inherit}
 const $=s=>document.querySelector(s),screen=$("#screen"),status=$("#status");
 const el=(tag,txt,cls)=>{let n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n};
 function append(parent,...nodes){parent.append(...nodes);return parent}
-function button(txt,fn,cls){let b=el("button",txt,cls);b.type="button";b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){say(e.message)}finally{b.disabled=false}};return b}
+function button(txt,fn,cls){let b=el("button",gentleAction(txt),cls);if(["Enregistrer","Enregistrer mon choix","Enregistrer mes préférences"].includes(txt))b.classList.add("nous-action");b.type="button";b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){say(e.message)}finally{b.disabled=false}};return b}
 function say(t){status.textContent=t||""}
 function field(name,type="text",value="",opts={}){let l=el("label",name);let i=el(type==="textarea"?"textarea":"input");if(type!=="textarea")i.type=type;i.value=value;Object.assign(i,opts);l.append(i);return [l,i]}
 function card(title){let c=el("section",null,"card");if(title)c.append(el("h2",title));return c}
 function form(fn){let f=el("form");f.onsubmit=async e=>{e.preventDefault();let b=f.querySelector('button[type="submit"]');if(b)b.disabled=true;try{await fn()}catch(e){say(e.message)}finally{if(b)b.disabled=false}};return f}
-function submit(t){let b=el("button",t);b.type="submit";return b}
+function gentleAction(t){return ({"Enregistrer":"Garder mes changements","Ajouter":"Ajouter à mon carnet","Valider":"Confirmer","Enregistrer mon choix":"Garder mon choix","Enregistrer mes préférences":"Garder mes préférences"})[t]||t}
+function submit(t){let b=el("button",gentleAction(t));b.type="submit";return b}
 async function api(path,method="GET",body){let o={method,credentials:"same-origin",cache:"no-store"};if(body!==undefined){if(body instanceof Blob){o.body=body;o.headers={"Content-Type":body.type}}else{o.body=JSON.stringify(body);o.headers={"Content-Type":"application/json"}}}let r=await fetch("/api/"+path,o);let j=await r.json();if(!r.ok)throw new Error(j.error||"Erreur serveur");return j}
 let installPrompt=null;
 const installButton=$("#install");
