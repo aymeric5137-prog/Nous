@@ -41,6 +41,30 @@ async function getUser(req,env){
 async function couple(env,id){
  return db(env,"SELECT c.id, u.id AS partner_id,u.name AS partner_name,u.nickname AS partner_nickname FROM nous_couples c JOIN nous_users u ON u.id=CASE WHEN c.a=? THEN c.b ELSE c.a END WHERE c.a=? OR c.b=?",id,id,id).first();
 }
+
+async function schoolCalendar(req){
+ const q=new URL(req.url).searchParams,zone=q.get("zone"),from=q.get("from"),to=q.get("to"),academy={A:"Bordeaux",B:"Reims",C:"Paris"}[zone];
+ const dateOk=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
+ if(!academy||!dateOk(from)||!dateOk(to)||to<from||Date.parse(to)-Date.parse(from)>31*86400000)return fail("Période ou zone invalide.");
+ const years=[...new Set([Number(from.slice(0,4)),Number(to.slice(0,4))])],schoolYears=[...new Set(years.flatMap(y=>[(y-1)+"-"+y,y+"-"+(y+1),(y+1)+"-"+(y+2)]))];
+ const query=new URLSearchParams({where:'location = "'+academy+'" AND ('+schoolYears.map(y=>'annee_scolaire = "'+y+'"').join(" OR ")+')',limit:"100"});
+ const remote="https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/records?"+query;
+ const get=async url=>{let r=await fetch(url,{cf:{cacheTtl:21600,cacheEverything:true},signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error("calendar unavailable");return r.json()};
+ const [data,...feries]=await Promise.all([get(remote),...years.map(y=>get("https://calendrier.api.gouv.fr/jours-feries/metropole/"+y+".json"))]);
+ if(!Array.isArray(data.results))throw Error("calendar invalid");
+ const fmt=new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"});
+ const dateParts=value=>{let d=new Date(value);if(!Number.isFinite(+d))return null;let p=Object.fromEntries(fmt.formatToParts(d).map(x=>[x.type,x.value]));return {day:p.year+"-"+p.month+"-"+p.day,hour:Number(p.hour)}};
+ const step=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10);
+ let records=data.results.filter(r=>!String(r.population||"").toLowerCase().includes("enseignant")).map(r=>({name:String(r.description||""),start:dateParts(r.start_date),end:dateParts(r.end_date),year:r.annee_scolaire})).filter(r=>r.start&&r.end);
+ let rentrees=records.filter(r=>/rentrée/i.test(r.name)).map(r=>r.start.day).sort(),summer=records.filter(r=>/vacances d.été/i.test(r.name)).map(r=>({start:r.start.hour>=12?step(r.start.day,1):r.start.day,end:r.end.day})).sort((a,b)=>a.start.localeCompare(b.start));
+ let periods=[];for(let r of records){if(!/vacances|pont|ascension/i.test(r.name)||/vacances d.été/i.test(r.name))continue;let start=r.start.hour>=12?step(r.start.day,1):r.start.day,end=r.end.day;if(end>start)periods.push({start,end,title:r.name})}
+ for(let r of summer){let end=r.end>r.start?r.end:rentrees.find(x=>x>r.start);if(end)periods.push({start:r.start,end,title:"Vacances d’été"})}
+ let terms=rentrees.flatMap(start=>{let end=summer.find(x=>x.start>start)?.start;return end?[{start,end}]:[]});
+ let holidays=Object.assign({},...feries),days=[],schoolDays=[],covered=true;
+ for(let d=from;d<=to;d=step(d,1)){let h=periods.find(p=>p.start<=d&&d<p.end),term=terms.some(p=>p.start<=d&&d<p.end);if(h)days.push({day:d,title:h.title});else if(holidays[d])days.push({day:d,title:holidays[d]});else if(term)schoolDays.push(d);else covered=false}
+ return json({days,schoolDays,covered});
+}
+
 async function api(req,env,path){
  if(!env.DB)return fail("Base de données non configurée.",503);
  const method=req.method,ip=req.headers.get("CF-Connecting-IP")||"unknown",now=Date.now();
@@ -108,6 +132,7 @@ async function api(req,env,path){
  const u=await getUser(req,env);if(!u)return fail("Connexion requise.",401);
  const c=await couple(env,u.id);
  if(method==="GET"&&path==="/api/me")return json({user:u,couple:c});
+ if(method==="GET"&&path==="/api/school-calendar")return schoolCalendar(req);
  if(method==="POST"&&path==="/api/logout"){
   const t=req.headers.get("Cookie").match(/nous_session=([a-f0-9]{64})/)[1];
   await db(env,"DELETE FROM nous_sessions WHERE token_hash=?",await hash(t)).run();
@@ -320,6 +345,6 @@ export default {async fetch(req,env){
   if(path==="/icon.svg")return new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#874b59"/><path d="M96 143 44 91C10 55 58 17 96 60c38-43 86-5 52 31Z" fill="#faf3ee"/></svg>',{headers:{"Content-Type":"image/svg+xml"}});
   if(path==="/sw.js")return new Response("self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',()=>{});",{headers:{"Content-Type":"text/javascript","Cache-Control":"no-cache"}});
   if(path!=="/")return new Response("Introuvable",{status:404});
-  return new Response(app,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}});
+  return new Response(app,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://tatanounou.aftech.app; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}});
  }catch(e){console.error("NOUS request failed",e?.name||"Error");return fail("Service momentanément indisponible.",503);}
 }};
