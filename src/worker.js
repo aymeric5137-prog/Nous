@@ -1,4 +1,6 @@
 import { app } from "./app.js";
+import { fruitAymericAPI } from "./fruit-aymeric-api.js";
+import { fruitAymericClient } from "./fruit-aymeric-client.js";
 import {pushAPI,pushLogout,entryPush,runReminders} from "./push.js";
 
 const ORIGIN = "https://mind-days.aftech.app";
@@ -147,6 +149,7 @@ async function api(req,env,path,ctx){
  }
  const u=await getUser(req,env);if(!u)return fail("Connexion requise.",401);
  const c=await couple(env,u.id);
+ if(path.startsWith("/api/fruit-aymeric/"))return fruitAymericAPI({env,method,path,data,u,c,now,db,json,fail,hash});
  if(path.startsWith("/api/push/"))return pushAPI(req,env,u,data,path);
  if(method==="GET"&&path==="/api/me")return json({user:u,couple:c});
  if(method==="GET"&&path==="/api/tata-planning"){
@@ -557,6 +560,7 @@ export default {async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env,ev
   if(path==="/icon-192.png"||path==="/icon-512.png")return new Response(pngIcon(path.includes("192")?192:512),{headers:{"Content-Type":"image/png","Cache-Control":"public, max-age=86400"}});
   if(path==="/icon.svg")return new Response(harmonySvg(),{headers:{"Content-Type":"image/svg+xml","Cache-Control":"no-cache"}});
   if(path==="/sw.js")return new Response("self.addEventListener(\"install\",()=>self.skipWaiting());\nself.addEventListener(\"activate\",e=>e.waitUntil(self.clients.claim()));\nself.addEventListener(\"fetch\",()=>{});\nconst routes=[\"home\",\"message\",\"surprises\",\"event\",\"birthdays\",\"task\",\"shopping\",\"stock\",\"toi\"];\nself.addEventListener(\"push\",e=>{let p={};try{p=e.data?.json()||{}}catch{};e.waitUntil(self.registration.showNotification(p.title||\"Mind & Days\",{body:p.body||\"Tu as une nouvelle notification.\",icon:\"/icon-192.png?v=mind-days\",badge:\"/icon-192.png?v=mind-days\",tag:p.tag||\"nous\",data:{route:routes.includes(p.route)?p.route:\"home\"}}))});\nself.addEventListener(\"notificationclick\",e=>{e.notification.close();const route=routes.includes(e.notification.data?.route)?e.notification.data.route:\"home\";e.waitUntil((async()=>{const clients=await self.clients.matchAll({type:\"window\",includeUncontrolled:true});const client=clients.find(c=>new URL(c.url).origin===self.location.origin);if(client){await client.focus();client.postMessage({type:\"nous-push-open\",route});return}await self.clients.openWindow(\"/#open=\"+route)})())});\n",{headers:{"Content-Type":"text/javascript","Cache-Control":"no-cache"}});
+  if(path==="/fruit-aymeric.js")return new Response(fruitAymericClient,{headers:{"Content-Type":"text/javascript; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
   if(path!=="/")return new Response("Introuvable",{status:404});
   return new Response(app,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://upload.wikimedia.org; media-src 'self' blob:; connect-src 'self' https://commons.wikimedia.org https://api.open-meteo.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}});
  }catch(e){console.error("Mind & Days request failed",e?.name||"Error");return fail("Service momentanément indisponible.",503);}
