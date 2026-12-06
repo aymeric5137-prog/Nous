@@ -200,6 +200,21 @@ async function api(req,env,path,ctx){
   // Désassociation à implémenter avec politique d'export et d'effacement avant mise en production.
   return fail("La désassociation n’est pas encore disponible.",501);
  }
+ if(path==="/api/fruit-preferences"&&(method==="GET"||method==="POST")){
+  const cards=["face","side","seated","standing"],scope=c?.id||"solo",key=owner=>hash("fruit-pref:"+owner+":"+scope);
+  const ownId=await key(u.id),read=async(id,owner)=>db(env,"SELECT payload FROM nous_entries WHERE id=? AND owner_id=? AND kind='fruit-preferences-private' AND couple_id IS NULL",id,owner).first();
+  const defaults={level:0,match:false,checked:[]};
+  const ownRow=await read(ownId,u.id);let own=ownRow?JSON.parse(ownRow.payload):defaults;
+  if(method==="POST"){
+   const p=data;
+   if(!Number.isInteger(p.level)||p.level<0||p.level>4||typeof p.match!=="boolean"||!Array.isArray(p.checked)||p.checked.length>cards.length||p.checked.some(x=>!cards.includes(x)))return fail("Préférences invalides.");
+   own={level:p.level,match:!!c&&p.match,checked:[...new Set(p.checked)]};
+   await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,NULL,'fruit-preferences-private',?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",ownId,u.id,JSON.stringify(own),now,now).run();
+  }
+  let commonLevel=0;
+  if(c&&own.match&&own.level>0){const other=await read(await key(c.partner_id),c.partner_id),p=other?JSON.parse(other.payload):null;if(p?.match===true&&Number.isInteger(p.level)&&p.level>0&&p.level<=4)commonLevel=Math.min(own.level,p.level);}
+  return json({own,commonLevel});
+ }
  if(path==="/api/cycle-sharing"&&(method==="GET"||method==="POST")){
   const fields=["dates","predictions","symptoms","needs","shopping","reminders"];
   const clean=p=>Object.fromEntries(fields.map(k=>[k,p?.[k]===true]));
