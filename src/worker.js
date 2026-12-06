@@ -7,7 +7,7 @@ const ORIGIN = "https://mind-days.aftech.app";
 const LEGACY_ORIGIN = "https://nous.aftech.app";
 const encoder = new TextEncoder();
 const DAY = 86400000;
-const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread","shoppingrule","intimatemessage","appmode","fruitprofile","fruitmood","fruitpact","fruitpandora","fruitcatalog"]);
+const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread","shoppingrule","intimatemessage","appmode","fruitprofile","fruitmood","fruitpact","fruitpandora","fruitcatalog","household"]);
 
 const fruitTopics=["seduction","tenderness","words","intimacy","novelty","games","surprise","space"];
 const fruitCatalogKeys=["face","side","sitting","standing","supported","comfort"];
@@ -232,7 +232,7 @@ async function api(req,env,path,ctx){
   if(!permission)return json({enabled,partner:null});
   const prefRow=await db(env,"SELECT payload FROM nous_entries WHERE kind='cyclepref' AND owner_id=? AND couple_id IS NULL ORDER BY created_at DESC LIMIT 1",c.partner_id).first();
   if(!prefRow)return json({enabled,partner:{pref:null,days:[]}});
-  const p=JSON.parse(prefRow.payload);
+  const p=JSON.parse(prefRow.payload);if(p.enabled===false)return json({enabled,partner:null});
   const dayValid=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x);
   const pref={start:dayValid(p.start)?p.start:"",length:Number.isInteger(p.length)&&p.length>=15&&p.length<=60?p.length:null,duration:Number.isInteger(p.duration)&&p.duration>=1&&p.duration<=15?p.duration:5,irregular:p.irregular===true};
   const rows=await db(env,"SELECT payload FROM nous_entries WHERE kind='cycleday' AND owner_id=? AND couple_id IS NULL ORDER BY created_at DESC LIMIT 200",c.partner_id).all();
@@ -257,9 +257,13 @@ async function api(req,env,path,ctx){
    return json({own,common:own?.share===true&&other?.share===true?fruitCatalogKeys.filter(x=>own.choices?.[x]==="try"&&other.choices?.[x]==="try"):[]});
   }
   if(k==="fruitpandora"&&!(await fruitPactOpen(env,u,c)))return fail("Le pacte doit être accepté par les deux partenaires.",403);
-   if(k==="shopping")await materializeShoppingRules(env,u,c,now);
+   if(k==="household"){
+   const rows=await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind='household' AND (owner_id=? AND couple_id IS NULL OR couple_id=?) ORDER BY updated_at DESC LIMIT 10000",u.id,c?.id||"").all();
+   return json({entries:rows.results.map(r=>({...r,payload:JSON.parse(r.payload)}))});
+  }
+  if(k==="shopping")await materializeShoppingRules(env,u,c,now);
   const period=new URL(req.url).searchParams.get("month"),budgetMonth=k==="housebudget"&&period&&/^\d{4}-\d{2}$/.test(period);
-  const rows=budgetMonth?await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind=? AND (owner_id=? AND couple_id IS NULL OR couple_id=?) AND substr(json_extract(payload,'$.day'),1,7)=? ORDER BY created_at DESC LIMIT 1000",k,u.id,c?.id||"",period).all():await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind=? AND (owner_id=? AND couple_id IS NULL OR couple_id=?) ORDER BY created_at DESC LIMIT 200",k,u.id,c?.id||"").all();
+  const rows=budgetMonth?await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind=? AND (owner_id=? AND couple_id IS NULL OR couple_id=?) AND substr(json_extract(payload,'$.day'),1,7)=? ORDER BY created_at DESC LIMIT 1000",k,u.id,c?.id||"",period).all():await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind=? AND (owner_id=? AND couple_id IS NULL OR couple_id=?) ORDER BY updated_at DESC,created_at DESC LIMIT 200",k,u.id,c?.id||"").all();
   const entries=rows.results.map(r=>({...r,payload:JSON.parse(r.payload)}));
   if(k==="connection"){
    const mine=new Set(entries.filter(e=>e.owner_id===u.id&&e.couple_id&&e.payload.safeType==="game").map(e=>JSON.stringify([e.payload.deck,e.payload.round,e.payload.question])));
@@ -302,6 +306,74 @@ async function api(req,env,path,ctx){
   if(data.kind==="avatarpref"&&(typeof data.payload.name!=="string"||data.payload.name.length>30||!["neutral","woman","man"].includes(data.payload.gender)||!["default","rose","blue","green","gold","purple"].includes(data.payload.color)||!["","🎀","👑","🎩","🌸","⭐","🧢","🦋","tuft","flower","beanie","glasses","headphones","heart","star","moon","bow"].includes(data.payload.accessory)))return fail("Personnalisation invalide.");
   if(data.kind==="medtake"&&(!Number.isFinite(Date.parse(data.payload.takenAt))||Date.parse(data.payload.takenAt)>Date.now()+60000||typeof data.payload.name!=="string"||!data.payload.name.trim()||typeof data.payload.dose!=="string"||!data.payload.dose.trim()))return fail("Prise invalide.");
   if(shared&&!c)return fail("Associe ton partenaire d’abord.");
+  if(data.kind==="household"){
+   const p=data.payload,scope=shared?c.id:u.id,validKey=x=>typeof x==="string"&&/^[a-zA-Z0-9:_-]{1,100}$/.test(x),day=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+"T00:00:00Z")),color=x=>typeof x==="string"&&/^#[a-fA-F0-9]{6}$/.test(x);
+   if(!["room","member","routine","occurrence","rule","meeting"].includes(p.type)||!validKey(p.key))return fail("Élément du foyer invalide.");
+   const id=await hash("household:"+String(shared)+":"+scope+":"+p.type+":"+p.key);
+   let q={type:p.type,key:p.key};
+   if(p.deleted===true){if(p.type==="occurrence")return fail("Action invalide.");q.deleted=true;}
+   else if(p.type==="room"){
+    if(!string(p.name,60)||!color(p.color)||!["kitchen","living","bath","bed","child","entry","laundry","outside","other"].includes(p.icon))return fail("Pièce invalide.");
+    Object.assign(q,{name:p.name,color:p.color,icon:p.icon});
+   }else if(p.type==="member"){
+    if(!string(p.name,60)||!color(p.color)||!["small","child","teen","adult"].includes(p.age)||p.key===u.id||p.key===c?.partner_id)return fail("Membre invalide.");
+    Object.assign(q,{name:p.name,color:p.color,age:p.age});
+   }else if(p.type==="routine"){
+    if(!string(p.text,160)||!validKey(p.room)||!validKey(p.assignee)||!day(p.start)||!["once","daily","weekly","biweekly","monthly","interval"].includes(p.repeat)||!["morning","day","evening"].includes(p.moment)||!Number.isInteger(p.minutes)||p.minutes<1||p.minutes>180||!Array.isArray(p.days)||p.days.length>7||p.days.some(x=>!Number.isInteger(x)||x<0||x>6)||!Number.isInteger(p.interval)||p.interval<1||p.interval>365)return fail("Routine invalide.");
+    Object.assign(q,{text:p.text,room:p.room,assignee:p.assignee,start:p.start,repeat:p.repeat,moment:p.moment,minutes:p.minutes,days:[...new Set(p.days)],interval:p.interval,afterDone:p.afterDone===true,reminder:p.reminder===true});
+   }else if(p.type==="occurrence"){
+    if(!validKey(p.routine)||!day(p.day)||p.key!==p.routine+":"+p.day||!["done","undo","skip","postpone"].includes(p.action)||(p.action==="postpone"&&(!day(p.to)||p.to<=p.day)))return fail("Action invalide.");
+    const rootId=await hash("household:"+String(shared)+":"+scope+":routine:"+p.routine),root=await db(env,"SELECT payload FROM nous_entries WHERE id=? AND kind='household'",rootId).first();
+    if(!root||JSON.parse(root.payload).deleted)return fail("Routine introuvable.",404);
+    Object.assign(q,{routine:p.routine,day:p.day,action:p.action,to:p.action==="postpone"?p.to:"",by:u.id});
+   }else if(p.type==="rule"){
+    if(!string(p.text,180))return fail("Règle invalide.");
+    q.text=p.text;
+   }else if(p.type==="meeting"){
+    if(!day(p.key)||typeof p.text!=="string"||p.text.length>4000)return fail("Rendez-vous invalide.");
+    q.text=p.text;
+   }
+   await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",id,u.id,shared?c.id:null,"household",JSON.stringify(q),now,now).run();
+   return json({id});
+  }
+  if(data.kind==="meal"&&data.payload.type==="foodpref"){
+   const p=data.payload,id=await hash("foodpref:"+u.id+":"+(shared?c.id:"private"));
+   await env.DB.batch([db(env,"DELETE FROM nous_entries WHERE kind='meal' AND owner_id=? AND (couple_id IS NULL OR couple_id=?) AND json_extract(payload,'$.type')='foodpref' AND id<>?",u.id,c?.id||"",id),db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",id,u.id,shared?c.id:null,"meal",JSON.stringify(p),now,now)]);
+   return json({id});
+  }
+  if(data.kind==="meal"&&data.payload.type==="plan"){
+   const p=data.payload,scope=shared?c.id:u.id,day=p.day,slot=p.slot;
+   if(typeof day!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day+"T00:00:00Z"))||!["Midi","Soir","Dessert"].includes(slot)||typeof p.text!=="string"||p.text.length>200)return fail("Menu invalide.");
+   const ingredients=Array.isArray(p.ingredients)?p.ingredients:[],units=["unité","g","kg","ml","L","paquet"];
+   if(ingredients.length>80||ingredients.some(x=>!x||!string(x.text,160)||!units.includes(x.unit)||!Number.isFinite(x.quantity)||x.quantity<=0||x.quantity>9999))return fail("Ingrédients invalides.");
+   const where="((?=0 AND owner_id=? AND couple_id IS NULL) OR (?=1 AND couple_id=?))",args=[shared?1:0,u.id,shared?1:0,shared?c.id:""];
+   const old=await db(env,"SELECT id,payload FROM nous_entries WHERE kind='meal' AND "+where+" AND json_extract(payload,'$.type')='plan' AND json_extract(payload,'$.day')=? AND json_extract(payload,'$.slot')=? ORDER BY updated_at DESC,created_at DESC LIMIT 1",...args,day,slot).first();
+   const prior=old?JSON.parse(old.payload):null,key=x=>shoppingNorm(x.text),delta=new Map();
+   function accumulate(items,sign){for(const x of items||[]){const k=key(x),q=delta.get(k)||{text:x.text,unit:x.unit,quantity:0};if(q.unit!==x.unit){q.mixed=true;continue;}q.quantity+=sign*x.quantity;delta.set(k,q)}}
+   if(p.sync!==false){accumulate(prior?.ingredients,-1);if(p.text)accumulate(ingredients,1);}
+   const id=await hash("mealplan:"+String(shared)+":"+scope+":"+day+":"+slot),clean={type:"plan",day,slot,text:p.text,ingredients:p.text?(p.sync===false?(prior?.ingredients||[]):ingredients):[],portions:Number.isInteger(p.portions)&&p.portions>=1&&p.portions<=50?p.portions:undefined};
+   const writes=[db(env,"DELETE FROM nous_entries WHERE kind='meal' AND "+where+" AND json_extract(payload,'$.type')='plan' AND json_extract(payload,'$.day')=? AND json_extract(payload,'$.slot')=? AND id<>?",...args,day,slot,id),db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,created_at=excluded.created_at,updated_at=excluded.updated_at",id,u.id,shared?c.id:null,"meal",JSON.stringify(clean),now,now)];
+   if(delta.size){
+    const shops=await db(env,"SELECT id,payload FROM nous_entries WHERE kind='shopping' AND "+where,...args).all();
+    const available=shops.results.map(x=>({...x,payload:JSON.parse(x.payload)}));
+    for(const [k,d] of delta){
+     if(d.mixed||Math.abs(d.quantity)<0.00001)continue;
+     const found=available.find(x=>key(x.payload)===k);
+     if(found){
+      const q=found.payload;
+      // Never remove or reduce independently added items or purchases already marked done.
+      if(q.source!=="menu"||q.manual||q.checked||q.unit!==d.unit)continue;
+      q.quantity=Math.round((Number(q.quantity||1)+d.quantity)*1000)/1000;
+      if(q.quantity<=0)writes.push(db(env,"DELETE FROM nous_entries WHERE id=? AND kind='shopping'",found.id));
+      else if(q.quantity<=9999)writes.push(db(env,"UPDATE nous_entries SET payload=?,updated_at=? WHERE id=?",JSON.stringify(q),now,found.id));
+     }else if(d.quantity>0){
+      const sid=await hash("shopping-menu:"+String(shared)+":"+scope+":"+k),q={text:d.text,quantity:Math.min(9999,Math.round(d.quantity*1000)/1000),unit:d.unit,source:"menu",checked:false};
+      writes.push(db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",sid,u.id,shared?c.id:null,"shopping",JSON.stringify(q),now,now));
+     }
+    }
+   }
+   await env.DB.batch(writes);return json({id});
+  }
   if(data.kind==="intimatemessage"&&(!shared||!string(data.payload.text,4000)))return fail("Message invalide.");
   if(data.kind==="message"&&(!shared||["voice","photo","video"].includes(data.payload.type)||!string(data.payload.text,4000)))return fail("Message invalide.");
   if(data.kind==="message"&&data.payload.replyTo){
@@ -352,7 +424,7 @@ async function api(req,env,path,ctx){
   }
   if(data.kind==="council"&&data.payload.topicId){
    const p=data.payload;
-   if(!string(p.topicId,100)||!["comment","proposal","accept","archive","reopen"].includes(p.type))return fail("Action invalide.");
+   if(!string(p.topicId,100)||!["comment","proposal","accept","archive","reopen","checkitem","checkstate"].includes(p.type))return fail("Action invalide.");
    const root=await db(env,"SELECT owner_id,couple_id,payload FROM nous_entries WHERE id=? AND kind='council'",p.topicId).first();
    if(!root||JSON.parse(root.payload).topicId||(shared?root.couple_id!==c.id:root.couple_id!==null||root.owner_id!==u.id))return fail("Sujet introuvable.",404);
    if(p.type==="accept"){
@@ -361,7 +433,7 @@ async function api(req,env,path,ctx){
     if(!proposal||proposal.owner_id===u.id)return fail("Accord invalide.");
     const q=JSON.parse(proposal.payload);
     if(q.type!=="proposal"||q.topicId!==p.topicId)return fail("Accord invalide.");
-   }else if(!["archive","reopen"].includes(p.type)&&!string(p.text,2000))return fail("Texte invalide.");
+   }else if(p.type==="checkstate"){if(!string(p.itemId,100)||typeof p.done!=="boolean")return fail("Élément invalide.");const item=await db(env,"SELECT payload FROM nous_entries WHERE id=? AND kind='council' AND ((?=1 AND couple_id=?) OR (?=0 AND couple_id IS NULL AND owner_id=?))",p.itemId,shared?1:0,shared?c.id:"",shared?1:0,u.id).first();if(!item||JSON.parse(item.payload).type!=="checkitem"||JSON.parse(item.payload).topicId!==p.topicId)return fail("Élément introuvable.",404);}else if(!["archive","reopen"].includes(p.type)&&!string(p.text,2000))return fail("Texte invalide.");
   }
   if(data.kind==="shoppingrule"){
     const p=data.payload,scope=shared?c.id:u.id;
@@ -381,7 +453,7 @@ async function api(req,env,path,ctx){
     if(p.action==="quantity"&&(!Number.isFinite(p.quantity)||p.quantity<=0||p.quantity>9999||!["unité","g","kg","ml","L","paquet"].includes(p.unit)))return fail("Quantité invalide.");
     const q=JSON.parse(root.payload);
     if(p.action==="remove"){await db(env,"DELETE FROM nous_entries WHERE id=?",p.itemId).run();return json({ok:true});}
-    if(p.action==="quantity"){q.quantity=p.quantity;q.unit=p.unit;}else q.checked=p.action==="check";
+    if(p.action==="quantity"){q.quantity=p.quantity;q.unit=p.unit;if(q.source==="menu")q.manual=true;}else q.checked=p.action==="check";
     await db(env,"UPDATE nous_entries SET payload=?,updated_at=? WHERE id=?",JSON.stringify(q),now,p.itemId).run();return json({ok:true});
    }
    if(!string(p.text,160))return fail("Produit invalide.");
@@ -389,7 +461,7 @@ async function api(req,env,path,ctx){
    const norm=x=>String(x).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/œ/g,"oe");
    const existing=await db(env,"SELECT id,payload FROM nous_entries WHERE kind='shopping' AND ((?=0 AND owner_id=? AND couple_id IS NULL) OR (?=1 AND couple_id=?))",shared?1:0,u.id,shared?1:0,shared?c.id:"").all();
    const same=existing.results.find(e=>{let q=JSON.parse(e.payload);return !q.itemId&&q.text&&norm(q.text)===norm(p.text)});
-   if(same){let q=JSON.parse(same.payload);if(q.checked){q.checked=false;await db(env,"UPDATE nous_entries SET payload=?,updated_at=? WHERE id=?",JSON.stringify(q),now,same.id).run()}return json({id:same.id});}
+   if(same){let q=JSON.parse(same.payload);if(q.checked||q.source==="menu"&&!q.manual){q.checked=false;if(q.source==="menu")q.manual=true;await db(env,"UPDATE nous_entries SET payload=?,updated_at=? WHERE id=?",JSON.stringify(q),now,same.id).run()}return json({id:same.id});}
   }
   if(data.kind==="connection"&&data.payload.safeType){
    const p=data.payload;
@@ -597,7 +669,7 @@ export default {async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env,ev
   return new Response(null,{status:308,headers:{Location:ORIGIN+url.pathname+url.search,"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
  }
  try{
-  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-06-catalogue-recettes"});
+  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-06-cocon-tribu-v1"});
   if(path==="/recettes-mind-days.json"&&(req.method==="GET"||req.method==="HEAD")){if(!env.AVATARS)return new Response("Catalogue indisponible",{status:404});return env.AVATARS.fetch(req);}
   if(path.startsWith("/api/"))return await api(req,env,path,ctx);
   if(/^\/avatars\/avatar-(0[1-9]|1[0-2])\.webp$/.test(path)&&(req.method==="GET"||req.method==="HEAD")){
