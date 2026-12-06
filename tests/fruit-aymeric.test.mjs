@@ -12,7 +12,9 @@ test("Jeu Aymeric: catalogue, directions, current pseudonyms and browser entry p
  assert.equal(new Set(aymericCards.map(c=>c.id)).size,200);
  for(const d of ["FM","MF"])for(const l of ["complicite","frisson","tentation","interdit"])assert.equal(aymericCards.filter(c=>c.direction===d&&c.level===l).length,25);
  assert.equal(resolveAymericTemplate("{moi} / {autre} / {proposeur} / {destinataire}","A$&","B{moi}"),"A$& / B{moi} / A$& / B{moi}");
- assert.match(app,/Jeu Aymeric/);
+ // The game is intentionally hidden from the main menu; the private fantasy entry remains.
+ assert.doesNotMatch(app,/fruitTile\([^\n]*"Jeu Aymeric"/);
+ assert.match(app,/fruitTile\("🔒","Nos fantasmes","Notre carnet privé",\(\)=>fruitAymericOpen\("fantasy"\)\)/);
  assert.match(app,/<script src="\/fruit-aymeric.js"><\/script>/);
  assert.doesNotThrow(()=>new Script(fruitAymericClient));
  const r=await worker.fetch(new Request("https://mind-days.aftech.app/fruit-aymeric.js"),{},{});
