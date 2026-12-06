@@ -101,7 +101,7 @@ async function api(req,env,path,ctx){
    const id=crypto.randomUUID(),salt=random();
    await db(env,"INSERT INTO nous_users(id,email,name,salt,password_hash,created_at) VALUES(?,?,?,?,?,?)",id,email,data.name.trim(),salt,await passwordHash(data.password,salt),now).run();
    const token=await issueToken(env,id,"verify");
-   await mail(env,email,"Bienvenue dans NOUS","Vérifie ton adresse : "+ORIGIN+"/#verify="+token);
+   await mail(env,email,"Bienvenue dans Mind & Days","Vérifie ton adresse : "+ORIGIN+"/#verify="+token);
   }
   return json({ok:true,message:"Si ton inscription est disponible, un lien de vérification est envoyé."});
  }
@@ -112,7 +112,7 @@ async function api(req,env,path,ctx){
   const purpose=path==="/api/resend"?"verify":"reset";
   if(user&&((purpose==="verify"&&!user.verified)||(purpose==="reset"&&user.verified))){
    const token=await issueToken(env,user.id,purpose);
-   await mail(env,email,purpose==="verify"?"Vérification NOUS":"Réinitialisation NOUS",ORIGIN+"/#"+purpose+"="+token);
+   await mail(env,email,purpose==="verify"?"Vérification Mind & Days":"Réinitialisation Mind & Days",ORIGIN+"/#"+purpose+"="+token);
   }
   return json({ok:true,message:"Si le compte est éligible, un email a été envoyé."});
  }
@@ -180,7 +180,7 @@ async function api(req,env,path,ctx){
   if(await limited(env,"invite:"+u.id,5,DAY))return fail("Limite d’invitations atteinte.",429);
   const token=random();
   await db(env,"INSERT INTO nous_invitations(token_hash,sender,target_email,expires_at) VALUES(?,?,?,?)",await hash(token),u.id,email,now+7*DAY).run();
-  await mail(env,email,"Une invitation à NOUS",u.name+" t’invite à partager un espace privé NOUS. Crée un compte avec cette adresse, connecte-toi puis ouvre "+ORIGIN+"/#invite="+token);
+  await mail(env,email,"Une invitation à Mind & Days",u.name+" t’invite à partager un espace privé Mind & Days. Crée un compte avec cette adresse, connecte-toi puis ouvre "+ORIGIN+"/#invite="+token);
   return json({ok:true});
  }
  if(method==="POST"&&path==="/api/accept"){
@@ -492,28 +492,42 @@ async function api(req,env,path,ctx){
  }
  return fail("Page introuvable.",404);
 }
+
+const harmonyShapes=[["#8e9069",[[78,108,71,111,65,117,63,121,63,129,65,134,63,146,60,135,54,130,50,129,50,137,52,141,55,144,61,146,64,149,67,156,73,162,74,162,70,157,70,152,73,149,77,148,81,144,83,136,76,137,71,141,68,153,66,151,65,147,65,138,67,134,75,128,78,122],[156,48,141,40,126,38,109,42,96,50,84,64,79,77,78,89,81,99,85,106,91,112,101,117,95,109,91,99,90,87,92,78,98,67,108,57,119,51,131,49,142,51,151,55,163,65,172,78,174,79,168,62,164,56]]],["#d7b78d",[[105,189,106,196,109,203,115,208,122,209,128,207,132,203,135,195,138,192,141,194,141,197,134,204,138,203,143,197,142,192,137,191,136,189],[122,172,122,176,118,181,119,185,120,182,124,178,124,174],[130,171,129,171,130,176,126,181,126,185,133,177,133,175],[94,85,94,95,103,98,114,106,116,106,121,102,109,92],[73,84,58,90,45,102,38,115,36,122,36,139,38,147,44,159,56,172,62,176,72,180,85,181,98,178,126,165,103,165,89,168,77,168,62,163,55,158,48,150,43,138,43,128,46,118,51,110,60,101,66,97,74,94,79,95,77,89,77,84]]],["#c77950",[[104,142,102,147,102,161,109,160,129,161,139,164,157,173,158,160,154,148,142,135,128,125,125,125,116,131],[130,147,134,147,136,149,136,153,134,155,128,155,127,153,127,149],[120,147,124,147,126,149,126,153,124,155,120,155,118,153,118,149],[130,137,134,137,136,139,136,144,134,146,128,146,127,144,127,139],[120,137,124,137,126,139,126,144,124,146,120,146,118,144,118,139],[216,115,209,102,200,93,190,87,181,84,162,84,152,87,134,97,111,115,92,132,88,141,88,163,89,163,91,147,97,137,112,124,126,114,147,130,157,140,162,147,161,136,159,132,154,127,154,113,146,113,145,120,133,110,139,105,154,98,163,96,177,97,183,99,193,105,202,114,208,125,210,133,209,145,205,154,193,167,187,171,177,175,177,183,176,186,194,177,204,168,210,160,215,150,218,140,218,122]]],["#756453",[[173,174,170,164,163,151,160,147,163,163,163,175,158,190,151,200,140,209,126,214,113,213,100,207,92,201,77,185,73,183,79,198,86,208,92,214,107,223,120,226,128,226,141,223,151,218,164,206,171,193,173,184],[169,124,169,144,172,149,197,149,201,145,201,124,198,120,195,119,195,122,192,124,189,122,187,119,182,119,181,122,178,124,175,122,174,119],[174,125,196,125,198,128,198,143,196,146,174,146,172,143,172,128],[181,135,185,138,192,131,194,133,185,142,179,137],[177,115,177,120,180,120,180,115],[190,115,190,120,193,120,193,115]]],["#dfa45b",[[138,78,133,76,121,77,114,83,112,89,123,98,125,98,144,85],[145,66,143,66,141,68,139,73,145,68],[112,66,113,69,118,73,117,69,114,66],[129,59,127,62,128,69,130,67]]]];
+const harmonyBackground="#faf2e7";
+function harmonySvg(){return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" fill="'+harmonyBackground+'"/>'+harmonyShapes.map(([color,polys])=>'<path fill="'+color+'" fill-rule="evenodd" d="'+polys.map(p=>'M'+p[0]+' '+p[1]+p.slice(2).reduce((a,v,i)=>a+(i%2?' '+v:' L'+v),'')+'Z').join(' ')+'"/>').join('')+'</svg>';}
+function harmonyPixels(n){
+ const bytes=new Uint8Array(n*(1+n*3)),stride=1+n*3;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=y*stride+1+x*3;bytes[k]=250;bytes[k+1]=242;bytes[k+2]=231;}
+ for(const [color,polys] of harmonyShapes){
+ const rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+ for(let y=0;y<n;y++){let py=(y+.5)*256/n,xs=[];
+ for(const p of polys){for(let i=0;i<p.length;i+=2){let j=(i+2)%p.length,ay=p[i+1],by=p[j+1];if((ay>py)!==(by>py))xs.push(p[i]+(py-ay)*(p[j]-p[i])/(by-ay));}}
+ xs.sort((a,b)=>a-b);for(let i=0;i+1<xs.length;i+=2){let start=Math.max(0,Math.ceil(xs[i]*n/256-.5)),end=Math.min(n,Math.ceil(xs[i+1]*n/256-.5));for(let x=start;x<end;x++){const k=y*stride+1+x*3;bytes.set(rgb,k);}}
+ }}
+ return bytes;
+}
 function pngIcon(n){
- const bytes=new Uint8Array(n*(1+n*3));let k=0;
- for(let y=0;y<n;y++){bytes[k++]=0;for(let x=0;x<n;x++){let a=(x+.5)/n*3-1.5,b=1.35-(y+.5)/n*3;let heart=(a*a+b*b-1)**3-a*a*b*b*b<=0;bytes[k++]=heart?250:135;bytes[k++]=heart?243:75;bytes[k++]=heart?238:89}}
+ const bytes=harmonyPixels(n);
  const u32=v=>[(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255];
  const chunk=(name,data)=>{let t=Array.from(name,c=>c.charCodeAt(0)),crc=0xffffffff;for(const b of [...t,...data]){crc^=b;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}return [...u32(data.length),...t,...data,...u32((crc^0xffffffff)>>>0)]};
  let z=[0x78,0x01],a=1,b=0;for(let i=0;i<bytes.length;i+=65535){let part=bytes.subarray(i,i+65535),l=part.length;z.push(i+l===bytes.length?1:0,l&255,l>>>8,(~l)&255,((~l)>>>8)&255);for(const v of part){z.push(v);a=(a+v)%65521;b=(b+a)%65521}}z.push(...u32((b<<16)|a));
  return new Uint8Array([137,80,78,71,13,10,26,10,...chunk("IHDR",[...u32(n),...u32(n),8,2,0,0,0]),...chunk("IDAT",z),...chunk("IEND",[])]);
 }
-export default {async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env,event.scheduledTime).catch(e=>console.error("NOUS reminders failed",e?.name||"Error")))},async fetch(req,env,ctx){
+export default {async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env,event.scheduledTime).catch(e=>console.error("Mind & Days reminders failed",e?.name||"Error")))},async fetch(req,env,ctx){
  const path=new URL(req.url).pathname;
  try{
-  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-06-aquarelle"});
+  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-06-mind-days"});
   if(path.startsWith("/api/"))return await api(req,env,path,ctx);
   if(/^\/avatars\/avatar-(0[1-9]|1[0-2])\.webp$/.test(path)&&(req.method==="GET"||req.method==="HEAD")){
    if(!env.AVATARS)return new Response("Illustrations indisponibles",{status:503,headers:{"Cache-Control":"no-store"}});
    return env.AVATARS.fetch(req);
   }
-  if(path==="/manifest.webmanifest")return new Response(JSON.stringify({id:"/",name:"NOUS — Notre vie, notre équilibre, nos projets",short_name:"NOUS",lang:"fr",start_url:"/",scope:"/",display:"standalone",background_color:"#faf3ee",theme_color:"#874b59",icons:[{src:"/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},{src:"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any maskable"}]}),{headers:{"Content-Type":"application/manifest+json","Cache-Control":"no-cache"}});
+  if(path==="/manifest.webmanifest")return new Response(JSON.stringify({id:"/",name:"Mind & Days — La vie, en harmonie",short_name:"Mind & Days",lang:"fr",start_url:"/",scope:"/",display:"standalone",background_color:"#faf3ee",theme_color:"#874b59",icons:[{src:"/icon-192.png?v=mind-days",sizes:"192x192",type:"image/png",purpose:"any"},{src:"/icon-512.png?v=mind-days",sizes:"512x512",type:"image/png",purpose:"any"}]}),{headers:{"Content-Type":"application/manifest+json","Cache-Control":"no-cache"}});
   if(path==="/icon-192.png"||path==="/icon-512.png")return new Response(pngIcon(path.includes("192")?192:512),{headers:{"Content-Type":"image/png","Cache-Control":"public, max-age=86400"}});
-  if(path==="/icon.svg")return new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#874b59"/><path d="M96 143 44 91C10 55 58 17 96 60c38-43 86-5 52 31Z" fill="#faf3ee"/></svg>',{headers:{"Content-Type":"image/svg+xml"}});
-  if(path==="/sw.js")return new Response("self.addEventListener(\"install\",()=>self.skipWaiting());\nself.addEventListener(\"activate\",e=>e.waitUntil(self.clients.claim()));\nself.addEventListener(\"fetch\",()=>{});\nconst routes=[\"home\",\"message\",\"surprises\",\"event\",\"birthdays\",\"task\",\"shopping\",\"stock\",\"toi\"];\nself.addEventListener(\"push\",e=>{let p={};try{p=e.data?.json()||{}}catch{};e.waitUntil(self.registration.showNotification(p.title||\"NOUS\",{body:p.body||\"Tu as une nouvelle notification.\",icon:\"/icon-192.png\",badge:\"/icon-192.png\",tag:p.tag||\"nous\",data:{route:routes.includes(p.route)?p.route:\"home\"}}))});\nself.addEventListener(\"notificationclick\",e=>{e.notification.close();const route=routes.includes(e.notification.data?.route)?e.notification.data.route:\"home\";e.waitUntil((async()=>{const clients=await self.clients.matchAll({type:\"window\",includeUncontrolled:true});const client=clients.find(c=>new URL(c.url).origin===self.location.origin);if(client){await client.focus();client.postMessage({type:\"nous-push-open\",route});return}await self.clients.openWindow(\"/#open=\"+route)})())});\n",{headers:{"Content-Type":"text/javascript","Cache-Control":"no-cache"}});
+  if(path==="/icon.svg")return new Response(harmonySvg(),{headers:{"Content-Type":"image/svg+xml","Cache-Control":"no-cache"}});
+  if(path==="/sw.js")return new Response("self.addEventListener(\"install\",()=>self.skipWaiting());\nself.addEventListener(\"activate\",e=>e.waitUntil(self.clients.claim()));\nself.addEventListener(\"fetch\",()=>{});\nconst routes=[\"home\",\"message\",\"surprises\",\"event\",\"birthdays\",\"task\",\"shopping\",\"stock\",\"toi\"];\nself.addEventListener(\"push\",e=>{let p={};try{p=e.data?.json()||{}}catch{};e.waitUntil(self.registration.showNotification(p.title||\"Mind & Days\",{body:p.body||\"Tu as une nouvelle notification.\",icon:\"/icon-192.png?v=mind-days\",badge:\"/icon-192.png?v=mind-days\",tag:p.tag||\"nous\",data:{route:routes.includes(p.route)?p.route:\"home\"}}))});\nself.addEventListener(\"notificationclick\",e=>{e.notification.close();const route=routes.includes(e.notification.data?.route)?e.notification.data.route:\"home\";e.waitUntil((async()=>{const clients=await self.clients.matchAll({type:\"window\",includeUncontrolled:true});const client=clients.find(c=>new URL(c.url).origin===self.location.origin);if(client){await client.focus();client.postMessage({type:\"nous-push-open\",route});return}await self.clients.openWindow(\"/#open=\"+route)})())});\n",{headers:{"Content-Type":"text/javascript","Cache-Control":"no-cache"}});
   if(path!=="/")return new Response("Introuvable",{status:404});
   return new Response(app,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}});
- }catch(e){console.error("NOUS request failed",e?.name||"Error");return fail("Service momentanément indisponible.",503);}
+ }catch(e){console.error("Mind & Days request failed",e?.name||"Error");return fail("Service momentanément indisponible.",503);}
 }};

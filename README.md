@@ -1,4 +1,4 @@
-# NOUS — Notre vie, notre équilibre, nos projets
+# Mind & Days — La vie, en harmonie
 
 Prototype 0.1 : Worker, interface mobile, comptes vérifiés par email, invitations privées, modules batteries/émotions/journal/messages/planning/tâches/souvenirs/projets/bilan, photos R2.
 

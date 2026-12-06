@@ -90,7 +90,7 @@ export async function pushAPI(req,env,u,data,path){
   if(!row)return fail("Active d’abord les notifications.");
   if(Date.now()-(row.last_test||0)<30000)return fail("Attends 30 secondes avant un autre test.",429);
   await db(env,"UPDATE nous_push_subs SET last_test=? WHERE endpoint=?",Date.now(),endpoint).run();
-  try{if(await send(env,row,notice("NOUS","Les notifications sont bien configurées ♡","home","test")))return json({ok:true})}catch{}
+  try{if(await send(env,row,notice("Mind & Days","Les notifications sont bien configurées ♡","home","test")))return json({ok:true})}catch{}
   return fail("Le service de notification n’a pas accepté le test.",502)
  }
  if(path==="/api/push/subscribe"){
