@@ -571,15 +571,15 @@ function calendar(entries,onDay){
   let run=++seq,[from,to]=range(),days=[];for(let d=from;d<=to;d=addDays(d,1))days.push(d);heading.textContent=labelRange(from,to);for(let b of tabs.children)b.setAttribute("aria-pressed",String(b.dataset.planView===view));
   let all=entries.flatMap(e=>e.payload.eventType==="birthday"?[...new Set(days.map(d=>localDay(d).getFullYear()))].map(y=>({...e,payload:{...e.payload,day:birthdayOccurrence(e.payload.day,y)}})):[e]);drawRows(days,from,all);status.textContent="Chargement des calendriers associés…";
   const schoolReq=zone?api("school-calendar?"+new URLSearchParams({zone,from,to})):Promise.resolve(null);
-  const tataReq=tata?(async()=>{let r=await fetch("https://tatanounou.aftech.app/api/nous/planning?"+new URLSearchParams({from,to}),{credentials:"include",cache:"no-store",headers:{"X-Nous-Account":me.user.email}});let j=await r.json();if(!r.ok)throw Error(j.error||"TataNounou indisponible");return j})():Promise.resolve(null);
+  const tataReq=tata?api("tata-planning?"+new URLSearchParams({from,to})):Promise.resolve(null);
   let [sc,ta]=await Promise.allSettled([schoolReq,tataReq]);if(run!==seq||!c.isConnected)return;
   let notes=[],holidayDays=new Set(),schoolData=sc.status==="fulfilled"?sc.value:null;
   if(!zone)notes.push("Choisis la zone pour afficher les vacances et les jours d’école.");
   else if(!schoolData)notes.push("Calendrier scolaire indisponible. Réessaie.");
   else for(let h of schoolData.days||[]){holidayDays.add(h.day);all.push({source:"holiday",payload:{day:h.day,title:h.title}})}
   if(schoolData&&!schoolData.covered)notes.push("Certaines dates scolaires ne sont pas encore publiées.");
-  if(tata&&ta.status==="rejected"){notes.push("TataNounou : "+(ta.reason?.message||"connexion indisponible"));let a=el("a","Ouvrir TataNounou");a.href="https://tatanounou.aftech.app/";a.target="_blank";a.rel="noopener noreferrer";status.replaceChildren(el("span",notes.join(" · ")+" "),a)}
-  else{if(tata&&ta.value&&!ta.value.children?.length)notes.push("Aucun enfant enregistré dans TataNounou.");status.textContent=notes.join(" · ")}
+  if(tata&&ta.status==="rejected"){notes.push("TataNounou : "+(ta.reason?.message||"connexion indisponible"));status.textContent=notes.join(" · ")}
+  else{if(tata&&ta.value){let children=ta.value.children||[],total=children.reduce((sum,c)=>sum+(c.rows||[]).length,0);notes.push(children.length?"TataNounou connecté : "+children.length+" enfant(s), "+total+" journée(s) sur cette période.":"TataNounou connecté : aucun enfant enregistré.")}status.textContent=notes.join(" · ")}
   if(ta.status==="fulfilled"&&ta.value)for(let child of ta.value.children||[]){
    for(let r of child.rows||[]){let absent=["absence","absent","congé","annulé","maladie"].includes(String(r.status||"").toLowerCase());let start=r.start||r.plannedStart,end=r.end||r.plannedEnd;all.push({source:"nanny",payload:{day:r.date,title:child.name+" · "+(absent?r.status:"Nounou"),time:absent?"":[start,end].filter(Boolean).join("–"),text:!absent&&(r.start||r.end)?"Pointage disponible":""}})}
    if(schoolData)for(let day of days){if(holidayDays.has(day)||!(schoolData.schoolDays||[]).includes(day))continue;let w=child.week?.[(localDay(day).getDay()+6)%7];if(!w)continue;let times=[[w.morningStart,w.morningEnd],[w.afternoonStart,w.afternoonEnd]].filter(p=>p.every(Boolean)).map(p=>p.join("–"));if(times.length)all.push({source:"school",payload:{day,title:child.name+" · École",time:times.join(" / ")}})}

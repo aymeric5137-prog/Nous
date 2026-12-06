@@ -132,6 +132,19 @@ async function api(req,env,path){
  const u=await getUser(req,env);if(!u)return fail("Connexion requise.",401);
  const c=await couple(env,u.id);
  if(method==="GET"&&path==="/api/me")return json({user:u,couple:c});
+ if(method==="GET"&&path==="/api/tata-planning"){
+  const q=new URL(req.url).searchParams,from=q.get("from"),to=q.get("to");
+  const valid=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
+  if(!valid(from)||!valid(to)||to<from||Date.parse(to)-Date.parse(from)>31*86400000)return fail("Période invalide.");
+  if(!env.MIFAMILY_CALENDAR)return fail("Liaison serveur TataNounou non configurée.",503);
+  try{
+   const r=await env.MIFAMILY_CALENDAR.readPlanning(u.email,from,to);
+   if(r?.error)return fail(r.error,r.status===404?404:400);
+   if(!Array.isArray(r?.children))return fail("Réponse planning incompatible.",502);
+   return json({children:r.children});
+  }catch{return fail("Liaison serveur TataNounou indisponible. Réessaie.",503)}
+ }
+
  if(method==="GET"&&path==="/api/school-calendar")return schoolCalendar(req);
  if(method==="POST"&&path==="/api/logout"){
   const t=req.headers.get("Cookie").match(/nous_session=([a-f0-9]{64})/)[1];
@@ -345,6 +358,6 @@ export default {async fetch(req,env){
   if(path==="/icon.svg")return new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#874b59"/><path d="M96 143 44 91C10 55 58 17 96 60c38-43 86-5 52 31Z" fill="#faf3ee"/></svg>',{headers:{"Content-Type":"image/svg+xml"}});
   if(path==="/sw.js")return new Response("self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',()=>{});",{headers:{"Content-Type":"text/javascript","Cache-Control":"no-cache"}});
   if(path!=="/")return new Response("Introuvable",{status:404});
-  return new Response(app,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://tatanounou.aftech.app; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}});
+  return new Response(app,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}});
  }catch(e){console.error("NOUS request failed",e?.name||"Error");return fail("Service momentanément indisponible.",503);}
 }};

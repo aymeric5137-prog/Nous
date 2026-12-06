@@ -34,5 +34,12 @@
     "directory": "./assets",
     "binding": "AVATARS",
     "run_worker_first": true
-  }
+  },
+  "services": [
+    {
+      "binding": "MIFAMILY_CALENDAR",
+      "service": "mifamily",
+      "entrypoint": "NousCalendar"
+    }
+  ]
 }
