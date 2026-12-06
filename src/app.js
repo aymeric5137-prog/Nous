@@ -416,6 +416,44 @@ html[data-nous-theme] #screen form button[type=submit],html[data-nous-theme] #sc
 #screen .home-weather-gauge .creature{width:44px!important;height:44px!important;object-fit:contain;max-width:100%;margin:0;transform:none!important;animation:none!important}
 #screen .home-weather-controls button:disabled{opacity:.45}
 .mind-brand{display:flex;align-items:center;gap:8px;min-width:0}.mind-brand img{width:clamp(38px,11vw,55px);height:auto;flex:none;border-radius:12px}.mind-brand>div{min-width:0}html[data-nous-theme] header .mind-brand .brand,header .mind-brand .brand{font-size:clamp(19px,5vw,32px);letter-spacing:-.045em;line-height:1.05;white-space:nowrap;font-weight:500}.mind-brand .tag{font-size:clamp(10px,2.8vw,13px);line-height:1.25;margin-top:3px}header>div:first-child{min-width:0}header #install{white-space:nowrap;font-size:12px;padding:8px 10px}
+
+/* Richly illustrated mode: visible seasonal art, compact readable content. */
+html[data-nous-detail="rich"][data-nous-theme][data-nous-season-decor="on"]:not([data-nous-photo="yes"]) body::before{
+ background-image:var(--nous-art);background-repeat:repeat-y!important;background-size:clamp(360px,100vw,980px) auto!important;background-position:center top!important;opacity:calc(var(--art-strength,.85)*.88)
+}
+html[data-nous-detail="rich"][data-nous-theme][data-nous-photo="yes"] body::before{opacity:calc(var(--art-strength,.85)*.76)}
+html[data-nous-detail="rich"][data-nous-theme] #screen:not([data-space="complicity"]):not([data-space-style="classic"])>.card,
+html[data-nous-detail="rich"][data-nous-theme] #screen.nous-compact-home>.v2-agenda{
+ background-color:color-mix(in srgb,var(--paper) 93%,transparent);border:1px solid color-mix(in srgb,var(--trim) 38%,transparent)!important;
+ box-shadow:0 4px 14px color-mix(in srgb,var(--trim) 17%,transparent)!important
+}
+html[data-nous-detail="rich"][data-nous-season-decor="on"][data-nous-theme] #screen:not([data-space="complicity"]):not([data-space-style="classic"])>.card>h2,
+html[data-nous-detail="rich"][data-nous-season-decor="on"][data-nous-theme] #screen.nous-compact-home>.v2-agenda>h2{
+ position:relative;isolation:isolate;overflow:hidden;min-height:40px;padding:10px 12px!important;margin:0 0 10px!important;border-radius:10px;
+ background-color:var(--paper)
+}
+html[data-nous-detail="rich"][data-nous-season-decor="on"][data-nous-theme] #screen:not([data-space="complicity"]):not([data-space-style="classic"])>.card>h2::before,
+html[data-nous-detail="rich"][data-nous-season-decor="on"][data-nous-theme] #screen.nous-compact-home>.v2-agenda>h2::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background-image:linear-gradient(90deg,var(--paper) 0%,var(--paper) 42%,transparent 100%),var(--nous-art);
+ background-size:100% 100%,auto 125px;background-position:center,right center;background-repeat:no-repeat;opacity:var(--art-strength,.85)
+}
+html[data-nous-detail="rich"][data-nous-theme] #screen.nous-compact-home>.home-quote{
+ position:relative;isolation:isolate;overflow:hidden;padding:18px 20px;margin:6px 0 12px;border-radius:18px;
+ text-align:center;font-size:16px;line-height:1.55;background-color:var(--paper);border:1px solid color-mix(in srgb,var(--trim) 45%,transparent)
+}
+html[data-nous-detail="rich"][data-nous-season-decor="on"][data-nous-theme] #screen.nous-compact-home>.home-quote::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(90deg,transparent 0%,var(--paper) 24%,var(--paper) 76%,transparent 100%),var(--nous-art);
+ background-position:center;background-size:100% 100%,cover;opacity:var(--art-strength,.85)
+}
+html[data-nous-detail="rich"][data-nous-theme] #screen .home-weather-tile,
+html[data-nous-detail="rich"][data-nous-theme] #screen .home-meal-tile{background-color:color-mix(in srgb,var(--soft) 45%,var(--paper));border:1px solid color-mix(in srgb,var(--trim) 30%,transparent)}
+html[data-nous-detail="rich"][data-nous-theme] #screen .home-date{color:var(--ink);font-weight:600;background:var(--paper);padding:4px 9px;border-radius:8px;width:fit-content;max-width:100%}
+html[data-nous-detail="rich"][data-nous-season-decor="on"][data-nous-theme] #screen .module-link:not([data-space="complicity"] .module-link){
+ background-color:color-mix(in srgb,var(--paper) 94%,transparent);border-radius:12px;padding:12px 8px
+}
+html[data-nous-detail="rich"][data-nous-season-decor="on"][data-nous-theme] #screen .nous-scene::before{opacity:var(--art-strength,.85)}
+
 </style></head>
 <body><main><header><div><div class="mind-brand"><img src="/icon.svg?v=mind-days" alt="" width="50" height="50"><div><div class="brand">Mind &amp; Days</div><div class="tag">La vie, en harmonie.</div></div></div></div><div><button id="install" type="button" class="secondary">Installer</button><div id="top"></div></div></header><div id="screen"></div><div id="status" class="status" role="status" aria-live="polite"></div></main><nav class="nav" id="nav" aria-label="Navigation principale" hidden></nav>
 <script>
