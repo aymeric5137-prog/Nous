@@ -73,7 +73,7 @@ async function api(req,env,path,ctx){
  if(method!=="GET"&&req.headers.get("Origin")!==ORIGIN)return fail("Origine non autorisée.",403);
  if(await limited(env,"api:"+ip,300,60000))return fail("Trop de demandes.",429);
  let data={};
- if(method==="POST"&&path!=="/api/photos"&&path!=="/api/voice"){
+ if(method==="POST"&&path!=="/api/photos"&&path!=="/api/voice"&&path!=="/api/message-photo"){
   const bodyLimit=path==="/api/entries"?500000:50000;
   if(Number(req.headers.get("Content-Length")||0)>bodyLimit)return fail("Demande trop volumineuse.",413);
   const raw=await req.text();if(raw.length>bodyLimit)return fail("Demande trop volumineuse.",413);
@@ -209,7 +209,7 @@ async function api(req,env,path,ctx){
   if(data.kind==="avatarpref"&&(typeof data.payload.name!=="string"||data.payload.name.length>30||!["neutral","woman","man"].includes(data.payload.gender)||!["default","rose","blue","green","gold","purple"].includes(data.payload.color)||!["","🎀","👑","🎩","🌸","⭐","🧢","🦋","tuft","flower","beanie","glasses","headphones","heart","star","moon","bow"].includes(data.payload.accessory)))return fail("Personnalisation invalide.");
   if(data.kind==="medtake"&&(!Number.isFinite(Date.parse(data.payload.takenAt))||Date.parse(data.payload.takenAt)>Date.now()+60000||typeof data.payload.name!=="string"||!data.payload.name.trim()||typeof data.payload.dose!=="string"||!data.payload.dose.trim()))return fail("Prise invalide.");
   if(shared&&!c)return fail("Associe ton partenaire d’abord.");
-  if(data.kind==="message"&&(!shared||data.payload.type==="voice"||!string(data.payload.text,4000)))return fail("Message invalide.");
+  if(data.kind==="message"&&(!shared||["voice","photo"].includes(data.payload.type)||!string(data.payload.text,4000)))return fail("Message invalide.");
   if(data.kind==="global"&&(!Number.isInteger(data.payload.level)||data.payload.level<0||data.payload.level>4))return fail("Niveau invalide.");
   if(data.kind==="battery"&&(!Array.isArray(data.payload.levels)||data.payload.levels.length!==4||data.payload.levels.some(x=>!Number.isInteger(x)||x<0||x>100)))return fail("Niveaux invalides.");
   if(data.kind==="task"&&data.payload.taskId){
@@ -302,9 +302,39 @@ async function api(req,env,path,ctx){
  }
  if(method==="DELETE"&&path.startsWith("/api/entries/")){
   const id=path.slice(13),row=await db(env,"SELECT kind,couple_id,payload FROM nous_entries WHERE id=? AND owner_id=?",id,u.id).first();
-  if(row?.kind==="message"&&JSON.parse(row.payload).type==="voice"){if(!c||row.couple_id!==c.id||!env.PHOTOS)return fail("Vocal indisponible.",404);await env.PHOTOS.delete("voice/"+c.id+"/"+id)}
+  if(row?.kind==="message"){const type=JSON.parse(row.payload).type;if(["voice","photo"].includes(type)){if(!c||row.couple_id!==c.id||!env.PHOTOS)return fail("Pièce jointe indisponible.",404);await env.PHOTOS.delete((type==="voice"?"voice/":"message-photo/")+c.id+"/"+id)}}
   await db(env,"DELETE FROM nous_entries WHERE id=? AND owner_id=?",id,u.id).run();
   return json({ok:true});
+ }
+
+ if(path==="/api/message-photo"&&method==="POST"){
+  if(!c)return fail("Associe ton partenaire d’abord.");
+  if(!env.PHOTOS)return fail("Stockage indisponible.",503);
+  if(await limited(env,"message-photo:"+u.id,60,DAY))return fail("Limite quotidienne de photos atteinte.",429);
+  const max=5*1024*1024,bodyMax=max+32768;
+  if(Number(req.headers.get("Content-Length")||0)>bodyMax)return fail("Photo de 5 Mo maximum.",413);
+  const contentType=req.headers.get("Content-Type")||"";
+  if(!contentType.startsWith("multipart/form-data;")||!req.body)return fail("Photo invalide.");
+  const reader=req.body.getReader(),chunks=[];let total=0;
+  try{while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>bodyMax){await reader.cancel();return fail("Photo de 5 Mo maximum.",413)}chunks.push(value)}}finally{reader.releaseLock()}
+  let form;try{form=await new Response(new Blob(chunks),{headers:{"Content-Type":contentType}}).formData()}catch{return fail("Photo invalide.")}
+  const file=form.get("image"),text=form.get("text")||"",width=Number(form.get("width")),height=Number(form.get("height"));
+  if(!(file instanceof Blob)||file.type!=="image/jpeg"||file.size<12||file.size>max||typeof text!=="string"||text.length>4000||![width,height].every(x=>Number.isInteger(x)&&x>0&&x<=1800))return fail("Photo ou légende invalide.");
+  const bytes=new Uint8Array(await file.arrayBuffer());if(bytes[0]!==255||bytes[1]!==216||bytes[2]!==255)return fail("Format JPEG invalide.");
+  const id=crypto.randomUUID(),key="message-photo/"+c.id+"/"+id,p={type:"photo",mime:"image/jpeg",size:bytes.length,width,height,text};
+  await env.PHOTOS.put(key,bytes,{httpMetadata:{contentType:p.mime}});
+  try{await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",id,u.id,c.id,"message",JSON.stringify(p),now,now).run()}
+  catch(e){await env.PHOTOS.delete(key);throw e}
+  if(ctx)ctx.waitUntil(entryPush(env,c,u,"message",p,id).catch(()=>{}));
+  return json({id},201);
+ }
+ if(path.startsWith("/api/message-photo/")&&method==="GET"){
+  if(!c||!env.PHOTOS)return fail("Photo introuvable.",404);
+  const id=path.slice("/api/message-photo/".length);
+  const row=await db(env,"SELECT payload FROM nous_entries WHERE id=? AND kind='message' AND couple_id=?",id,c.id).first();
+  if(!row||JSON.parse(row.payload).type!=="photo")return fail("Photo introuvable.",404);
+  const obj=await env.PHOTOS.get("message-photo/"+c.id+"/"+id);if(!obj)return fail("Photo introuvable.",404);
+  return new Response(obj.body,{headers:{"Content-Type":"image/jpeg","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'none'","Content-Length":String(obj.size)}});
  }
  if(path==="/api/voice"&&method==="POST"){
   if(!c)return fail("Associe ton partenaire d’abord.");
