@@ -54,3 +54,26 @@ test("private fantasies use exact couple and owner scope, interest requires expl
  f.setMutation(null);
  assert.equal((await f.call("fantasmes","POST",{action:"interest",id:"a".repeat(36),interest:true})).status,404);
 });
+
+test("personal catalogue overrides, filtering and reset use authenticated owner only",async()=>{
+ const f=fixture(),base=aymericCards[0];
+ f.setRows([{payload:JSON.stringify({cardId:base.id,text:"{moi} propose à {autre} : Un gage personnalisé.",level:"frisson",disabled:true})}]);
+ const response=await f.call("catalogue-personnel");
+ assert.equal(response.cards.length,200);
+ assert.equal(response.cards[0].disabled,true);
+ assert.equal(response.cards[0].level,"frisson");
+ assert.equal(response.cards[0].modified,true);
+ assert.equal(response.cards[1].modified,false);
+ assert.deepEqual(f.calls.at(-1).args,["fruit-aymeric-override","u"]);
+ const saved=await f.call("catalogue-personnel","POST",{action:"save",cardId:base.id,text:"Test",level:"complicite",disabled:false,owner_id:"v"});
+ assert.equal(saved.status,200);
+ assert.equal(f.calls.at(-1).args[1],"u");
+ assert.match(f.calls.at(-1).q,/couple_id IS NULL/);
+ assert.equal((await f.call("catalogue-personnel","POST",{action:"save",cardId:"invalid",text:"test",level:"frisson",disabled:false})).status,404);
+ assert.equal((await f.call("catalogue-personnel","POST",{action:"save",cardId:base.id,text:"",level:"frisson",disabled:false})).status,400);
+ await f.call("catalogue-personnel","POST",{action:"reset",cardId:base.id});
+ assert.deepEqual(f.calls.at(-1).args,["adult-id","u","fruit-aymeric-override"]);
+ assert.match(f.calls.at(-1).q,/owner_id=\? AND kind=\? AND couple_id IS NULL/);
+ assert.match(fruitAymericClient,/aymericCatalogue/);
+ assert.match(fruitAymericClient,/r\.cards\.filter\(x=>!x\.disabled\)/);
+});

@@ -1,4 +1,4 @@
-// Catalogue V3 — 200 cartes, 25 par niveau et sens.
+// Catalogue V4 — 200 cartes, 25 par niveau et sens.
 export const aymericCards = [
   {
     "id": "fm-complicite-01",
@@ -304,301 +304,301 @@ export const aymericCards = [
     "id": "fm-tentation-01",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Propose un massage relaxant et laisse ton partenaire choisir les limites du contact."
+    "text": "{moi} propose à {autre} : Invite {moi} à une soirée en tête-à-tête à la lumière des bougies."
   },
   {
     "id": "fm-tentation-02",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Choisis trois mots pour décrire l'ambiance idéale d'une soirée intime."
+    "text": "{moi} propose à {autre} : Prépare une invitation à un massage relaxant avec une huile de massage adaptée."
   },
   {
     "id": "fm-tentation-03",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Parle d'un souvenir intime que vous aimez tous les deux."
+    "text": "{moi} propose à {autre} : Choisis une tenue de soirée dans laquelle tu te sens particulièrement séduisant."
   },
   {
     "id": "fm-tentation-04",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Partage une envie de rapprochement que tu n'as pas encore exprimée."
+    "text": "{moi} propose à {autre} : Organise un rendez-vous improvisé sur le thème du cinéma romantique."
   },
   {
     "id": "fm-tentation-05",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Propose de préparer ensemble une soirée sans écran consacrée à votre intimité."
+    "text": "{moi} propose à {autre} : Prépare une playlist à écouter ensemble dans une ambiance intime."
   },
   {
     "id": "fm-tentation-06",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Demande à ton partenaire quels compliments le font se sentir désiré."
+    "text": "{moi} propose à {autre} : Invite {moi} à une danse lente et rapprochée."
   },
   {
     "id": "fm-tentation-07",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Échangez vos idées sur ce qui rend un baiser particulièrement agréable."
+    "text": "{moi} propose à {autre} : Écris un billet de rendez-vous à glisser sous l'oreiller de {moi}."
   },
   {
     "id": "fm-tentation-08",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Propose de choisir ensemble une ambiance de chambre qui vous plaît."
+    "text": "{moi} propose à {autre} : Recrée l'atmosphère d'un hôtel chic dans votre chambre."
   },
   {
     "id": "fm-tentation-09",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Prépare une invitation à une soirée de séduction avec un horaire librement choisi."
+    "text": "{moi} propose à {autre} : Propose une soirée lingerie à deux."
   },
   {
     "id": "fm-tentation-10",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Écris une liste de trois gestes affectueux ou sensuels que tu aimerais recevoir."
+    "text": "{moi} propose à {autre} : Prépare une boîte contenant trois invitations romantiques à tirer."
   },
   {
     "id": "fm-tentation-11",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Demande quelle attention rendrait ton partenaire plus à l'aise pour se rapprocher."
+    "text": "{moi} propose à {autre} : Offre un massage des épaules de dix minutes, avec accord."
   },
   {
     "id": "fm-tentation-12",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Propose une danse les yeux fermés, uniquement si vous êtes tous les deux à l'aise."
+    "text": "{moi} propose à {autre} : Choisis un parfum pour votre prochaine soirée en amoureux."
   },
   {
     "id": "fm-tentation-13",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Imaginez un personnage de fiction chacun et discutez d'un éventuel jeu de séduction."
+    "text": "{moi} propose à {autre} : Organise une séance de dégustation à l'aveugle, avec les aliments acceptés ensemble."
   },
   {
     "id": "fm-tentation-14",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Choisis une matière douce que vous pourriez intégrer à une soirée détente."
+    "text": "{moi} propose à {autre} : Invite {moi} à partager un bain si vous en avez envie."
   },
   {
     "id": "fm-tentation-15",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Parle de ce qui te permet de passer du stress au désir."
+    "text": "{moi} propose à {autre} : Prépare un rendez-vous secret à domicile, avec une heure convenue ensemble."
   },
   {
     "id": "fm-tentation-16",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Propose une soirée où chacun peut dire ce qu'il souhaite sans obligation de réalisation."
+    "text": "{moi} propose à {autre} : Choisis une scène romantique fictive à rejouer."
   },
   {
     "id": "fm-tentation-17",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Demande quel type de surprise romantique ou intime serait bienvenu."
+    "text": "{moi} propose à {autre} : Prépare une soirée inspirée de votre plus beau souvenir de vacances."
   },
   {
     "id": "fm-tentation-18",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Choisis ensemble un signal discret pour proposer un rapprochement."
+    "text": "{moi} propose à {autre} : Fais un petit défilé de tes tenues préférées et laisse {moi} choisir sa favorite."
   },
   {
     "id": "fm-tentation-19",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Invitez-vous à partager un bain ou une douche, si vous le souhaitez tous les deux."
+    "text": "{moi} propose à {autre} : Propose un jeu de devinettes sur vos souvenirs de séduction."
   },
   {
     "id": "fm-tentation-20",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Propose un jeu de questions sur vos goûts en matière de sensualité."
+    "text": "{moi} propose à {autre} : Prépare un bon pour une soirée intime que {moi} pourra accepter ou refuser librement."
   },
   {
     "id": "fm-tentation-21",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Décris une ambiance de vacances à deux qui te semble propice à la romance."
+    "text": "{moi} propose à {autre} : Invite {moi} à un massage de la nuque dans une ambiance musicale douce."
   },
   {
     "id": "fm-tentation-22",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Laisse ton partenaire choisir entre une soirée câlins, massage ou discussion intime."
+    "text": "{moi} propose à {autre} : Écris une invitation à une soirée de flirt comme si vous ne vous connaissiez pas encore."
   },
   {
     "id": "fm-tentation-23",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Propose un moment de proximité où chacun peut demander de ralentir ou d'arrêter."
+    "text": "{moi} propose à {autre} : Compose une ambiance avec une lumière douce, une boisson et un parfum choisi ensemble."
   },
   {
     "id": "fm-tentation-24",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Écrivez chacun une envie et échangez vos cartes seulement si vous le souhaitez."
+    "text": "{moi} propose à {autre} : Prépare trois idées de rendez-vous inhabituels et laisse {moi} en choisir une."
   },
   {
     "id": "fm-tentation-25",
     "direction": "FM",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Parle d'un geste de tendresse que tu aimerais retrouver plus souvent."
+    "text": "{moi} propose à {autre} : Organise une soirée sans écran où chacun choisit à tour de rôle une attention."
   },
   {
     "id": "fm-interdit-01",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Discutez d'un fantasme que chacun est libre de partager ou de garder pour soi."
+    "text": "{moi} propose à {autre} : Inscris une envie intime que tu souhaites partager dans votre carnet de fantasmes."
   },
   {
     "id": "fm-interdit-02",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Faites chacun une liste « oui, peut-être, non » sur les idées d'intimité qui vous intéressent."
+    "text": "{moi} propose à {autre} : Choisis avec {moi} un fantasme commun que vous pourriez éventuellement réaliser."
   },
   {
     "id": "fm-interdit-03",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Parle d'une nouveauté sexuelle que tu aimerais éventuellement explorer ensemble."
+    "text": "{moi} propose à {autre} : Prépare une soirée réservée à votre intimité, sans obligation de rapport sexuel."
   },
   {
     "id": "fm-interdit-04",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Demande à ton partenaire comment il préfère que tu proposes un rapport sexuel."
+    "text": "{moi} propose à {autre} : Propose à {moi} un jeu de rôle de séduction et convenez ensemble du scénario."
   },
   {
     "id": "fm-interdit-05",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Propose de parler des positions sexuelles que vous trouvez confortables, sans obligation d'essai."
+    "text": "{moi} propose à {autre} : Organise une soirée lingerie et laisse chacun choisir sa tenue."
   },
   {
     "id": "fm-interdit-06",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Choisissez ensemble une manière claire de signaler une pause lors d'un moment intime."
+    "text": "{moi} propose à {autre} : Choisissez ensemble une position sexuelle que vous aimeriez éventuellement essayer."
   },
   {
     "id": "fm-interdit-07",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Parlez de ce qui vous aide à vous sentir libres de dire non."
+    "text": "{moi} propose à {autre} : Sélectionne un accessoire intime à découvrir ensemble, après avoir vérifié son usage et son entretien."
   },
   {
     "id": "fm-interdit-08",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Discutez de votre rythme idéal pour les moments sexuels, sans fixer de quota."
+    "text": "{moi} propose à {autre} : Écris un bon de rendez-vous intime que {moi} pourra refuser ou utiliser au moment de son choix."
   },
   {
     "id": "fm-interdit-09",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Proposez chacun une idée pour rendre votre intimité plus spontanée."
+    "text": "{moi} propose à {autre} : Prépare une soirée qui laisse du temps pour les préliminaires si vous en avez tous les deux envie."
   },
   {
     "id": "fm-interdit-10",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Parlez de vos préférences concernant la lumière pendant les moments intimes."
+    "text": "{moi} propose à {autre} : Choisis avec {moi} un signal clair pour mettre un jeu intime en pause."
   },
   {
     "id": "fm-interdit-11",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Demande quelle forme de communication ton partenaire apprécie pendant un rapport."
+    "text": "{moi} propose à {autre} : Imagine une rencontre fictive entre adultes et propose à {moi} de la mettre en scène."
   },
   {
     "id": "fm-interdit-12",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Discutez de la place que vous aimeriez donner aux jeux de rôle dans votre couple."
+    "text": "{moi} propose à {autre} : Prépare une boîte contenant trois souhaits intimes facultatifs."
   },
   {
     "id": "fm-interdit-13",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Proposez chacun une limite à respecter absolument lors d'un jeu intime."
+    "text": "{moi} propose à {autre} : Fixe avec {moi} un créneau pour une soirée en amoureux, sans attente de performance."
   },
   {
     "id": "fm-interdit-14",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Parlez d'un accessoire intime qui vous intrigue, sans engagement d'achat ni d'utilisation."
+    "text": "{moi} propose à {autre} : Choisis ensemble un éclairage et une ambiance pour vos moments intimes."
   },
   {
     "id": "fm-interdit-15",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Discutez de ce qui vous aide à vous sentir désirés sans pression."
+    "text": "{moi} propose à {autre} : Propose un rendez-vous dans une tenue de nuit que tu aimes."
   },
   {
     "id": "fm-interdit-16",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Choisissez un moment où vous pourrez parler librement de votre vie sexuelle."
+    "text": "{moi} propose à {autre} : Prépare une invitation privée à un moment de sexualité partagé si vous êtes tous les deux partants."
   },
   {
     "id": "fm-interdit-17",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Demande à ton partenaire ce qui lui plaît dans les moments de rapprochement après un rapport."
+    "text": "{moi} propose à {autre} : Propose de mettre en scène une séduction inspirée d'un personnage de fiction."
   },
   {
     "id": "fm-interdit-18",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Échangez vos préférences sur les initiations spontanées ou planifiées."
+    "text": "{moi} propose à {autre} : Ajoute au carnet une préférence sexuelle que tu souhaites dévoiler à {moi}."
   },
   {
     "id": "fm-interdit-19",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Parlez des attentes que vous souhaitez abandonner pour profiter davantage de votre intimité."
+    "text": "{moi} propose à {autre} : Choisis avec {moi} une idée de jeu intime et définissez ce que chacun accepte."
   },
   {
     "id": "fm-interdit-20",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Proposez une soirée où le rapprochement sexuel reste une possibilité et jamais un objectif obligatoire."
+    "text": "{moi} propose à {autre} : Crée une playlist pour un rendez-vous intime sans téléphone."
   },
   {
     "id": "fm-interdit-21",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Discutez d'une envie que vous avez en commun mais que vous remettez souvent à plus tard."
+    "text": "{moi} propose à {autre} : Réservez un moment à deux où vous pourrez privilégier la proximité sans vous presser."
   },
   {
     "id": "fm-interdit-22",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Parlez de la façon dont vous pourriez exprimer une envie sexuelle avec humour et respect."
+    "text": "{moi} propose à {autre} : Prépare une invitation à une soirée surprise dont {moi} choisit librement les activités."
   },
   {
     "id": "fm-interdit-23",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Demande ce qui rend un jeu intime suffisamment rassurant pour ton partenaire."
+    "text": "{moi} propose à {autre} : Propose un massage de détente avant une soirée en tête-à-tête."
   },
   {
     "id": "fm-interdit-24",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Choisissez chacun un sujet intime à découvrir ensemble à votre rythme."
+    "text": "{moi} propose à {autre} : Choisissez un rendez-vous de votre liste de souhaits et préparez-le ensemble."
   },
   {
     "id": "fm-interdit-25",
     "direction": "FM",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Inventez un gage intime personnalisé, et ne l'activez que si chacun le valide librement."
+    "text": "{moi} propose à {autre} : Écris une carte personnalisée sur une envie intime commune, à valider à deux."
   },
   {
     "id": "mf-complicite-01",
@@ -904,300 +904,300 @@ export const aymericCards = [
     "id": "mf-tentation-01",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Propose une soirée de massage en demandant d'abord les zones de contact souhaitées."
+    "text": "{moi} propose à {autre} : Prépare un rendez-vous à la maison avec une tenue choisie spécialement pour l'occasion."
   },
   {
     "id": "mf-tentation-02",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Décris une ambiance sensuelle que tu aimerais partager sans objectif imposé."
+    "text": "{moi} propose à {autre} : Invite {moi} à un slow sur une chanson que vous aimez."
   },
   {
     "id": "mf-tentation-03",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Demande ce qui donne à ton partenaire le sentiment d'être attirant."
+    "text": "{moi} propose à {autre} : Organise une soirée spa avec les activités que vous souhaitez partager."
   },
   {
     "id": "mf-tentation-04",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Propose de choisir ensemble une musique pour un moment de proximité."
+    "text": "{moi} propose à {autre} : Prépare un massage des mains avec une crème parfumée."
   },
   {
     "id": "mf-tentation-05",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Partage une envie de séduction que tu aimerais voir revenir dans votre quotidien."
+    "text": "{moi} propose à {autre} : Glisse sous l'oreiller de {moi} un billet annonçant une surprise romantique."
   },
   {
     "id": "mf-tentation-06",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Prépare trois invitations à des moments à deux, chacune librement refusable."
+    "text": "{moi} propose à {autre} : Crée une liste de chansons pour une soirée rien qu'à vous."
   },
   {
     "id": "mf-tentation-07",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Propose un échange de lettres sur vos envies de romance et d'intimité."
+    "text": "{moi} propose à {autre} : Propose à {moi} un moment de détente dans un bain préparé ensemble."
   },
   {
     "id": "mf-tentation-08",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Parlez de ce qui vous aide à vous sentir à l'aise dans votre corps ensemble."
+    "text": "{moi} propose à {autre} : Choisis un ensemble de lingerie ou une tenue dans laquelle tu te sens bien pour une prochaine soirée."
   },
   {
     "id": "mf-tentation-09",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Choisissez chacun une attention à recevoir au cours d'une soirée intime."
+    "text": "{moi} propose à {autre} : Prépare une invitation de rendez-vous façon film d'espionnage."
   },
   {
     "id": "mf-tentation-10",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Propose une séance de danse rapprochée avec le droit de s'arrêter à tout moment."
+    "text": "{moi} propose à {autre} : Fais découvrir à {moi} une nouvelle ambiance musicale pour vos soirées."
   },
   {
     "id": "mf-tentation-11",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Demande si ton partenaire préfère les surprises ou les invitations explicites à un moment intime."
+    "text": "{moi} propose à {autre} : Installe un coin confortable avec des coussins et une lumière tamisée."
   },
   {
     "id": "mf-tentation-12",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Raconte un moment où tu t'es senti particulièrement proche de lui."
+    "text": "{moi} propose à {autre} : Prépare un jeu de cartes maison contenant cinq invitations affectueuses."
   },
   {
     "id": "mf-tentation-13",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Crée une ambiance détente avec des coussins, une lumière douce et du temps libre."
+    "text": "{moi} propose à {autre} : Invite {moi} à choisir une tenue de soirée parmi celles que tu proposes."
   },
   {
     "id": "mf-tentation-14",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Propose un jeu de cartes maison sur les envies sensuelles, sans obligation de répondre."
+    "text": "{moi} propose à {autre} : Rejouez une rencontre dans un café imaginaire installé dans le salon."
   },
   {
     "id": "mf-tentation-15",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Échangez chacun un souhait de tendresse, un souhait de séduction et une limite."
+    "text": "{moi} propose à {autre} : Offre un massage des pieds si {moi} le souhaite."
   },
   {
     "id": "mf-tentation-16",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Invitez-vous à une soirée spa à domicile, avec les activités choisies ensemble."
+    "text": "{moi} propose à {autre} : Prépare une soirée parfumée et laisse {moi} choisir la senteur."
   },
   {
     "id": "mf-tentation-17",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Demande ce qui fait retomber la pression avant un moment en amoureux."
+    "text": "{moi} propose à {autre} : Organise une dégustation de desserts les yeux fermés, avec accord préalable."
   },
   {
     "id": "mf-tentation-18",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Propose un rendez-vous où chacun choisit à tour de rôle l'ambiance et la musique."
+    "text": "{moi} propose à {autre} : Écris un mot de séduction dans une enveloppe scellée."
   },
   {
     "id": "mf-tentation-19",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Écris une invitation à une soirée sans performance ni attente particulière."
+    "text": "{moi} propose à {autre} : Prépare un rendez-vous avec une surprise vestimentaire."
   },
   {
     "id": "mf-tentation-20",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Parlez de ce qui vous plaît dans les gestes de séduction inattendus."
+    "text": "{moi} propose à {autre} : Compose un mini menu pour une soirée en amoureux."
   },
   {
     "id": "mf-tentation-21",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Proposez chacun une idée d'expérience romantique dans un cadre inhabituel mais privé."
+    "text": "{moi} propose à {autre} : Invite {moi} à un long câlin au son de votre chanson."
   },
   {
     "id": "mf-tentation-22",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Demande à ton partenaire quelle forme de proximité lui ferait plaisir aujourd'hui."
+    "text": "{moi} propose à {autre} : Prépare une scène de retrouvailles inspirée d'un film."
   },
   {
     "id": "mf-tentation-23",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Imaginez ensemble une scène de retrouvailles romantiques et décidez si vous souhaitez la jouer."
+    "text": "{moi} propose à {autre} : Choisis un accessoire de mode qui te plaît pour votre rendez-vous."
   },
   {
     "id": "mf-tentation-24",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Choisissez un mot qui permet d'exprimer une envie de rapprochement sans pression."
+    "text": "{moi} propose à {autre} : Installe une petite boîte à invitations privées pour votre prochaine soirée."
   },
   {
     "id": "mf-tentation-25",
     "direction": "MF",
     "level": "tentation",
-    "text": "{moi} propose à {autre} : Propose une conversation à la bougie sur ce qui nourrit votre désir."
+    "text": "{moi} propose à {autre} : Propose une parenthèse de détente et de proximité à deux."
   },
   {
     "id": "mf-interdit-01",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Demande à ton partenaire s'il souhaite discuter d'un fantasme commun, avec droit de passer."
+    "text": "{moi} propose à {autre} : Dépose une invitation à une soirée intime dans une enveloppe destinée à {moi}."
   },
   {
     "id": "mf-interdit-02",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Échangez sur la façon dont chacun préfère exprimer son consentement sexuel."
+    "text": "{moi} propose à {autre} : Organise un rendez-vous où chacun choisit librement sa tenue de nuit."
   },
   {
     "id": "mf-interdit-03",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Parlez de vos préférences en matière de préliminaires, sans obligation de démonstration."
+    "text": "{moi} propose à {autre} : Propose un jeu de rôle romantique dans un cadre privé et convenez de ses limites."
   },
   {
     "id": "mf-interdit-04",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Discutez d'une idée de jeu intime qui vous intéresse et de ses limites."
+    "text": "{moi} propose à {autre} : Choisissez ensemble un fantasme à inscrire dans votre liste d'envies communes."
   },
   {
     "id": "mf-interdit-05",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Proposez une manière de vérifier votre confort mutuel au cours d'un rapport sexuel."
+    "text": "{moi} propose à {autre} : Prépare une soirée consacrée à votre sexualité, sans objectif obligatoire."
   },
   {
     "id": "mf-interdit-06",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Demande si ton partenaire aimerait réserver du temps à votre intimité ou préfère la spontanéité."
+    "text": "{moi} propose à {autre} : Propose à {moi} une soirée où vous accordez du temps aux préliminaires, si vous le souhaitez."
   },
   {
     "id": "mf-interdit-07",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Parlez de ce qui pourrait vous aider à aborder une envie sexuelle difficile à formuler."
+    "text": "{moi} propose à {autre} : Choisis un accessoire sexuel à examiner ensemble avant toute décision d'utilisation."
   },
   {
     "id": "mf-interdit-08",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Discutez des conditions qui vous permettent de vous sentir détendus avant un rapport."
+    "text": "{moi} propose à {autre} : Prépare un bon pour un rendez-vous intime à programmer ensemble."
   },
   {
     "id": "mf-interdit-09",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Proposez chacun une idée nouvelle pour votre vie sexuelle et laissez l'autre y réfléchir librement."
+    "text": "{moi} propose à {autre} : Propose à {moi} d'essayer une nouvelle position sexuelle choisie d'un commun accord."
   },
   {
     "id": "mf-interdit-10",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Échangez sur les mots que vous aimez ou n'aimez pas entendre lors d'un moment intime."
+    "text": "{moi} propose à {autre} : Crée trois invitations privées que {moi} pourra accepter ou décliner."
   },
   {
     "id": "mf-interdit-11",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Parlez de la manière de gérer les différences de désir avec bienveillance."
+    "text": "{moi} propose à {autre} : Prépare une soirée sur le thème de la lingerie et de l'élégance."
   },
   {
     "id": "mf-interdit-12",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Discutez du rythme et de la communication que vous appréciez durant vos rapports."
+    "text": "{moi} propose à {autre} : Choisissez ensemble un signal de pause avant de commencer un jeu intime."
   },
   {
     "id": "mf-interdit-13",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Demande si une conversation sur vos préférences concernant les accessoires intimes serait bienvenue."
+    "text": "{moi} propose à {autre} : Imagine une scène de rencontre dans un hôtel fictif et propose de la rejouer."
   },
   {
     "id": "mf-interdit-14",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Proposez un code pour distinguer une invitation sexuelle d'une simple demande de câlin."
+    "text": "{moi} propose à {autre} : Planifie une soirée en amoureux où chacun choisit une activité qui lui convient."
   },
   {
     "id": "mf-interdit-15",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Parlez de la manière dont vous aimez terminer une soirée intime."
+    "text": "{moi} propose à {autre} : Ajoute une envie sexuelle à votre carnet, avec le niveau de partage de ton choix."
   },
   {
     "id": "mf-interdit-16",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Discutez des jeux de séduction que vous souhaitez réserver exclusivement à votre vie privée."
+    "text": "{moi} propose à {autre} : Propose de mettre en scène un rendez-vous de séduction sous de nouveaux pseudonymes."
   },
   {
     "id": "mf-interdit-17",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Choisissez chacun une limite et une préférence à communiquer clairement."
+    "text": "{moi} propose à {autre} : Prépare une ambiance différente de vos habitudes pour un prochain moment intime."
   },
   {
     "id": "mf-interdit-18",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Parlez de ce qui vous ferait vous sentir plus libres d'explorer ensemble votre sexualité."
+    "text": "{moi} propose à {autre} : Choisis une idée de jeu à deux et laissez chacun décider s'il souhaite participer."
   },
   {
     "id": "mf-interdit-19",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Échangez sur la place de l'humour dans vos moments intimes."
+    "text": "{moi} propose à {autre} : Écris un billet privé à ouvrir ensemble lors d'un rendez-vous en amoureux."
   },
   {
     "id": "mf-interdit-20",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Discutez d'une idée de rendez-vous intime en laissant la possibilité de changer d'avis."
+    "text": "{moi} propose à {autre} : Choisis une tenue qui te donne confiance pour une soirée privée."
   },
   {
     "id": "mf-interdit-21",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Demande ce que ton partenaire souhaite que tu comprennes mieux à propos de son désir."
+    "text": "{moi} propose à {autre} : Organise un moment sans distractions pour vous retrouver, sans pression."
   },
   {
     "id": "mf-interdit-22",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Parlez de la différence entre les fantasmes que vous aimez évoquer et ceux que vous souhaitez éventuellement réaliser."
+    "text": "{moi} propose à {autre} : Propose un moment de détente à deux avant votre rendez-vous intime."
   },
   {
     "id": "mf-interdit-23",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Proposez un moment pour revoir vos préférences et limites, qui peuvent évoluer."
+    "text": "{moi} propose à {autre} : Choisis avec {moi} une activité intime nouvelle que vous pourrez accepter ou reporter."
   },
   {
     "id": "mf-interdit-24",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Choisissez un souhait intime commun à garder dans votre liste privée, sans date imposée."
+    "text": "{moi} propose à {autre} : Prépare une carte d'invitation personnalisée et laisse {moi} choisir la date."
   },
   {
     "id": "mf-interdit-25",
     "direction": "MF",
     "level": "interdit",
-    "text": "{moi} propose à {autre} : Rédigez ensemble une carte de gage personnel dont chacun peut refuser ou retirer l'accord à tout moment."
+    "text": "{moi} propose à {autre} : Transformez une envie commune en projet de rendez-vous, uniquement si vous le souhaitez tous les deux."
   }
 ];
