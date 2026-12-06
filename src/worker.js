@@ -201,29 +201,39 @@ async function api(req,env,path,ctx){
   return fail("La désassociation n’est pas encore disponible.",501);
  }
  if(path==="/api/cycle-sharing"&&(method==="GET"||method==="POST")){
-  const sharingId=async owner=>hash("cycle-sharing:"+owner+":"+c.id);
-  if(!c){if(method==="POST")return fail("Associe d’abord ton partenaire.");return json({enabled:false,partner:null});}
-  const ownId=await sharingId(u.id);
+  const fields=["dates","predictions","symptoms","needs","shopping","reminders"];
+  const clean=p=>Object.fromEntries(fields.map(k=>[k,p?.[k]===true]));
+  const normalize=p=>{let v=clean(p?.permissions??(p?.enabled===true?{dates:true,predictions:true}:{}));if(!v.dates)v.predictions=false;return v};
+  const empty=clean(null),sharingId=async owner=>hash("cycle-sharing:"+owner+":"+c.id);
+  if(!c){if(method==="POST")return fail("Associe d’abord ton partenaire.");return json({enabled:false,permissions:empty,partner:null});}
+  const ownId=await sharingId(u.id),read=async(id,owner)=>db(env,"SELECT payload FROM nous_entries WHERE id=? AND owner_id=? AND kind='cycle-sharing-private'",id,owner).first();
   if(method==="POST"){
-   if(typeof data.enabled!=="boolean")return fail("Choix de partage invalide.");
-   if(!data.enabled){await db(env,"DELETE FROM nous_entries WHERE id=? AND owner_id=? AND kind='cycle-sharing-private'",ownId,u.id).run();return json({enabled:false});}
-   await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,NULL,'cycle-sharing-private',?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",ownId,u.id,JSON.stringify({enabled:true}),now,now).run();
-   return json({enabled:true});
+   if(data.permissions!==undefined&&(!data.permissions||typeof data.permissions!=="object"||Array.isArray(data.permissions)||Object.keys(data.permissions).some(k=>!fields.includes(k)||typeof data.permissions[k]!=="boolean")))return fail("Choix de partage invalide.");
+   if(data.permissions===undefined&&typeof data.enabled!=="boolean")return fail("Choix de partage invalide.");
+   const permissions=normalize(data),enabled=Object.values(permissions).some(Boolean);
+   if(!enabled){await db(env,"DELETE FROM nous_entries WHERE id=? AND owner_id=? AND kind='cycle-sharing-private'",ownId,u.id).run();return json({enabled,permissions});}
+   await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,NULL,'cycle-sharing-private',?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",ownId,u.id,JSON.stringify({enabled,permissions}),now,now).run();
+   return json({enabled,permissions});
   }
-  const enabled=!!(await db(env,"SELECT id FROM nous_entries WHERE id=? AND owner_id=? AND kind='cycle-sharing-private'",ownId,u.id).first());
-  const permission=await db(env,"SELECT id FROM nous_entries WHERE id=? AND owner_id=? AND kind='cycle-sharing-private'",await sharingId(c.partner_id),c.partner_id).first();
-  if(!permission)return json({enabled,partner:null});
-  const prefRow=await db(env,"SELECT payload FROM nous_entries WHERE kind='cyclepref' AND owner_id=? AND couple_id IS NULL ORDER BY created_at DESC LIMIT 1",c.partner_id).first();
-  if(!prefRow)return json({enabled,partner:{pref:null,days:[]}});
-  const p=JSON.parse(prefRow.payload);
+  const own=await read(ownId,u.id),permissions=normalize(own?JSON.parse(own.payload):null),enabled=Object.values(permissions).some(Boolean),otherId=await sharingId(c.partner_id),permission=await read(otherId,c.partner_id);
+  if(!permission)return json({enabled,permissions,partner:null});
+  const allowed=normalize(JSON.parse(permission.payload));
+  if(!Object.values(allowed).some(Boolean))return json({enabled,permissions,partner:null});
   const dayValid=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x);
-  const pref={start:dayValid(p.start)?p.start:"",length:Number.isInteger(p.length)&&p.length>=15&&p.length<=60?p.length:null,duration:Number.isInteger(p.duration)&&p.duration>=1&&p.duration<=15?p.duration:5,irregular:p.irregular===true};
+  const utcDay=new Date().toISOString().slice(0,10),wanted=new URL(req.url).searchParams.get("day"),today=dayValid(wanted)&&Math.abs(Date.parse(wanted)-Date.parse(utcDay))<=86400000?wanted:utcDay;
+  let pref=null;
+  if(allowed.predictions){
+   const prefRow=await db(env,"SELECT payload FROM nous_entries WHERE kind='cyclepref' AND owner_id=? AND couple_id IS NULL ORDER BY created_at DESC LIMIT 1",c.partner_id).first();
+   if(prefRow){const p=JSON.parse(prefRow.payload);pref={start:dayValid(p.start)?p.start:"",length:Number.isInteger(p.length)&&p.length>=15&&p.length<=60?p.length:null,duration:Number.isInteger(p.duration)&&p.duration>=1&&p.duration<=15?p.duration:5,irregular:p.irregular===true};}
+  }
   const rows=await db(env,"SELECT payload FROM nous_entries WHERE kind='cycleday' AND owner_id=? AND couple_id IS NULL ORDER BY created_at DESC LIMIT 200",c.partner_id).all();
-  const days=[],seen=new Set();
-  for(const row of rows.results){const q=JSON.parse(row.payload);if(!dayValid(q.day)||seen.has(q.day))continue;seen.add(q.day);days.push({day:q.day,period:q.period===true});}
-  // Recheck consent after reading, before returning any cycle data.
-  if(!(await db(env,"SELECT id FROM nous_entries WHERE id=? AND owner_id=? AND kind='cycle-sharing-private'",await sharingId(c.partner_id),c.partner_id).first()))return json({enabled,partner:null});
-  return json({enabled,partner:{pref,days}});
+  const days=[],seen=new Set();let daily=null;
+  const safeText=v=>Array.isArray(v)?v.filter(x=>typeof x==="string").slice(0,40).map(x=>x.slice(0,60)):[];
+  for(const row of rows.results){const q=JSON.parse(row.payload);if(!dayValid(q.day)||seen.has(q.day))continue;seen.add(q.day);if(allowed.dates&&q.period===true)days.push({day:q.day,period:true});if(q.day===today){daily={day:today};if(allowed.symptoms)daily.symptoms=safeText(q.symptoms);if(allowed.needs)daily.needs=safeText(q.needs);if(allowed.reminders)daily.reminder=q.period===true;if(allowed.shopping)daily.shopping=q.period===true;}}
+  // Recheck the exact permission snapshot before releasing data.
+  const finalPermission=await read(otherId,c.partner_id);
+  if(!finalPermission||finalPermission.payload!==permission.payload)return json({enabled,permissions,partner:null});
+  return json({enabled,permissions,partner:{pref,days,daily,permissions:allowed}});
  }
  if(method==="GET"&&path==="/api/entries"){
   const k=new URL(req.url).searchParams.get("kind");
