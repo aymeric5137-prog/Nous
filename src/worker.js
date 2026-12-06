@@ -7,7 +7,21 @@ const ORIGIN = "https://mind-days.aftech.app";
 const LEGACY_ORIGIN = "https://nous.aftech.app";
 const encoder = new TextEncoder();
 const DAY = 86400000;
-const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread","shoppingrule","intimatemessage","appmode"]);
+const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread","shoppingrule","intimatemessage","appmode","fruitprofile","fruitmood","fruitpact","fruitpandora","fruitcatalog"]);
+
+const fruitTopics=["seduction","tenderness","words","intimacy","novelty","games","surprise","space"];
+const fruitCatalogKeys=["face","side","sitting","standing","supported","comfort"];
+async function fruitPrivate(env,owner,kind,scope){
+ const id=await hash("fruit:"+kind+":"+owner+":"+scope);
+ const row=await db(env,"SELECT payload FROM nous_entries WHERE id=? AND owner_id=? AND couple_id IS NULL AND kind=?",id,owner,kind).first();
+ return row?JSON.parse(row.payload):null;
+}
+async function fruitPactOpen(env,u,c){
+ if(!c)return false;
+ const a=await fruitPrivate(env,u.id,"fruitpact",c.id),b=await fruitPrivate(env,c.partner_id,"fruitpact",c.id);
+ return a?.accepted===true&&b?.accepted===true;
+}
+
 const shoppingNorm=x=>String(x).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/œ/g,"oe");
 async function materializeShoppingRules(env,u,c,now){
  const rules=await db(env,"SELECT id,owner_id,couple_id,payload FROM nous_entries WHERE kind='shoppingrule' AND (owner_id=? AND couple_id IS NULL OR couple_id=?)",u.id,c?.id||"").all();
@@ -231,6 +245,18 @@ async function api(req,env,path,ctx){
  if(method==="GET"&&path==="/api/entries"){
   const k=new URL(req.url).searchParams.get("kind");
   if(!kinds.has(k))return fail("Module invalide.");
+  if(["fruitprofile","fruitmood","fruitpact","fruitcatalog"].includes(k)){
+   const scope=c?.id||"solo",own=await fruitPrivate(env,u.id,k,scope),other=c?await fruitPrivate(env,c.partner_id,k,scope):null;
+   if(k==="fruitpact")return json({own,open:own?.accepted===true&&other?.accepted===true});
+   if(k==="fruitprofile")return json({own,ready:!!own&&!!other,commonLevel:own?.share===true&&other?.share===true?Math.min(own.level,other.level):null});
+   if(k==="fruitmood"){
+    const active=p=>p&&Number.isFinite(p.expires)&&p.expires>now;
+    const a=active(own)?own:null,b=active(other)?other:null;
+    return json({own:a,common:a&&b&&a.share!=="private"&&b.share!=="private"?fruitTopics.filter(x=>a.tags.includes(x)&&b.tags.includes(x)):[],partner:b?.share==="shared"?b.tags:[]});
+   }
+   return json({own,common:own?.share===true&&other?.share===true?fruitCatalogKeys.filter(x=>own.choices?.[x]==="try"&&other.choices?.[x]==="try"):[]});
+  }
+  if(k==="fruitpandora"&&!(await fruitPactOpen(env,u,c)))return fail("Le pacte doit être accepté par les deux partenaires.",403);
    if(k==="shopping")await materializeShoppingRules(env,u,c,now);
   const period=new URL(req.url).searchParams.get("month"),budgetMonth=k==="housebudget"&&period&&/^\d{4}-\d{2}$/.test(period);
   const rows=budgetMonth?await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind=? AND (owner_id=? AND couple_id IS NULL OR couple_id=?) AND substr(json_extract(payload,'$.day'),1,7)=? ORDER BY created_at DESC LIMIT 1000",k,u.id,c?.id||"",period).all():await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind=? AND (owner_id=? AND couple_id IS NULL OR couple_id=?) ORDER BY created_at DESC LIMIT 200",k,u.id,c?.id||"").all();
@@ -250,6 +276,27 @@ async function api(req,env,path,ctx){
  if(method==="POST"&&path==="/api/entries"){
   if(!kinds.has(data.kind)||!data.payload||typeof data.payload!=="object"||Array.isArray(data.payload)||JSON.stringify(data.payload).length>(data.kind==="journal"?120000:12000))return fail("Données invalides.");
   const shared=data.shared===true;
+  if(["fruitprofile","fruitmood","fruitpact","fruitcatalog"].includes(data.kind)){
+   if(shared)return fail("Ces données sont personnelles.");
+   const p=data.payload,kind=data.kind,scope=c?.id||"solo";let clean;
+   if(kind==="fruitprofile"){
+    if(!Number.isInteger(p.level)||p.level<1||p.level>4||!Array.isArray(p.answers)||p.answers.length!==8||p.answers.some(x=>!Number.isInteger(x)||x<0||x>4)||typeof p.share!=="boolean")return fail("Questionnaire invalide.");
+    clean={level:p.level,answers:p.answers,share:p.share};
+   }else if(kind==="fruitmood"){
+    if(!Array.isArray(p.tags)||p.tags.some(x=>!fruitTopics.includes(x))||p.tags.length>fruitTopics.length||!["private","common","shared"].includes(p.share))return fail("Envies invalides.");
+    clean={tags:[...new Set(p.tags)],share:p.share,expires:now+86400000};
+   }else if(kind==="fruitpact"){
+    if(!c||typeof p.accepted!=="boolean")return fail("Pacte invalide.");
+    clean={accepted:p.accepted};
+   }else{
+    if(!p.choices||typeof p.choices!=="object"||Array.isArray(p.choices)||Object.keys(p.choices).some(x=>!fruitCatalogKeys.includes(x)||!["try","curious","done","favorite","no"].includes(p.choices[x]))||typeof p.share!=="boolean")return fail("Carnet invalide.");
+    clean={choices:p.choices,share:p.share};
+   }
+   const id=await hash("fruit:"+kind+":"+u.id+":"+scope);
+   await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,NULL,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",id,u.id,kind,JSON.stringify(clean),now,now).run();
+   return json({id});
+  }
+  if(data.kind==="fruitpandora"&&(!shared||!string(data.payload.text,4000)||!(await fruitPactOpen(env,u,c))))return fail("Pacte fermé ou confidence invalide.",403);
   if(data.kind==="appmode"){if(shared||!["solo","couple"].includes(data.payload.mode))return fail("Mode invalide.");const id=await hash("appmode:"+u.id);await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",id,u.id,null,"appmode",JSON.stringify({mode:data.payload.mode}),now,now).run();return json({id});}
   if(["cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","avatarpref","sport","wellness","media"].includes(data.kind)&&shared)return fail("Ces données sont personnelles.");
   if(data.kind==="avatarpref"&&(typeof data.payload.name!=="string"||data.payload.name.length>30||!["neutral","woman","man"].includes(data.payload.gender)||!["default","rose","blue","green","gold","purple"].includes(data.payload.color)||!["","🎀","👑","🎩","🌸","⭐","🧢","🦋","tuft","flower","beanie","glasses","headphones","heart","star","moon","bow"].includes(data.payload.accessory)))return fail("Personnalisation invalide.");
@@ -386,7 +433,7 @@ async function api(req,env,path,ctx){
   }
   const id=crypto.randomUUID();
   await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",id,u.id,shared?c.id:null,data.kind,JSON.stringify(data.payload),now,now).run();
-  if(shared&&ctx)ctx.waitUntil(entryPush(env,c,u,data.kind,data.payload,id).catch(()=>{}));
+  if(shared&&ctx&&!["fruitpandora","intimatemessage"].includes(data.kind))ctx.waitUntil(entryPush(env,c,u,data.kind,data.payload,id).catch(()=>{}));
   return json({id},201);
  }
  if(method==="DELETE"&&path.startsWith("/api/entries/")){
