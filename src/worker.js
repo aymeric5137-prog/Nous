@@ -235,7 +235,9 @@ async function api(req,env,path){
     if(old)return json({id:old.id});
    }
    if(p.safeType==="gift"){
-    if(!shared||!["note","coupon"].includes(p.giftType)||!string(p.text,1000)||typeof p.deliverAt!=="string"||(p.deliverAt&&(!Number.isFinite(Date.parse(p.deliverAt))||Date.parse(p.deliverAt)>Date.now()+366*DAY)))return fail("Attention invalide.");
+    if(!shared||!["note","coupon","letter","mystery","jar"].includes(p.giftType)||!string(p.text,1000)||typeof p.deliverAt!=="string"||(p.deliverAt&&(!Number.isFinite(Date.parse(p.deliverAt))||Date.parse(p.deliverAt)>Date.now()+366*DAY)))return fail("Attention invalide.");
+    if(p.giftType==="letter"&&!string(p.title,120))return fail("Titre de lettre invalide.");
+    if(p.giftType==="mystery"&&(!string(p.title,120)||!Number.isFinite(Date.parse(p.meetingAt))))return fail("Rendez-vous invalide.");
    }
    if(p.safeType==="giftUsed"){
     if(!shared||!string(p.giftId,100))return fail("Bon invalide.");
