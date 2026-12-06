@@ -74,6 +74,21 @@ async function couple(env,id){
  return db(env,"SELECT c.id, u.id AS partner_id,u.name AS partner_name,u.nickname AS partner_nickname FROM nous_couples c JOIN nous_users u ON u.id=CASE WHEN c.a=? THEN c.b ELSE c.a END WHERE c.a=? OR c.b=?",id,id,id).first();
 }
 
+async function planningWeather(req,path){
+ const q=new URL(req.url).searchParams;
+ const get=async(url,ttl)=>{let r=await fetch(url,{cf:{cacheTtl:ttl,cacheEverything:true},signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error("weather upstream");return r.json()};
+ const valid=p=>Number.isFinite(p.latitude)&&Number.isFinite(p.longitude)&&Math.abs(p.latitude)<=90&&Math.abs(p.longitude)<=180;
+ if(path==="/api/weather/search"){
+  const name=(q.get("name")||"").trim();if(name.length<2||name.length>100)return fail("Indique une commune valide.");
+  let options=[],worked=false;
+  try{const data=await get("https://geocoding-api.open-meteo.com/v1/search?"+new URLSearchParams({name,count:"10",language:"fr",format:"json"}),86400);options=(data.results||[]).filter(valid).map(p=>({name:p.name,admin2:p.admin2,admin1:p.admin1,country:p.country,latitude:p.latitude,longitude:p.longitude}));worked=true}catch{}
+  if(!options.length||/^\d{5}$/.test(name)){try{const data=await get("https://geo.api.gouv.fr/communes?"+new URLSearchParams({...(/^\d{5}$/.test(name)?{codePostal:name}:{nom:name}),fields:"nom,centre,departement,region",boost:"population",limit:"10"}),86400);const fr=data.filter(p=>Array.isArray(p.centre?.coordinates)).map(p=>({name:p.nom,admin2:p.departement?.nom,admin1:p.region?.nom,country:"France",longitude:p.centre.coordinates[0],latitude:p.centre.coordinates[1]})).filter(valid);options=[...fr,...options].filter((p,i,a)=>a.findIndex(x=>x.name===p.name&&Math.abs(x.latitude-p.latitude)<0.02&&Math.abs(x.longitude-p.longitude)<0.02)===i).slice(0,10);worked=true}catch{}}
+  return worked?json({results:options}):fail("Recherche de ville temporairement indisponible.",503);
+ }
+ const lat=q.get("latitude"),lon=q.get("longitude"),latitude=Number(lat),longitude=Number(lon);
+ if(lat===null||lon===null||!lat.trim()||!lon.trim()||!valid({latitude,longitude}))return fail("Coordonnées invalides.");
+ try{const data=await get("https://api.open-meteo.com/v1/forecast?"+new URLSearchParams({latitude:String(latitude),longitude:String(longitude),daily:"weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max,wind_speed_10m_max",timezone:"auto",forecast_days:"14"}),1800);if(!Array.isArray(data.daily?.time)||!["weather_code","temperature_2m_min","temperature_2m_max","precipitation_probability_max","wind_speed_10m_max"].every(k=>Array.isArray(data.daily[k])&&data.daily[k].length===data.daily.time.length))throw Error("invalid forecast");return json({daily:data.daily})}catch{return fail("Prévisions météo temporairement indisponibles.",503)}
+}
 async function schoolCalendar(req){
  const q=new URL(req.url).searchParams,zone=q.get("zone"),from=q.get("from"),to=q.get("to"),academy={A:"Bordeaux",B:"Reims",C:"Paris"}[zone];
  const dateOk=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
@@ -179,6 +194,7 @@ async function api(req,env,path,ctx){
   }catch{return fail("Liaison serveur TataNounou indisponible. Réessaie.",503)}
  }
 
+ if(method==="GET"&&["/api/weather/search","/api/weather/forecast"].includes(path))return planningWeather(req,path);
  if(method==="GET"&&path==="/api/school-calendar")return schoolCalendar(req);
  if(method==="POST"&&path==="/api/logout"){
   await pushLogout(req,env).catch(()=>{});
@@ -675,7 +691,7 @@ export default {async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env,ev
   return new Response(null,{status:308,headers:{Location:ORIGIN+url.pathname+url.search,"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
  }
  try{
-  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-06-cocon-salle-a-manger-v6-weather-fix"});
+  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-06-weather-server-v7"});
   if(path==="/recettes-mind-days.json"&&(req.method==="GET"||req.method==="HEAD")){if(!env.AVATARS)return new Response("Catalogue indisponible",{status:404});return env.AVATARS.fetch(req);}
   if(path.startsWith("/api/"))return await api(req,env,path,ctx);
   if(/^\/avatars\/avatar-(0[1-9]|1[0-2])\.webp$/.test(path)&&(req.method==="GET"||req.method==="HEAD")){
