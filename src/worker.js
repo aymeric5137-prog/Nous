@@ -4,7 +4,21 @@ import {pushAPI,pushLogout,entryPush,runReminders} from "./push.js";
 const ORIGIN = "https://nous.aftech.app";
 const encoder = new TextEncoder();
 const DAY = 86400000;
-const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread"]);
+const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread","shoppingrule"]);
+const shoppingNorm=x=>String(x).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/œ/g,"oe");
+async function materializeShoppingRules(env,u,c,now){
+ const rules=await db(env,"SELECT id,owner_id,couple_id,payload FROM nous_entries WHERE kind='shoppingrule' AND (owner_id=? AND couple_id IS NULL OR couple_id=?)",u.id,c?.id||"").all();
+ for(const rule of rules.results){const p=JSON.parse(rule.payload);if(!Number.isFinite(p.nextAt)||p.nextAt>now||![4,7,14,30].includes(p.days))continue;
+ const products=await db(env,"SELECT payload FROM nous_entries WHERE kind='shopping' AND ((?=0 AND owner_id=? AND couple_id IS NULL) OR (?=1 AND couple_id=?))",rule.couple_id?1:0,rule.owner_id,rule.couple_id?1:0,rule.couple_id||"").all();
+ const duplicate=products.results.some(e=>{let q=JSON.parse(e.payload);return !q.itemId&&q.text&&shoppingNorm(q.text)===shoppingNorm(p.text)});
+ const id=await hash("shopping-occurrence:"+rule.id+":"+p.nextAt);
+ const next=p.nextAt+Math.max(1,Math.floor((now-p.nextAt)/(p.days*DAY))+1)*p.days*DAY;
+ const statements=[];
+ if(!duplicate)statements.push(db(env,"INSERT OR IGNORE INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) SELECT ?,?,?,?, ?,?,? WHERE EXISTS(SELECT 1 FROM nous_entries WHERE id=? AND kind='shoppingrule' AND payload=?)",id,rule.owner_id,rule.couple_id,"shopping",JSON.stringify({text:p.text,quantity:p.quantity,unit:"unité",checked:false}),now,now,rule.id,rule.payload));
+ statements.push(db(env,"UPDATE nous_entries SET payload=?,updated_at=? WHERE id=? AND payload=?",JSON.stringify({...p,nextAt:next}),now,rule.id,rule.payload));
+ await env.DB.batch(statements);
+ }
+}
 const random = () => [...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,"0")).join("");
 const hex = x => [...new Uint8Array(x)].map(b=>b.toString(16).padStart(2,"0")).join("");
 const hash = async x => hex(await crypto.subtle.digest("SHA-256",encoder.encode(x)));
@@ -188,6 +202,7 @@ async function api(req,env,path,ctx){
  if(method==="GET"&&path==="/api/entries"){
   const k=new URL(req.url).searchParams.get("kind");
   if(!kinds.has(k))return fail("Module invalide.");
+   if(k==="shopping")await materializeShoppingRules(env,u,c,now);
   const period=new URL(req.url).searchParams.get("month"),budgetMonth=k==="housebudget"&&period&&/^\d{4}-\d{2}$/.test(period);
   const rows=budgetMonth?await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind=? AND (owner_id=? AND couple_id IS NULL OR couple_id=?) AND substr(json_extract(payload,'$.day'),1,7)=? ORDER BY created_at DESC LIMIT 1000",k,u.id,c?.id||"",period).all():await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind=? AND (owner_id=? AND couple_id IS NULL OR couple_id=?) ORDER BY created_at DESC LIMIT 200",k,u.id,c?.id||"").all();
   const entries=rows.results.map(r=>({...r,payload:JSON.parse(r.payload)}));
@@ -270,7 +285,16 @@ async function api(req,env,path,ctx){
     if(q.type!=="proposal"||q.topicId!==p.topicId)return fail("Accord invalide.");
    }else if(!string(p.text,2000))return fail("Texte invalide.");
   }
-  if(data.kind==="shopping"){
+  if(data.kind==="shoppingrule"){
+    const p=data.payload,scope=shared?c.id:u.id;
+    if(p.remove){if(!string(p.remove,100))return fail("Règle invalide.");await db(env,"DELETE FROM nous_entries WHERE id=? AND kind='shoppingrule' AND ((?=1 AND couple_id=?) OR (?=0 AND couple_id IS NULL AND owner_id=?))",p.remove,shared?1:0,scope,shared?1:0,u.id).run();return json({ok:true});}
+    if(!string(p.text,160)||![4,7,14,30].includes(p.days)||!Number.isInteger(p.quantity)||p.quantity<1||p.quantity>9999)return fail("Achat récurrent invalide.");
+    const id=await hash("shoppingrule:"+scope+":"+String(shared)+":"+shoppingNorm(p.text));
+    const old=await db(env,"SELECT payload FROM nous_entries WHERE id=? AND kind='shoppingrule'",id).first();
+    const prior=old?JSON.parse(old.payload):null,q={text:p.text.trim(),days:p.days,quantity:p.quantity,nextAt:prior?.days===p.days?prior.nextAt:now};
+    await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",id,u.id,shared?c.id:null,"shoppingrule",JSON.stringify(q),now,now).run();return json({id});
+   }
+   if(data.kind==="shopping"){
    const p=data.payload;
    if(p.itemId){
     if(!string(p.itemId,100)||!["check","uncheck","remove","quantity"].includes(p.action))return fail("Action invalide.");
