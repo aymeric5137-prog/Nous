@@ -782,7 +782,6 @@ async function fruitEntry(chat=false){
  let fact=fruitPanel();let n=Math.floor(Math.random()*fruitFacts.length);if(n===fruitLastFact)n=(n+1)%fruitFacts.length;fruitLastFact=n;fact.append(el("small","ENTRE NOUS…"),el("p",fruitFacts[n]));r.append(fact);
  let grid=el("div",null,"fruit-grid");
  if(!isSolo())grid.append(fruitTile("💋","Entre tes lèvres","Nos mots rien qu’à nous",fruitChatNew),fruitTile("🗝️","La boîte de Pandore","Questions, confidences et limites",fruitPandora),fruitTile("🔒","Nos fantasmes","Notre carnet privé",()=>fruitAymericOpen("fantasy")));
- grid.append(fruitTile("🌶️","Jeu Aymeric","Jouer, personnaliser et créer",()=>fruitAymericOpen("game")));
  grid.append(fruitTile("🍒","Carnet Kamasutra","Découvertes et confort",fruitCatalog),fruitTile("🔥","Mes envies","Notre météo du désir",fruitMood),fruitTile("🌙","Surprends-moi","Créer une ambiance",fruitSurprise));
  r.append(grid,button("Indécence · le magazine",fruitMagazine,"secondary"),button("Mes réglages · questionnaire et accès",fruitSettings,"secondary"));
  try{let profile=await api("entries?kind=fruitprofile");if(r.isConnected&&!profile.own){let p=fruitPanel("Faisons connaissance autrement");p.append(el("p","Un questionnaire personnel pour adapter les propositions à ton rythme."),button("Découvrir mon profil",fruitProfile));r.insertBefore(p,grid)}}catch(e){if(r.isConnected)r.append(el("small","Le profil est temporairement indisponible."))}
