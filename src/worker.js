@@ -108,6 +108,34 @@ async function api(req,env,path){
  const u=await getUser(req,env);if(!u)return fail("Connexion requise.",401);
  const c=await couple(env,u.id);
  if(method==="GET"&&path==="/api/me")return json({user:u,couple:c});
+ if(path==="/api/sky"&&(method==="GET"||method==="POST")){
+  const day=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris"}).format(new Date(now));
+  const keys=["body","mind","heart","together"];
+  const causes=["Le travail","La fatigue","Les enfants","Notre couple","La charge mentale","Mes émotions","Je ne sais pas","Autre"];
+  const needs=["Un câlin","Du calme","Être écouté(e)","Un coup de main","Du temps pour moi","Être rassuré(e)","Me changer les idées","Autre"];
+  const own=()=>db(env,"SELECT day,body,mind,heart,together,shared_couple_id,causes,needs,updated_at FROM nous_sky WHERE owner_id=? AND day=?",u.id,day).first();
+  const clean=row=>row?{day:row.day,levels:keys.map(k=>row[k]),shared:!!c&&row.shared_couple_id===c.id,causes:JSON.parse(row.causes),needs:JSON.parse(row.needs),updatedAt:row.updated_at}:{day,levels:[null,null,null,null],shared:false,causes:[],needs:[],updatedAt:null};
+  if(method==="GET"){
+   const partner=c?await db(env,"SELECT body,mind,heart,together,updated_at FROM nous_sky WHERE owner_id=? AND day=? AND shared_couple_id=?",c.partner_id,day,c.id).first():null;
+   const history=(await db(env,"SELECT day,body,mind,heart,together,updated_at FROM nous_sky WHERE owner_id=? AND day<? ORDER BY day DESC LIMIT 30",u.id,day).all()).results.map(r=>({day:r.day,levels:keys.map(k=>r[k])}));
+   return json({today:clean(await own()),partner:partner?{levels:keys.map(k=>partner[k]),updatedAt:partner.updated_at}:null,history});
+  }
+  if(data.day!==day)return fail("La journée a changé. Actualise ton ciel.",409);
+  if(data.action==="level"){
+   if(!keys.includes(data.category)||!Number.isInteger(data.level)||data.level<0||data.level>4)return fail("Météo invalide.");
+   const k=data.category;
+   await db(env,"INSERT INTO nous_sky(owner_id,day,"+k+",updated_at) VALUES(?,?,?,?) ON CONFLICT(owner_id,day) DO UPDATE SET "+k+"=excluded."+k+",updated_at=excluded.updated_at",u.id,day,data.level,now).run();
+  }else if(data.action==="share"){
+   if(typeof data.shared!=="boolean"||(data.shared&&!c))return fail("Partage indisponible.");
+   await db(env,"INSERT INTO nous_sky(owner_id,day,shared_couple_id,updated_at) VALUES(?,?,?,?) ON CONFLICT(owner_id,day) DO UPDATE SET shared_couple_id=excluded.shared_couple_id,updated_at=excluded.updated_at",u.id,day,data.shared?c.id:null,now).run();
+  }else if(data.action==="reflection"){
+   const valid=(v,allowed)=>Array.isArray(v)&&v.length<=allowed.length&&new Set(v).size===v.length&&v.every(x=>allowed.includes(x));
+   if(!valid(data.causes,causes)||!valid(data.needs,needs))return fail("Réponses invalides.");
+   await db(env,"INSERT INTO nous_sky(owner_id,day,causes,needs,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(owner_id,day) DO UPDATE SET causes=excluded.causes,needs=excluded.needs,updated_at=excluded.updated_at",u.id,day,JSON.stringify(data.causes),JSON.stringify(data.needs),now).run();
+  }else return fail("Action inconnue.");
+  return json({today:clean(await own())});
+ }
+
  if(method==="POST"&&path==="/api/logout"){
   const t=req.headers.get("Cookie").match(/nous_session=([a-f0-9]{64})/)[1];
   await db(env,"DELETE FROM nous_sessions WHERE token_hash=?",await hash(t)).run();
