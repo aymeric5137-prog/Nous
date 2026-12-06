@@ -308,24 +308,30 @@ async function api(req,env,path,ctx){
   if(shared&&!c)return fail("Associe ton partenaire d’abord.");
   if(data.kind==="household"){
    const p=data.payload,scope=shared?c.id:u.id,validKey=x=>typeof x==="string"&&/^[a-zA-Z0-9:_-]{1,100}$/.test(x),day=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+"T00:00:00Z")),color=x=>typeof x==="string"&&/^#[a-fA-F0-9]{6}$/.test(x);
-   if(!["room","member","routine","occurrence","rule","meeting"].includes(p.type)||!validKey(p.key))return fail("Élément du foyer invalide.");
+   if(!["room","member","memberstyle","setup","routine","occurrence","rule","meeting"].includes(p.type)||!validKey(p.key))return fail("Élément du foyer invalide.");
    const id=await hash("household:"+String(shared)+":"+scope+":"+p.type+":"+p.key);
    let q={type:p.type,key:p.key};
    if(p.deleted===true){if(p.type==="occurrence")return fail("Action invalide.");q.deleted=true;}
    else if(p.type==="room"){
     if(!string(p.name,60)||!color(p.color)||!["kitchen","living","bath","bed","child","entry","laundry","outside","other"].includes(p.icon))return fail("Pièce invalide.");
-    Object.assign(q,{name:p.name,color:p.color,icon:p.icon});
+    Object.assign(q,{name:p.name,color:p.color,icon:p.icon,order:Number.isInteger(p.order)?p.order:999});
    }else if(p.type==="member"){
     if(!string(p.name,60)||!color(p.color)||!["small","child","teen","adult"].includes(p.age)||p.key===u.id||p.key===c?.partner_id)return fail("Membre invalide.");
     Object.assign(q,{name:p.name,color:p.color,age:p.age});
+   }else if(p.type==="memberstyle"){
+    if(!color(p.color)||![u.id,...(c?[c.partner_id]:[])].includes(p.key))return fail("Couleur invalide.");
+    q.color=p.color;
+   }else if(p.type==="setup"){
+    if(p.key!=="home"||p.version!==2)return fail("Configuration invalide.");
+    q.version=2;
    }else if(p.type==="routine"){
-    if(!string(p.text,160)||!validKey(p.room)||!validKey(p.assignee)||!day(p.start)||!["once","daily","weekly","biweekly","monthly","interval"].includes(p.repeat)||!["morning","day","evening"].includes(p.moment)||!Number.isInteger(p.minutes)||p.minutes<1||p.minutes>180||!Array.isArray(p.days)||p.days.length>7||p.days.some(x=>!Number.isInteger(x)||x<0||x>6)||!Number.isInteger(p.interval)||p.interval<1||p.interval>365)return fail("Routine invalide.");
-    Object.assign(q,{text:p.text,room:p.room,assignee:p.assignee,start:p.start,repeat:p.repeat,moment:p.moment,minutes:p.minutes,days:[...new Set(p.days)],interval:p.interval,afterDone:p.afterDone===true,reminder:p.reminder===true});
+    if(!string(p.text,160)||!validKey(p.room)||!validKey(p.assignee)||!day(p.start)||!["once","daily","weekly","biweekly","monthly","quarterly","halfyear","yearly","interval"].includes(p.repeat)||!["morning","day","evening"].includes(p.moment)||!Number.isInteger(p.minutes)||p.minutes<1||p.minutes>180||!Array.isArray(p.days)||p.days.length>7||p.days.some(x=>!Number.isInteger(x)||x<0||x>6)||!Number.isInteger(p.interval)||p.interval<1||p.interval>365)return fail("Routine invalide.");
+    Object.assign(q,{text:p.text,room:p.room,assignee:p.assignee,start:p.start,repeat:p.repeat,moment:p.moment,minutes:p.minutes,days:[...new Set(p.days)],interval:p.interval,afterDone:p.afterDone===true,reminder:p.reminder===true,libraryId:validKey(p.libraryId)?p.libraryId:undefined,rotation:p.assignee==="rotate"&&Array.isArray(p.rotation)?[...new Set(p.rotation.filter(x=>[u.id,...(c?[c.partner_id]:[])].includes(x)))]:[]});
    }else if(p.type==="occurrence"){
     if(!validKey(p.routine)||!day(p.day)||p.key!==p.routine+":"+p.day||!["done","undo","skip","postpone"].includes(p.action)||(p.action==="postpone"&&(!day(p.to)||p.to<=p.day)))return fail("Action invalide.");
     const rootId=await hash("household:"+String(shared)+":"+scope+":routine:"+p.routine),root=await db(env,"SELECT payload FROM nous_entries WHERE id=? AND kind='household'",rootId).first();
     if(!root||JSON.parse(root.payload).deleted)return fail("Routine introuvable.",404);
-    Object.assign(q,{routine:p.routine,day:p.day,action:p.action,to:p.action==="postpone"?p.to:"",by:u.id});
+    Object.assign(q,{routine:p.routine,day:p.day,action:p.action,to:p.action==="postpone"?p.to:"",by:u.id,completed:day(p.completed)?p.completed:p.day});
    }else if(p.type==="rule"){
     if(!string(p.text,180))return fail("Règle invalide.");
     q.text=p.text;
@@ -669,7 +675,7 @@ export default {async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env,ev
   return new Response(null,{status:308,headers:{Location:ORIGIN+url.pathname+url.search,"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
  }
  try{
-  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-06-a-table-v2"});
+  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-06-cocon-guide-v3"});
   if(path==="/recettes-mind-days.json"&&(req.method==="GET"||req.method==="HEAD")){if(!env.AVATARS)return new Response("Catalogue indisponible",{status:404});return env.AVATARS.fetch(req);}
   if(path.startsWith("/api/"))return await api(req,env,path,ctx);
   if(/^\/avatars\/avatar-(0[1-9]|1[0-2])\.webp$/.test(path)&&(req.method==="GET"||req.method==="HEAD")){
