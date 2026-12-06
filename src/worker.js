@@ -4,7 +4,7 @@ import {pushAPI,pushLogout,entryPush,runReminders} from "./push.js";
 const ORIGIN = "https://nous.aftech.app";
 const encoder = new TextEncoder();
 const DAY = 86400000;
-const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","avatarpref","sport","wellness","media"]);
+const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread"]);
 const random = () => [...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,"0")).join("");
 const hex = x => [...new Uint8Array(x)].map(b=>b.toString(16).padStart(2,"0")).join("");
 const hash = async x => hex(await crypto.subtle.digest("SHA-256",encoder.encode(x)));
@@ -73,7 +73,7 @@ async function api(req,env,path,ctx){
  if(method!=="GET"&&req.headers.get("Origin")!==ORIGIN)return fail("Origine non autorisée.",403);
  if(await limited(env,"api:"+ip,300,60000))return fail("Trop de demandes.",429);
  let data={};
- if(method==="POST"&&path!=="/api/photos"&&path!=="/api/voice"&&path!=="/api/message-photo"){
+ if(method==="POST"&&path!=="/api/photos"&&path!=="/api/voice"&&path!=="/api/message-photo"&&path!=="/api/message-video"){
   const bodyLimit=path==="/api/entries"?500000:50000;
   if(Number(req.headers.get("Content-Length")||0)>bodyLimit)return fail("Demande trop volumineuse.",413);
   const raw=await req.text();if(raw.length>bodyLimit)return fail("Demande trop volumineuse.",413);
@@ -188,7 +188,8 @@ async function api(req,env,path,ctx){
  if(method==="GET"&&path==="/api/entries"){
   const k=new URL(req.url).searchParams.get("kind");
   if(!kinds.has(k))return fail("Module invalide.");
-  const rows=await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind=? AND (owner_id=? AND couple_id IS NULL OR couple_id=?) ORDER BY created_at DESC LIMIT 200",k,u.id,c?.id||"").all();
+  const period=new URL(req.url).searchParams.get("month"),budgetMonth=k==="housebudget"&&period&&/^\d{4}-\d{2}$/.test(period);
+  const rows=budgetMonth?await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind=? AND (owner_id=? AND couple_id IS NULL OR couple_id=?) AND substr(json_extract(payload,'$.day'),1,7)=? ORDER BY created_at DESC LIMIT 1000",k,u.id,c?.id||"",period).all():await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind=? AND (owner_id=? AND couple_id IS NULL OR couple_id=?) ORDER BY created_at DESC LIMIT 200",k,u.id,c?.id||"").all();
   const entries=rows.results.map(r=>({...r,payload:JSON.parse(r.payload)}));
   if(k==="connection"){
    const mine=new Set(entries.filter(e=>e.owner_id===u.id&&e.couple_id&&e.payload.safeType==="game").map(e=>JSON.stringify([e.payload.deck,e.payload.round,e.payload.question])));
@@ -209,7 +210,40 @@ async function api(req,env,path,ctx){
   if(data.kind==="avatarpref"&&(typeof data.payload.name!=="string"||data.payload.name.length>30||!["neutral","woman","man"].includes(data.payload.gender)||!["default","rose","blue","green","gold","purple"].includes(data.payload.color)||!["","🎀","👑","🎩","🌸","⭐","🧢","🦋","tuft","flower","beanie","glasses","headphones","heart","star","moon","bow"].includes(data.payload.accessory)))return fail("Personnalisation invalide.");
   if(data.kind==="medtake"&&(!Number.isFinite(Date.parse(data.payload.takenAt))||Date.parse(data.payload.takenAt)>Date.now()+60000||typeof data.payload.name!=="string"||!data.payload.name.trim()||typeof data.payload.dose!=="string"||!data.payload.dose.trim()))return fail("Prise invalide.");
   if(shared&&!c)return fail("Associe ton partenaire d’abord.");
-  if(data.kind==="message"&&(!shared||["voice","photo"].includes(data.payload.type)||!string(data.payload.text,4000)))return fail("Message invalide.");
+  if(data.kind==="message"&&(!shared||["voice","photo","video"].includes(data.payload.type)||!string(data.payload.text,4000)))return fail("Message invalide.");
+  if(data.kind==="message"&&data.payload.replyTo){
+   if(!string(data.payload.replyTo,100))return fail("Réponse invalide.");
+   const target=await db(env,"SELECT id FROM nous_entries WHERE id=? AND kind='message' AND couple_id=?",data.payload.replyTo,c.id).first();
+   if(!target)return fail("Message introuvable.",404);
+  }
+  if(["chatreaction","chatread"].includes(data.kind)){
+   const p=data.payload;
+   if(!shared||!string(p.messageId,100)||(data.kind==="chatreaction"&&!["❤️","😂","🥰","👍","😮",""].includes(p.emoji)))return fail("Action de message invalide.");
+   const target=await db(env,"SELECT owner_id FROM nous_entries WHERE id=? AND kind='message' AND couple_id=?",p.messageId,c.id).first();
+   if(!target||target.owner_id===u.id)return fail("Message introuvable.",404);
+   const prior=await db(env,"SELECT id FROM nous_entries WHERE kind=? AND couple_id=? AND owner_id=? AND json_extract(payload,'$.messageId')=? LIMIT 1",data.kind,c.id,u.id,p.messageId).first();
+   if(prior){if(data.kind==="chatread")return json({id:prior.id});await db(env,"UPDATE nous_entries SET payload=?,updated_at=? WHERE id=?",JSON.stringify(p),now,prior.id).run();return json({id:prior.id});}
+  }
+  if(data.kind==="mascot"){
+   const p=data.payload;
+   if(!["pref","memory"].includes(p.type)||typeof p.name!=="string"||p.name.length>30||!["auto","scarf","plaid","hoodie"].includes(p.outfit)||!["cream","caramel","chocolate","sage","terracotta"].includes(p.color)||typeof p.surprises!=="boolean"||typeof p.animation!=="boolean"||typeof p.anniversary!=="string"||(p.anniversary&&!/^\d{4}-\d{2}-\d{2}$/.test(p.anniversary))||(p.type==="memory"&&(!string(p.day,10)||!string(p.caption,160))))return fail("Personnalisation invalide.");
+  }
+  if(data.kind==="housebudget"){
+   const p=data.payload;
+   if(!string(p.text,160)||!Number.isSafeInteger(p.cents)||p.cents<=0||p.cents>100000000||!["expense","income"].includes(p.type)||!string(p.day,10)||!/^\d{4}-\d{2}-\d{2}$/.test(p.day))return fail("Montant ou date invalide.");
+  }
+  if(data.kind==="adventure"){
+   const p=data.payload;
+   if(p.type==="idea"){if(!string(p.text,200)||!["dream","project","outing","bucket","memory"].includes(p.stage)||typeof p.note!=="string"||p.note.length>2000)return fail("Envie invalide.");}
+   else{
+    if(!string(p.ideaId,100)||!["stage","reaction","memory"].includes(p.type))return fail("Action invalide.");
+    const root=await db(env,"SELECT owner_id,couple_id,payload FROM nous_entries WHERE id=? AND kind='adventure'",p.ideaId).first();
+    if(!root||JSON.parse(root.payload).type!=="idea"||(shared?root.couple_id!==c.id:root.couple_id!==null||root.owner_id!==u.id))return fail("Aventure introuvable.",404);
+    if(p.type==="stage"&&!["dream","project","outing","bucket","memory"].includes(p.stage))return fail("Étape invalide.");
+    if(p.type==="reaction"&&(!shared||!["dream","soon","maybe","plan",""].includes(p.reaction)))return fail("Réaction invalide.");
+    if(p.type==="memory"&&!string(p.text,2000))return fail("Souvenir invalide.");
+   }
+  }
   if(data.kind==="global"&&(!Number.isInteger(data.payload.level)||data.payload.level<0||data.payload.level>4))return fail("Niveau invalide.");
   if(data.kind==="battery"&&(!Array.isArray(data.payload.levels)||data.payload.levels.length!==4||data.payload.levels.some(x=>!Number.isInteger(x)||x<0||x>100)))return fail("Niveaux invalides.");
   if(data.kind==="task"&&data.payload.taskId){
@@ -302,7 +336,7 @@ async function api(req,env,path,ctx){
  }
  if(method==="DELETE"&&path.startsWith("/api/entries/")){
   const id=path.slice(13),row=await db(env,"SELECT kind,couple_id,payload FROM nous_entries WHERE id=? AND owner_id=?",id,u.id).first();
-  if(row?.kind==="message"){const type=JSON.parse(row.payload).type;if(["voice","photo"].includes(type)){if(!c||row.couple_id!==c.id||!env.PHOTOS)return fail("Pièce jointe indisponible.",404);await env.PHOTOS.delete((type==="voice"?"voice/":"message-photo/")+c.id+"/"+id)}}
+  if(row?.kind==="message"){const type=JSON.parse(row.payload).type;if(["voice","photo","video"].includes(type)){if(!c||row.couple_id!==c.id||!env.PHOTOS)return fail("Pièce jointe indisponible.",404);await env.PHOTOS.delete((type==="voice"?"voice/":type==="video"?"message-video/":"message-photo/")+c.id+"/"+id)}}
   await db(env,"DELETE FROM nous_entries WHERE id=? AND owner_id=?",id,u.id).run();
   return json({ok:true});
  }
@@ -336,6 +370,26 @@ async function api(req,env,path,ctx){
   const obj=await env.PHOTOS.get("message-photo/"+c.id+"/"+id);if(!obj)return fail("Photo introuvable.",404);
   return new Response(obj.body,{headers:{"Content-Type":"image/jpeg","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'none'","Content-Length":String(obj.size)}});
  }
+ if(path==="/api/message-video"&&method==="POST"){
+  if(!c)return fail("Associe ton partenaire d’abord.");
+  if(!env.PHOTOS)return fail("Stockage indisponible.",503);
+  if(await limited(env,"message-video:"+u.id,20,DAY))return fail("Limite quotidienne de vidéos atteinte.",429);
+  const max=20*1024*1024,mime=(req.headers.get("Content-Type")||"").split(";")[0].toLowerCase();
+  if(!["video/mp4","video/webm"].includes(mime)||!req.body)return fail("Vidéo MP4 ou WebM uniquement.");
+  if(Number(req.headers.get("Content-Length")||0)>max)return fail("Vidéo de 20 Mo maximum.",413);
+  const reader=req.body.getReader(),chunks=[];let size=0;
+  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>max){await reader.cancel();return fail("Vidéo de 20 Mo maximum.",413)}chunks.push(value)}}finally{reader.releaseLock()}
+  if(size<12)return fail("Vidéo vide ou invalide.");
+  const bytes=new Uint8Array(size);let offset=0;for(const x of chunks){bytes.set(x,offset);offset+=x.byteLength}
+  const valid=mime==="video/webm"?[26,69,223,163].every((v,i)=>bytes[i]===v):String.fromCharCode(...bytes.slice(4,8))==="ftyp";
+  if(!valid)return fail("Format vidéo invalide.");
+  const id=crypto.randomUUID(),key="message-video/"+c.id+"/"+id,p={type:"video",mime,size};
+  await env.PHOTOS.put(key,bytes,{httpMetadata:{contentType:mime}});
+  try{await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",id,u.id,c.id,"message",JSON.stringify(p),now,now).run()}
+  catch(e){await env.PHOTOS.delete(key);throw e}
+  if(ctx)ctx.waitUntil(entryPush(env,c,u,"message",p,id).catch(()=>{}));
+  return json({id},201);
+ }
  if(path==="/api/voice"&&method==="POST"){
   if(!c)return fail("Associe ton partenaire d’abord.");
   if(!env.PHOTOS)return fail("Stockage indisponible.",503);
@@ -357,14 +411,14 @@ async function api(req,env,path,ctx){
   if(ctx)ctx.waitUntil(entryPush(env,c,u,"message",{type:"voice"},id).catch(()=>{}));
   return json({id},201);
  }
- if(path.startsWith("/api/voice/")&&method==="GET"){
+ if((path.startsWith("/api/voice/")||path.startsWith("/api/message-video/"))&&method==="GET"){
   if(!c||!env.PHOTOS)return fail("Vocal introuvable.",404);
-  const id=path.slice(11);
+  const video=path.startsWith("/api/message-video/"),prefix=video?"message-video/":"voice/",id=path.slice(("/api/"+prefix).length);
   const row=await db(env,"SELECT payload FROM nous_entries WHERE id=? AND kind='message' AND couple_id=?",id,c.id).first();
   if(!row)return fail("Vocal introuvable.",404);
   const p=JSON.parse(row.payload);
-  if(p.type!=="voice"||!["audio/webm","audio/mp4","audio/ogg"].includes(p.mime))return fail("Vocal introuvable.",404);
-  const obj=await env.PHOTOS.get("voice/"+c.id+"/"+id);if(!obj)return fail("Vocal introuvable.",404);
+  if(p.type!==(video?"video":"voice")||!(video?["video/mp4","video/webm"]:["audio/webm","audio/mp4","audio/ogg"]).includes(p.mime))return fail("Média introuvable.",404);
+  const obj=await env.PHOTOS.get(prefix+c.id+"/"+id);if(!obj)return fail("Vocal introuvable.",404);
   const headers={"Content-Type":p.mime,"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'none'","Accept-Ranges":"bytes"};
   const range=req.headers.get("Range"),size=obj.size;
   if(range){
