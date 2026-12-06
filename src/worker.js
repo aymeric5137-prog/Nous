@@ -1,7 +1,8 @@
 import { app } from "./app.js";
 import {pushAPI,pushLogout,entryPush,runReminders} from "./push.js";
 
-const ORIGIN = "https://nous.aftech.app";
+const ORIGIN = "https://mind-days.aftech.app";
+const LEGACY_ORIGIN = "https://nous.aftech.app";
 const encoder = new TextEncoder();
 const DAY = 86400000;
 const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread","shoppingrule","intimatemessage","appmode"]);
@@ -540,9 +541,13 @@ function pngIcon(n){
  return new Uint8Array([137,80,78,71,13,10,26,10,...chunk("IHDR",[...u32(n),...u32(n),8,2,0,0,0]),...chunk("IDAT",z),...chunk("IEND",[])]);
 }
 export default {async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env,event.scheduledTime).catch(e=>console.error("Mind & Days reminders failed",e?.name||"Error")))},async fetch(req,env,ctx){
- const path=new URL(req.url).pathname;
+ const url=new URL(req.url),path=url.pathname;
+ if(url.origin===LEGACY_ORIGIN){
+  if(req.method!=="GET"&&req.method!=="HEAD")return fail("Utilise la nouvelle adresse Mind & Days.",410);
+  return new Response(null,{status:308,headers:{Location:ORIGIN+url.pathname+url.search,"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
+ }
  try{
-  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-06-mind-days"});
+  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-06-mind-days-domain"});
   if(path.startsWith("/api/"))return await api(req,env,path,ctx);
   if(/^\/avatars\/avatar-(0[1-9]|1[0-2])\.webp$/.test(path)&&(req.method==="GET"||req.method==="HEAD")){
    if(!env.AVATARS)return new Response("Illustrations indisponibles",{status:503,headers:{"Cache-Control":"no-store"}});

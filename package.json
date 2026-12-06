@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "deploy": "node scripts/deploy.mjs",
-    "check": "node --check src/worker.js && node --check src/app.js && node --check src/push.js && node --test tests/push.test.mjs",
+    "check": "node --check src/worker.js && node --check src/app.js && node --check src/push.js && node --test tests/*.test.mjs",
     "dev": "wrangler dev"
   },
   "devDependencies": {

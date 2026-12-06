@@ -15,3 +15,6 @@ Prototype non audité et non testé en production. À tester avec deux comptes f
 
 ## Relance du premier build
 Une fois le dépôt connecté au Worker existant, un nouveau commit sur `main` déclenche le build Cloudflare. Si le site affiche encore Hello World, vérifier Deployments > View Build History et consulter les logs du build avant de modifier les ressources.
+
+## Domaine public
+Adresse officielle : **https://mind-days.aftech.app**. Le Worker conserve son nom `nous`, sa base `nous-db`, son bucket `nous-photos` et ses liaisons serveur. L’ancien domaine `https://nous.aftech.app` est conservé uniquement pour rediriger les liens GET/HEAD vers le nouveau domaine (308). Les utilisateurs doivent se reconnecter, réinstaller la PWA et réactiver les notifications sur la nouvelle origine ; les données serveur restent inchangées.

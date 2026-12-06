@@ -5,6 +5,10 @@
   "workers_dev": false,
   "routes": [
     {
+      "pattern": "mind-days.aftech.app",
+      "custom_domain": true
+    },
+    {
       "pattern": "nous.aftech.app",
       "custom_domain": true
     }
