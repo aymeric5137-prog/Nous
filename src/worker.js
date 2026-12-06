@@ -320,6 +320,13 @@ async function api(req,env,path,ctx){
   if(data.kind==="appmode"){if(shared||!["solo","couple"].includes(data.payload.mode))return fail("Mode invalide.");const id=await hash("appmode:"+u.id);await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",id,u.id,null,"appmode",JSON.stringify({mode:data.payload.mode}),now,now).run();return json({id});}
   if(["cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","avatarpref","sport","wellness","media"].includes(data.kind)&&shared)return fail("Ces données sont personnelles.");
   if(data.kind==="avatarpref"&&(typeof data.payload.name!=="string"||data.payload.name.length>30||!["neutral","woman","man"].includes(data.payload.gender)||!["default","rose","blue","green","gold","purple"].includes(data.payload.color)||!["","🎀","👑","🎩","🌸","⭐","🧢","🦋","tuft","flower","beanie","glasses","headphones","heart","star","moon","bow"].includes(data.payload.accessory)))return fail("Personnalisation invalide.");
+  if(data.kind==="wellness"&&data.payload.type==="sleep"){
+   const p=data.payload,day=p.day;
+   if(typeof day!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day||day>new Date(now+86400000).toISOString().slice(0,10)||!Number.isFinite(p.hours)||p.hours<0||p.hours>24||!["good","average","poor"].includes(p.quality))return fail("Note de sommeil invalide.");
+   const id=await hash("sleep:"+u.id+":"+day);
+   await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,NULL,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",id,u.id,"wellness",JSON.stringify({type:"sleep",day,hours:p.hours,quality:p.quality}),now,now).run();
+   return json({id});
+  }
   if(data.kind==="medtake"&&(!Number.isFinite(Date.parse(data.payload.takenAt))||Date.parse(data.payload.takenAt)>Date.now()+60000||typeof data.payload.name!=="string"||!data.payload.name.trim()||typeof data.payload.dose!=="string"||!data.payload.dose.trim()))return fail("Prise invalide.");
   if(shared&&!c)return fail("Associe ton partenaire d’abord.");
   if(data.kind==="household"){
