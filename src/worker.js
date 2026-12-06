@@ -7,7 +7,7 @@ const ORIGIN = "https://mind-days.aftech.app";
 const LEGACY_ORIGIN = "https://nous.aftech.app";
 const encoder = new TextEncoder();
 const DAY = 86400000;
-const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread","shoppingrule","intimatemessage","appmode","fruitprofile","fruitmood","fruitpact","fruitpandora","fruitcatalog","household"]);
+const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","medschedule","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread","shoppingrule","intimatemessage","appmode","fruitprofile","fruitmood","fruitpact","fruitpandora","fruitcatalog","household"]);
 
 const fruitTopics=["seduction","tenderness","words","intimacy","novelty","games","surprise","space"];
 const fruitCatalogKeys=["face","side","sitting","standing","supported","comfort"];
@@ -318,7 +318,7 @@ async function api(req,env,path,ctx){
   }
   if(data.kind==="fruitpandora"&&(!shared||!string(data.payload.text,4000)||!(await fruitPactOpen(env,u,c))))return fail("Pacte fermé ou confidence invalide.",403);
   if(data.kind==="appmode"){if(shared||!["solo","couple"].includes(data.payload.mode))return fail("Mode invalide.");const id=await hash("appmode:"+u.id);await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",id,u.id,null,"appmode",JSON.stringify({mode:data.payload.mode}),now,now).run();return json({id});}
-  if(["cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","avatarpref","sport","wellness","media"].includes(data.kind)&&shared)return fail("Ces données sont personnelles.");
+  if(["cyclepref","cycleday","medication","medtake","medschedule","welcome","happiness","magquiz","avatarpref","sport","wellness","media"].includes(data.kind)&&shared)return fail("Ces données sont personnelles.");
   if(data.kind==="avatarpref"&&(typeof data.payload.name!=="string"||data.payload.name.length>30||!["neutral","woman","man"].includes(data.payload.gender)||!["default","rose","blue","green","gold","purple"].includes(data.payload.color)||!["","🎀","👑","🎩","🌸","⭐","🧢","🦋","tuft","flower","beanie","glasses","headphones","heart","star","moon","bow"].includes(data.payload.accessory)))return fail("Personnalisation invalide.");
   if(data.kind==="wellness"&&data.payload.type==="sleep"){
    const p=data.payload,day=p.day;
@@ -326,6 +326,24 @@ async function api(req,env,path,ctx){
    const id=await hash("sleep:"+u.id+":"+day);
    await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,NULL,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",id,u.id,"wellness",JSON.stringify({type:"sleep",day,hours:p.hours,quality:p.quality}),now,now).run();
    return json({id});
+  }
+  if(data.kind==="medschedule"||(data.kind==="medtake"&&data.payload.scheduledDay)){
+   const p=data.payload,dayOk=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d,timeOk=t=>typeof t==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+   if(!string(p.medId,100))return fail("Médicament invalide.");
+   const med=await db(env,"SELECT payload FROM nous_entries WHERE id=? AND owner_id=? AND couple_id IS NULL AND kind='medication'",p.medId,u.id).first();
+   if(!med)return fail("Médicament introuvable.",404);
+   const id=await hash("medschedule:"+u.id+":"+p.medId);
+   if(data.kind==="medschedule"){
+    if(p.enabled===false){await db(env,"DELETE FROM nous_entries WHERE id=? AND owner_id=? AND kind='medschedule'",id,u.id).run();return json({ok:true})}
+    if(!dayOk(p.start)||!Array.isArray(p.times)||p.times.length<1||p.times.length>6||!p.times.every(timeOk))return fail("Horaires invalides.");
+    const q={medId:p.medId,start:p.start,times:[...new Set(p.times)].sort(),reminder:p.reminder===true,enabled:true};
+    await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,NULL,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",id,u.id,"medschedule",JSON.stringify(q),now,now).run();return json({id});
+   }
+   const schedule=await db(env,"SELECT payload FROM nous_entries WHERE id=? AND owner_id=? AND kind='medschedule'",id,u.id).first(),q=schedule?JSON.parse(schedule.payload):null,m=JSON.parse(med.payload);
+   const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris"}).format(now);
+   if(!q||!dayOk(p.scheduledDay)||p.scheduledDay!==today||p.scheduledDay<q.start||!q.times.includes(p.scheduledTime)||!string(p.dose,100))return fail("Prise programmée invalide.");
+   const takeId=await hash("medtake:"+u.id+":"+p.medId+":"+p.scheduledDay+":"+p.scheduledTime),take={medId:p.medId,name:m.name,active:m.active||"",dose:p.dose,takenAt:new Date(now).toISOString(),scheduledDay:p.scheduledDay,scheduledTime:p.scheduledTime};
+   await db(env,"INSERT OR IGNORE INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,NULL,?,?,?,?)",takeId,u.id,"medtake",JSON.stringify(take),now,now).run();return json({id:takeId});
   }
   if(data.kind==="medtake"&&(!Number.isFinite(Date.parse(data.payload.takenAt))||Date.parse(data.payload.takenAt)>Date.now()+60000||typeof data.payload.name!=="string"||!data.payload.name.trim()||typeof data.payload.dose!=="string"||!data.payload.dose.trim()))return fail("Prise invalide.");
   if(shared&&!c)return fail("Associe ton partenaire d’abord.");
