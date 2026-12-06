@@ -313,7 +313,7 @@ async function api(req,env,path,ctx){
    let q={type:p.type,key:p.key};
    if(p.deleted===true){if(p.type==="occurrence")return fail("Action invalide.");q.deleted=true;}
    else if(p.type==="room"){
-    if(!string(p.name,60)||!color(p.color)||!["kitchen","living","bath","wc","bed","child","play","entry","laundry","outside","other"].includes(p.icon))return fail("Pièce invalide.");
+    if(!string(p.name,60)||!color(p.color)||!["kitchen","living","dining","bath","wc","bed","child","play","entry","laundry","outside","other"].includes(p.icon))return fail("Pièce invalide.");
     Object.assign(q,{name:p.name,color:p.color,icon:p.icon,order:Number.isInteger(p.order)?p.order:999});
    }else if(p.type==="member"){
     if(!string(p.name,60)||!color(p.color)||!["small","child","teen","adult"].includes(p.age)||p.key===u.id||p.key===c?.partner_id)return fail("Membre invalide.");
@@ -675,7 +675,7 @@ export default {async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env,ev
   return new Response(null,{status:308,headers:{Location:ORIGIN+url.pathname+url.search,"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
  }
  try{
-  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-06-cocon-pieces-v5"});
+  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-06-cocon-salle-a-manger-v6"});
   if(path==="/recettes-mind-days.json"&&(req.method==="GET"||req.method==="HEAD")){if(!env.AVATARS)return new Response("Catalogue indisponible",{status:404});return env.AVATARS.fetch(req);}
   if(path.startsWith("/api/"))return await api(req,env,path,ctx);
   if(/^\/avatars\/avatar-(0[1-9]|1[0-2])\.webp$/.test(path)&&(req.method==="GET"||req.method==="HEAD")){
