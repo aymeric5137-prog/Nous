@@ -226,7 +226,7 @@ async function api(req,env,path,ctx){
   }
   if(data.kind==="mascot"){
    const p=data.payload;
-   if(!["pref","memory"].includes(p.type)||typeof p.name!=="string"||p.name.length>30||!["auto","scarf","plaid","hoodie"].includes(p.outfit)||!["cream","caramel","chocolate","sage","terracotta"].includes(p.color)||typeof p.surprises!=="boolean"||typeof p.animation!=="boolean"||typeof p.anniversary!=="string"||(p.anniversary&&!/^\d{4}-\d{2}-\d{2}$/.test(p.anniversary))||(p.type==="memory"&&(!string(p.day,10)||!string(p.caption,160))))return fail("Personnalisation invalide.");
+   if(!["pref","memory"].includes(p.type)||typeof p.name!=="string"||p.name.length>30||!["auto","base","scarf","plaid","hoodie"].includes(p.outfit)||!["cream","caramel","chocolate","sage","terracotta"].includes(p.color)||typeof p.surprises!=="boolean"||typeof p.animation!=="boolean"||typeof p.anniversary!=="string"||(p.anniversary&&!/^\d{4}-\d{2}-\d{2}$/.test(p.anniversary))||(p.type==="memory"&&(!string(p.day,10)||!string(p.caption,160))))return fail("Personnalisation invalide.");
   }
   if(data.kind==="housebudget"){
    const p=data.payload;
