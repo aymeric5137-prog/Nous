@@ -67,7 +67,7 @@ export async function notifyUser(env,user,cat,n,key){
 export async function entryPush(env,c,u,kind,p,id){
  if(!c)return;
  let cat,n;
- if(kind==="message"){cat="messages";n=notice("Nouveau message",p.type==="voice"?"Ton partenaire t’a envoyé un vocal.":"Ton partenaire t’a envoyé un message.","message","message-"+id)}
+ if(kind==="message"){cat="messages";n=notice("Nouveau message",p.type==="voice"?"Ton partenaire t’a envoyé un vocal.":p.type==="photo"?"Ton partenaire t’a envoyé une photo.":"Ton partenaire t’a envoyé un message.","message","message-"+id)}
  else if(kind==="connection"&&p.safeType==="gift"&&(!p.deliverAt||Date.parse(p.deliverAt)<=Date.now())){cat="surprises";n=notice("Une petite surprise","Ton partenaire a pensé à toi.","surprises","gift-"+id)}
  else if(kind==="event"){cat="planning";n=notice("Notre planning","Un événement partagé a été ajouté.","event","event-"+id)}
  else if(kind==="task"&&!p.taskId&&(p.assignee===c.partner_id||p.assignee==="together"||p.assignee==="any")){cat="tasks";n=notice("Notre quotidien","Une nouvelle tâche vous attend.","task","task-"+id)}
