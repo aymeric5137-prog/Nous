@@ -199,6 +199,31 @@ async function api(req,env,path,ctx){
   // Désassociation à implémenter avec politique d'export et d'effacement avant mise en production.
   return fail("La désassociation n’est pas encore disponible.",501);
  }
+ if(path==="/api/cycle-sharing"&&(method==="GET"||method==="POST")){
+  const sharingId=async owner=>hash("cycle-sharing:"+owner+":"+c.id);
+  if(!c){if(method==="POST")return fail("Associe d’abord ton partenaire.");return json({enabled:false,partner:null});}
+  const ownId=await sharingId(u.id);
+  if(method==="POST"){
+   if(typeof data.enabled!=="boolean")return fail("Choix de partage invalide.");
+   if(!data.enabled){await db(env,"DELETE FROM nous_entries WHERE id=? AND owner_id=? AND kind='cycle-sharing-private'",ownId,u.id).run();return json({enabled:false});}
+   await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,NULL,'cycle-sharing-private',?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",ownId,u.id,JSON.stringify({enabled:true}),now,now).run();
+   return json({enabled:true});
+  }
+  const enabled=!!(await db(env,"SELECT id FROM nous_entries WHERE id=? AND owner_id=? AND kind='cycle-sharing-private'",ownId,u.id).first());
+  const permission=await db(env,"SELECT id FROM nous_entries WHERE id=? AND owner_id=? AND kind='cycle-sharing-private'",await sharingId(c.partner_id),c.partner_id).first();
+  if(!permission)return json({enabled,partner:null});
+  const prefRow=await db(env,"SELECT payload FROM nous_entries WHERE kind='cyclepref' AND owner_id=? AND couple_id IS NULL ORDER BY created_at DESC LIMIT 1",c.partner_id).first();
+  if(!prefRow)return json({enabled,partner:{pref:null,days:[]}});
+  const p=JSON.parse(prefRow.payload);
+  const dayValid=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x);
+  const pref={start:dayValid(p.start)?p.start:"",length:Number.isInteger(p.length)&&p.length>=15&&p.length<=60?p.length:null,duration:Number.isInteger(p.duration)&&p.duration>=1&&p.duration<=15?p.duration:5,irregular:p.irregular===true};
+  const rows=await db(env,"SELECT payload FROM nous_entries WHERE kind='cycleday' AND owner_id=? AND couple_id IS NULL ORDER BY created_at DESC LIMIT 200",c.partner_id).all();
+  const days=[],seen=new Set();
+  for(const row of rows.results){const q=JSON.parse(row.payload);if(!dayValid(q.day)||seen.has(q.day))continue;seen.add(q.day);days.push({day:q.day,period:q.period===true});}
+  // Recheck consent after reading, before returning any cycle data.
+  if(!(await db(env,"SELECT id FROM nous_entries WHERE id=? AND owner_id=? AND kind='cycle-sharing-private'",await sharingId(c.partner_id),c.partner_id).first()))return json({enabled,partner:null});
+  return json({enabled,partner:{pref,days}});
+ }
  if(method==="GET"&&path==="/api/entries"){
   const k=new URL(req.url).searchParams.get("kind");
   if(!kinds.has(k))return fail("Module invalide.");
