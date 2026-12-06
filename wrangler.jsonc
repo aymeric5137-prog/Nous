@@ -41,5 +41,10 @@
       "service": "mifamily",
       "entrypoint": "NousCalendar"
     }
-  ]
+  ],
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  }
 }
