@@ -456,6 +456,16 @@ async function api(req,env,path,ctx){
     if(p.type==="memory"&&!string(p.text,2000))return fail("Souvenir invalide.");
    }
   }
+  if(data.kind==="need"&&data.payload.type){
+   const p=data.payload;
+   if(!shared||!c)return fail("Le relais nécessite un partenaire.");
+   if(p.type==="relay"){if(!["pause","children","house","listen","comfort","space"].includes(p.category)||typeof p.text!=="string"||p.text.length>1000)return fail("Demande invalide.")}
+   else if(p.type==="relayAction"){
+    if(!string(p.requestId,100)||!["accepted","later","closed"].includes(p.action))return fail("Réponse invalide.");
+    const root=await db(env,"SELECT owner_id,payload FROM nous_entries WHERE id=? AND kind='need' AND couple_id=?",p.requestId,c.id).first();
+    if(!root||JSON.parse(root.payload).type!=="relay"||(p.action==="closed"?root.owner_id!==u.id:root.owner_id===u.id))return fail("Demande introuvable ou action non autorisée.",403);
+   }else return fail("Type de besoin invalide.");
+  }
   if(data.kind==="global"&&(!Number.isInteger(data.payload.level)||data.payload.level<0||data.payload.level>4))return fail("Niveau invalide.");
   if(data.kind==="battery"&&(!Array.isArray(data.payload.levels)||data.payload.levels.length!==4||data.payload.levels.some(x=>!Number.isInteger(x)||x<0||x>100)))return fail("Niveaux invalides.");
   if(data.kind==="task"&&data.payload.taskId){
@@ -716,7 +726,7 @@ export default {async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env,ev
   return new Response(null,{status:308,headers:{Location:ORIGIN+url.pathname+url.search,"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
  }
  try{
-  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-06-weather-server-v7"});
+  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-06-relay-v8"});
   if(path==="/recettes-mind-days.json"&&(req.method==="GET"||req.method==="HEAD")){if(!env.AVATARS)return new Response("Catalogue indisponible",{status:404});return env.AVATARS.fetch(req);}
   if(path.startsWith("/api/"))return await api(req,env,path,ctx);
   if(/^\/avatars\/avatar-(0[1-9]|1[0-2])\.webp$/.test(path)&&(req.method==="GET"||req.method==="HEAD")){
