@@ -74,7 +74,7 @@ export async function entryPush(env,c,u,kind,p,id){
  else if(kind==="event"){cat="planning";n=notice("Notre planning","Un événement partagé a été ajouté.","event","event-"+id)}
  else if(kind==="task"&&!p.taskId&&(p.assignee===c.partner_id||p.assignee==="together"||p.assignee==="any")){cat="tasks";n=notice("Notre quotidien","Une nouvelle tâche vous attend.","task","task-"+id)}
  else if(kind==="shopping"&&!p.itemId){cat="shopping";n=notice("Nos courses","Un article a été ajouté à la liste.","shopping","shopping")}
- else if(kind==="need"){cat="tasks";n=notice("Un petit coup de main","Ton partenaire a partagé un besoin.","toi","need-"+id)}
+ else if(kind==="need"){cat="tasks";n=p.type==="relay"?notice("J’ai besoin de relais","Ton partenaire a besoin de ton aide.","need","need-"+id):p.type==="relayAction"?notice("Une réponse à ta demande","Ton partenaire a répondu à la demande de relais.","need","need-"+id):notice("Un petit coup de main","Ton partenaire a partagé un besoin.","toi","need-"+id)}
  if(cat)await notifyUser(env,c.partner_id,cat,n);
 }
 export async function pushLogout(req,env){const token=await sessionHash(req);if(token)await db(env,"DELETE FROM nous_push_subs WHERE session_hash=?",token).run()}
