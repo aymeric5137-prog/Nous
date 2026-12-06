@@ -4,7 +4,7 @@ import {pushAPI,pushLogout,entryPush,runReminders} from "./push.js";
 const ORIGIN = "https://nous.aftech.app";
 const encoder = new TextEncoder();
 const DAY = 86400000;
-const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","avatarpref","sport","wellness","media"]);
+const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread"]);
 const random = () => [...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,"0")).join("");
 const hex = x => [...new Uint8Array(x)].map(b=>b.toString(16).padStart(2,"0")).join("");
 const hash = async x => hex(await crypto.subtle.digest("SHA-256",encoder.encode(x)));
@@ -210,6 +210,39 @@ async function api(req,env,path,ctx){
   if(data.kind==="medtake"&&(!Number.isFinite(Date.parse(data.payload.takenAt))||Date.parse(data.payload.takenAt)>Date.now()+60000||typeof data.payload.name!=="string"||!data.payload.name.trim()||typeof data.payload.dose!=="string"||!data.payload.dose.trim()))return fail("Prise invalide.");
   if(shared&&!c)return fail("Associe ton partenaire d’abord.");
   if(data.kind==="message"&&(!shared||["voice","photo"].includes(data.payload.type)||!string(data.payload.text,4000)))return fail("Message invalide.");
+  if(data.kind==="message"&&data.payload.replyTo){
+   if(!string(data.payload.replyTo,100))return fail("Réponse invalide.");
+   const target=await db(env,"SELECT id FROM nous_entries WHERE id=? AND kind='message' AND couple_id=?",data.payload.replyTo,c.id).first();
+   if(!target)return fail("Message introuvable.",404);
+  }
+  if(["chatreaction","chatread"].includes(data.kind)){
+   const p=data.payload;
+   if(!shared||!string(p.messageId,100)||(data.kind==="chatreaction"&&!["❤️","😂","🥰","👍","😮",""].includes(p.emoji)))return fail("Action de message invalide.");
+   const target=await db(env,"SELECT owner_id FROM nous_entries WHERE id=? AND kind='message' AND couple_id=?",p.messageId,c.id).first();
+   if(!target||target.owner_id===u.id)return fail("Message introuvable.",404);
+   const prior=await db(env,"SELECT id FROM nous_entries WHERE kind=? AND couple_id=? AND owner_id=? AND json_extract(payload,'$.messageId')=? LIMIT 1",data.kind,c.id,u.id,p.messageId).first();
+   if(prior){if(data.kind==="chatread")return json({id:prior.id});await db(env,"UPDATE nous_entries SET payload=?,updated_at=? WHERE id=?",JSON.stringify(p),now,prior.id).run();return json({id:prior.id});}
+  }
+  if(data.kind==="mascot"){
+   const p=data.payload;
+   if(!["pref","memory"].includes(p.type)||typeof p.name!=="string"||p.name.length>30||!["auto","scarf","plaid","hoodie"].includes(p.outfit)||!["cream","caramel","chocolate","sage","terracotta"].includes(p.color)||typeof p.surprises!=="boolean"||typeof p.animation!=="boolean"||typeof p.anniversary!=="string"||(p.anniversary&&!/^\d{4}-\d{2}-\d{2}$/.test(p.anniversary))||(p.type==="memory"&&(!string(p.day,10)||!string(p.caption,160))))return fail("Personnalisation invalide.");
+  }
+  if(data.kind==="housebudget"){
+   const p=data.payload;
+   if(!string(p.text,160)||!Number.isSafeInteger(p.cents)||p.cents<=0||p.cents>100000000||!["expense","income"].includes(p.type)||!string(p.day,10)||!/^\d{4}-\d{2}-\d{2}$/.test(p.day))return fail("Montant ou date invalide.");
+  }
+  if(data.kind==="adventure"){
+   const p=data.payload;
+   if(p.type==="idea"){if(!string(p.text,200)||!["dream","project","outing","bucket","memory"].includes(p.stage)||typeof p.note!=="string"||p.note.length>2000)return fail("Envie invalide.");}
+   else{
+    if(!string(p.ideaId,100)||!["stage","reaction","memory"].includes(p.type))return fail("Action invalide.");
+    const root=await db(env,"SELECT owner_id,couple_id,payload FROM nous_entries WHERE id=? AND kind='adventure'",p.ideaId).first();
+    if(!root||JSON.parse(root.payload).type!=="idea"||(shared?root.couple_id!==c.id:root.couple_id!==null||root.owner_id!==u.id))return fail("Aventure introuvable.",404);
+    if(p.type==="stage"&&!["dream","project","outing","bucket","memory"].includes(p.stage))return fail("Étape invalide.");
+    if(p.type==="reaction"&&(!shared||!["dream","soon","maybe","plan",""].includes(p.reaction)))return fail("Réaction invalide.");
+    if(p.type==="memory"&&!string(p.text,2000))return fail("Souvenir invalide.");
+   }
+  }
   if(data.kind==="global"&&(!Number.isInteger(data.payload.level)||data.payload.level<0||data.payload.level>4))return fail("Niveau invalide.");
   if(data.kind==="battery"&&(!Array.isArray(data.payload.levels)||data.payload.levels.length!==4||data.payload.levels.some(x=>!Number.isInteger(x)||x<0||x>100)))return fail("Niveaux invalides.");
   if(data.kind==="task"&&data.payload.taskId){
