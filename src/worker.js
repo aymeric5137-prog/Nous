@@ -4,7 +4,7 @@ import {pushAPI,pushLogout,entryPush,runReminders} from "./push.js";
 const ORIGIN = "https://nous.aftech.app";
 const encoder = new TextEncoder();
 const DAY = 86400000;
-const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread","shoppingrule"]);
+const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread","shoppingrule","intimatemessage"]);
 const shoppingNorm=x=>String(x).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/œ/g,"oe");
 async function materializeShoppingRules(env,u,c,now){
  const rules=await db(env,"SELECT id,owner_id,couple_id,payload FROM nous_entries WHERE kind='shoppingrule' AND (owner_id=? AND couple_id IS NULL OR couple_id=?)",u.id,c?.id||"").all();
@@ -225,6 +225,7 @@ async function api(req,env,path,ctx){
   if(data.kind==="avatarpref"&&(typeof data.payload.name!=="string"||data.payload.name.length>30||!["neutral","woman","man"].includes(data.payload.gender)||!["default","rose","blue","green","gold","purple"].includes(data.payload.color)||!["","🎀","👑","🎩","🌸","⭐","🧢","🦋","tuft","flower","beanie","glasses","headphones","heart","star","moon","bow"].includes(data.payload.accessory)))return fail("Personnalisation invalide.");
   if(data.kind==="medtake"&&(!Number.isFinite(Date.parse(data.payload.takenAt))||Date.parse(data.payload.takenAt)>Date.now()+60000||typeof data.payload.name!=="string"||!data.payload.name.trim()||typeof data.payload.dose!=="string"||!data.payload.dose.trim()))return fail("Prise invalide.");
   if(shared&&!c)return fail("Associe ton partenaire d’abord.");
+  if(data.kind==="intimatemessage"&&(!shared||!string(data.payload.text,4000)))return fail("Message invalide.");
   if(data.kind==="message"&&(!shared||["voice","photo","video"].includes(data.payload.type)||!string(data.payload.text,4000)))return fail("Message invalide.");
   if(data.kind==="message"&&data.payload.replyTo){
    if(!string(data.payload.replyTo,100))return fail("Réponse invalide.");
@@ -263,18 +264,18 @@ async function api(req,env,path,ctx){
   if(data.kind==="battery"&&(!Array.isArray(data.payload.levels)||data.payload.levels.length!==4||data.payload.levels.some(x=>!Number.isInteger(x)||x<0||x>100)))return fail("Niveaux invalides.");
   if(data.kind==="task"&&data.payload.taskId){
    const p=data.payload;
-   if(!string(p.taskId,100)||!["take","done"].includes(p.action)||typeof p.day!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(p.day))return fail("Action invalide.");
+   if(!string(p.taskId,100)||!["take","done","undo","postpone"].includes(p.action)||(p.action==="postpone"&&(!string(p.to,10)||p.to<=p.day))||typeof p.day!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(p.day))return fail("Action invalide.");
    const root=await db(env,"SELECT owner_id,couple_id,payload FROM nous_entries WHERE id=? AND kind='task'",p.taskId).first();
    if(!root||JSON.parse(root.payload).taskId|| (shared?root.couple_id!==c.id:root.couple_id!==null||root.owner_id!==u.id))return fail("Tâche introuvable.",404);
    if(p.action==="take"&&!shared)return fail("Le relais nécessite un partenaire.");
   }
   if(data.kind==="task"&&!data.payload.taskId&&data.payload.assignee!==undefined){
    const p=data.payload;
-   if(![u.id,...(shared?[c.partner_id,"together","any"]:[])].includes(p.assignee)||!["none","daily","weekly"].includes(p.repeat)||!["do","think"].includes(p.type)||!string(p.text,160))return fail("Tâche invalide.");
+   if(![u.id,...(shared?[c.partner_id,"together","any"]:[])].includes(p.assignee)||!["none","daily","weekly","monthly"].includes(p.repeat)||!["do","think"].includes(p.type)||!string(p.text,160))return fail("Tâche invalide.");
   }
   if(data.kind==="council"&&data.payload.topicId){
    const p=data.payload;
-   if(!string(p.topicId,100)||!["comment","proposal","accept"].includes(p.type))return fail("Action invalide.");
+   if(!string(p.topicId,100)||!["comment","proposal","accept","archive","reopen"].includes(p.type))return fail("Action invalide.");
    const root=await db(env,"SELECT owner_id,couple_id,payload FROM nous_entries WHERE id=? AND kind='council'",p.topicId).first();
    if(!root||JSON.parse(root.payload).topicId||(shared?root.couple_id!==c.id:root.couple_id!==null||root.owner_id!==u.id))return fail("Sujet introuvable.",404);
    if(p.type==="accept"){
@@ -283,7 +284,7 @@ async function api(req,env,path,ctx){
     if(!proposal||proposal.owner_id===u.id)return fail("Accord invalide.");
     const q=JSON.parse(proposal.payload);
     if(q.type!=="proposal"||q.topicId!==p.topicId)return fail("Accord invalide.");
-   }else if(!string(p.text,2000))return fail("Texte invalide.");
+   }else if(!["archive","reopen"].includes(p.type)&&!string(p.text,2000))return fail("Texte invalide.");
   }
   if(data.kind==="shoppingrule"){
     const p=data.payload,scope=shared?c.id:u.id;
