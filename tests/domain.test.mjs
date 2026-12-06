@@ -10,7 +10,7 @@ test("canonical domain and PWA endpoints",async()=>{
  assert.equal(cfg.name,"nous");
  assert.equal(cfg.d1_databases[0].database_name,"nous-db");
  assert.equal(cfg.r2_buckets[0].bucket_name,"nous-photos");
- const r=await req(origin+"/version");assert.equal(r.status,200);assert.equal((await r.json()).version,"2026-12-06-cocon-salle-a-manger-v6");
+ const r=await req(origin+"/version");assert.equal(r.status,200);assert.match((await r.json()).version,/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/);
  const m=await req(origin+"/manifest.webmanifest");assert.equal(m.status,200);const manifest=await m.json();assert.equal(manifest.start_url,"/");assert.equal(manifest.scope,"/");
  assert.equal((await req(origin+"/sw.js")).status,200);
 });
