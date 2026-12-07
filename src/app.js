@@ -234,6 +234,10 @@ header>div:last-child{flex:0 0 auto;min-width:0;max-width:48%}
 #screen .v2-agenda{margin:18px 0;padding:16px 3px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 #screen .v2-agenda-nav{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:8px;align-items:center;text-align:center;margin:10px 0}
 #screen .v2-agenda-nav button{padding:4px!important;min-width:0;font-size:24px}
+#screen .v2-agenda-clock{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin:0 3px 4px;color:var(--ink);font-size:11px;font-variant-numeric:tabular-nums}
+#screen .v2-agenda-clock[hidden]{display:none}
+#screen .v2-agenda-clock-track{position:relative;height:3px;margin:0 4px;background:var(--line);border-radius:4px}
+#screen .v2-agenda-clock-marker{position:absolute;top:50%;width:7px;height:7px;border-radius:50%;background:currentColor;transform:translate(-50%,-50%)}
 #screen .v2-agenda-entry{display:grid;grid-template-columns:minmax(50px,auto) minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
 #screen .v2-agenda-entry small{color:var(--muted);font-size:12px}
 #screen .v2-agenda-entry span{border-left:3px solid var(--sage);padding-left:12px}
@@ -692,8 +696,32 @@ function v2Hub(key){let [title,subtitle,back,items]=v2Groups[key];if(isSolo()){i
 function schoolScheduleDay(sd,day){if(sd?.days?.some(x=>x.day===day))return null;if(sd?.schoolDays?.includes(day))return "confirmed";if(sd?.covered===true)return null;return "usual"}
 function schoolScheduleTimes(child,day){let w=child.week?.[(localDay(day).getDay()+6)%7];if(!w)return "";return [[w.morningStart,w.morningEnd],[w.afternoonStart,w.afternoonEnd]].filter(p=>p.every(Boolean)).map(p=>p.join("–")).join(" / ")}
 async function associatedSchoolPlanning(from,to){let data=await api("tata-planning?"+new URLSearchParams({from,to})),children=data.children||[],zones=[...new Set(children.map(c=>c.zone).filter(z=>["A","B","C"].includes(z)))],calendars=Object.fromEntries(await Promise.all(zones.map(async zone=>{try{return [zone,await api("school-calendar?"+new URLSearchParams({zone,from,to}))]}catch{return [zone,null]}}))),holidays=new Map();for(let zone of zones)for(let h of calendars[zone]?.days||[]){let key=h.day+"|"+h.title;if(!holidays.has(key))holidays.set(key,{...h,zones:[]});holidays.get(key).zones.push(zone)}return {children:children.map(c=>({...c,schoolCalendar:calendars[c.zone]||null})),holidays:[...holidays.values()].map(h=>({day:h.day,title:h.title+(zones.length>1&&h.zones.length<zones.length?" · Zone "+h.zones.join("/"):"")})),unverified:children.some(c=>c.week&&(!calendars[c.zone]||calendars[c.zone].covered===false))}}
-function homeAgenda(onDayChange=()=>{}){let c=el("section",null,"v2-agenda"),nav=el("div",null,"v2-agenda-nav"),label=el("strong"),body=el("div"),day=dayKey(),seq=0;let previous=button("‹",()=>{day=addDays(day,-1);return draw()},"secondary"),next=button("›",()=>{day=addDays(day,1);return draw()},"secondary");previous.setAttribute("aria-label","Jour précédent");next.setAttribute("aria-label","Jour suivant");nav.append(previous,label,next);let heading=el("h2");heading.append(button(isSolo()?"Ma journée ›":"Notre journée ›",()=>{month=localDay(day);return show("event")},"mind-heading-link"));c.append(heading,nav,body);
-async function draw(){let n=++seq,d=day;onDayChange(d);label.textContent=(d===dayKey()?"Aujourd’hui · ":"")+localDay(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});body.replaceChildren(el("p","Chargement…","muted"));let tata=planPref("tata","on")==="on";let [events,cycle,nanny]=await Promise.allSettled([api("entries?kind=event"),cycleCalendarEntries(),tata?associatedSchoolPlanning(d,d):Promise.resolve(null)]);if(n!==seq||!c.isConnected)return;let all=[];if(events.status==="fulfilled")for(let e of events.value.entries){let p=e.payload;if(p.eventType==="birthday"?birthdayOccurrence(p.day,localDay(d).getFullYear())===d:p.day===d)all.push(p)}if(cycle.status==="fulfilled")for(let e of cycle.value)if(e.payload.day===d)all.push(e.payload);let associated=nanny.status==="fulfilled"?nanny.value:null;for(let h of associated?.holidays||[])if(h.day===d)all.push({title:h.title,source:"holiday"});for(let child of associated?.children||[]){for(let row of child.rows||[])if(row.date===d){let absent=["absence","absent","congé","annulé","maladie"].includes(String(row.status||"").toLowerCase());all.push({title:child.name+" · "+(absent?row.status:"Nounou"),time:absent?"":[row.start||row.plannedStart,row.end||row.plannedEnd].filter(Boolean).join("–"),source:"nanny"})}let schoolStatus=schoolScheduleDay(child.schoolCalendar,d),time=schoolScheduleTimes(child,d);if(schoolStatus&&time)all.push({title:child.name+" · École"+(schoolStatus==="usual"?" (horaire habituel, vacances non vérifiées)":""),time,source:"school"})}body.replaceChildren();for(let p of all.sort((a,b)=>String(a.time||"").localeCompare(String(b.time||"")))){let row=el("div",null,"v2-agenda-entry");row.append(el("small",p.time||"Journée"),el("span",p.title||p.text||"Événement"));body.append(row)}if(!all.length)body.append(el("p",events.status==="fulfilled"?"Rien de prévu pour cette journée.":"Planning indisponible.","muted"));if(tata&&nanny.status==="rejected")body.append(el("small","Certaines données externes sont indisponibles.","muted"))}
+function homeAgendaClock(getDay){
+  const clock=el("div",null,"v2-agenda-clock"),track=el("div",null,"v2-agenda-clock-track");
+  const marker=el("span",null,"v2-agenda-clock-marker"),time=el("time");
+  clock.hidden=true;
+  track.setAttribute("aria-hidden","true");
+  track.append(marker);
+  clock.append(track,time);
+  function refresh(){
+    const now=new Date();
+    clock.hidden=getDay()!==dayKey(now);
+    if(clock.hidden)return;
+    const minutes=now.getHours()*60+now.getMinutes();
+    marker.style.left=100*minutes/1440+"%";
+    const label=now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+    time.dateTime=label;
+    time.textContent=label;
+    time.setAttribute("aria-label","Heure actuelle : "+label);
+  }
+  const timer=setInterval(()=>{
+    if(clock.isConnected)refresh();
+    else clearInterval(timer);
+  },15000);
+  return {clock,refresh};
+}
+function homeAgenda(onDayChange=()=>{}){let c=el("section",null,"v2-agenda"),nav=el("div",null,"v2-agenda-nav"),label=el("strong"),body=el("div"),day=dayKey(),seq=0;let previous=button("‹",()=>{day=addDays(day,-1);return draw()},"secondary"),next=button("›",()=>{day=addDays(day,1);return draw()},"secondary");previous.setAttribute("aria-label","Jour précédent");next.setAttribute("aria-label","Jour suivant");nav.append(previous,label,next);let heading=el("h2");heading.append(button(isSolo()?"Ma journée ›":"Notre journée ›",()=>{month=localDay(day);return show("event")},"mind-heading-link"));const {clock,refresh}=homeAgendaClock(()=>day);c.append(heading,nav,clock,body);
+async function draw(){let n=++seq,d=day;refresh();onDayChange(d);label.textContent=(d===dayKey()?"Aujourd’hui · ":"")+localDay(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});body.replaceChildren(el("p","Chargement…","muted"));let tata=planPref("tata","on")==="on";let [events,cycle,nanny]=await Promise.allSettled([api("entries?kind=event"),cycleCalendarEntries(),tata?associatedSchoolPlanning(d,d):Promise.resolve(null)]);if(n!==seq||!c.isConnected)return;let all=[];if(events.status==="fulfilled")for(let e of events.value.entries){let p=e.payload;if(p.eventType==="birthday"?birthdayOccurrence(p.day,localDay(d).getFullYear())===d:p.day===d)all.push(p)}if(cycle.status==="fulfilled")for(let e of cycle.value)if(e.payload.day===d)all.push(e.payload);let associated=nanny.status==="fulfilled"?nanny.value:null;for(let h of associated?.holidays||[])if(h.day===d)all.push({title:h.title,source:"holiday"});for(let child of associated?.children||[]){for(let row of child.rows||[])if(row.date===d){let absent=["absence","absent","congé","annulé","maladie"].includes(String(row.status||"").toLowerCase());all.push({title:child.name+" · "+(absent?row.status:"Nounou"),time:absent?"":[row.start||row.plannedStart,row.end||row.plannedEnd].filter(Boolean).join("–"),source:"nanny"})}let schoolStatus=schoolScheduleDay(child.schoolCalendar,d),time=schoolScheduleTimes(child,d);if(schoolStatus&&time)all.push({title:child.name+" · École"+(schoolStatus==="usual"?" (horaire habituel, vacances non vérifiées)":""),time,source:"school"})}body.replaceChildren();for(let p of all.sort((a,b)=>String(a.time||"").localeCompare(String(b.time||"")))){let row=el("div",null,"v2-agenda-entry");row.append(el("small",p.time||"Journée"),el("span",p.title||p.text||"Événement"));body.append(row)}if(!all.length)body.append(el("p",events.status==="fulfilled"?"Rien de prévu pour cette journée.":"Planning indisponible.","muted"));if(tata&&nanny.status==="rejected")body.append(el("small","Certaines données externes sont indisponibles.","muted"))}
 queueMicrotask(()=>draw().catch(()=>{if(c.isConnected)body.replaceChildren(el("p","Planning indisponible.","muted"))}));return c}
 
 
