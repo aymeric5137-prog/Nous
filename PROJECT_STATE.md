@@ -51,3 +51,9 @@
 
 ## Version V11 — 8 décembre 2026
 - Agenda familial, alertes météo accueil et suivi rapide des migraines regroupés. Attribution des périodes partagées au partenaire corrigée. Version 2026-12-08-agenda-sante-v11. Syntaxe validée ; vérification sur téléphone, tests D1 et confirmation Cloudflare restant à effectuer.
+
+
+## Horoscope personnalisé — 8 décembre 2026
+- Branche `horoscope-personnalise`, sans fusion ni publication. Les douze signes sont proposés au premier accès (y compris les comptes existants non configurés) après le choix du profil. Sélection multiple ou refus explicite, mémorisés dans une entrée privée `horoscopepref` par compte. Aucun signe imposé.
+- Paramètres > À mon image > Mon accueil : modification ou désactivation du choix. Le bandeau existant ne présente que les signes choisis ; un seul signe sans flèches, aucun signe sans carrousel. Textes ludiques locaux (8 par signe), indépendants de la position du signe ; rotation existante conservée.
+- Pas de migration D1 nécessaire (table d’entrées existante). Vérifier sur mobile la première ouverture, les comptes existants, les thèmes, les deux partenaires, la reconnexion, le changement de téléphone et les écritures D1. Aucune publication sans accord explicite.
