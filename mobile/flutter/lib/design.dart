@@ -58,5 +58,5 @@ class Door extends StatelessWidget {
     Container(width:52,height:52,alignment:Alignment.center,decoration:BoxDecoration(color:a.soft,borderRadius:BorderRadius.circular(19)),child:Text(icon,style:const TextStyle(fontSize:29))),
     const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:TextStyle(fontSize:18,fontFamily:'serif',color:a.ink)),if(subtitle.isNotEmpty) Text(subtitle,style:TextStyle(fontSize:12,color:a.ink.withAlpha(190)))])),
     Icon(onTap==null?Icons.lock_outline:Icons.chevron_right,color:a.accent,size:21)
-  ]))))));
+  ])))));
 }
