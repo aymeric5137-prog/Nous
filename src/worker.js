@@ -641,6 +641,16 @@ async function api(req,env,path,ctx){
   if(shared&&ctx&&!["fruitpandora","intimatemessage"].includes(data.kind))ctx.waitUntil(entryPush(env,c,u,data.kind,data.payload,id).catch(()=>{}));
   return json({id},201);
  }
+ if(method==="POST"&&path.startsWith("/api/entries/")&&path.endsWith("/stock")){
+  const id=path.slice(13,-6),p=data;
+  const row=await db(env,"SELECT payload,owner_id,couple_id FROM nous_entries WHERE id=? AND kind='meal' AND json_extract(payload,'$.type')='stock' AND ((owner_id=? AND couple_id IS NULL) OR (couple_id=? AND owner_id IN (?,?)))",id,u.id,c?.id||"",u.id,c?.partner_id||"").first();
+  if(!row)return fail("Aliment introuvable.",404);
+  const scope=" WHERE id=? AND kind='meal' AND json_extract(payload,'$.type')='stock' AND ((owner_id=? AND couple_id IS NULL) OR (couple_id=? AND owner_id IN (?,?)))",args=[id,u.id,c?.id||"",u.id,c?.partner_id||""];
+  if(p.action==="remove"){const result=await db(env,"DELETE FROM nous_entries"+scope,...args).run();if(!result.meta?.changes)return fail("Aliment introuvable.",404);return json({ok:true,id});}
+  if(p.action!=="update"||!string(p.text,100)||typeof p.quantity!=="string"||p.quantity.length>40||typeof p.day!=="string"||(p.day&&(!/^\d{4}-\d{2}-\d{2}$/.test(p.day)||!Number.isFinite(Date.parse(p.day))||new Date(p.day).toISOString().slice(0,10)!==p.day))||!["fridge","freezer","cupboard"].includes(p.place)||!["dlc","ddm","other"].includes(p.dateType)||typeof p.priority!=="boolean")return fail("Aliment ou date invalide.");
+  const payload=JSON.stringify({...JSON.parse(row.payload),type:"stock",text:p.text.trim(),quantity:p.quantity.trim(),day:p.day,place:p.place,dateType:p.dateType,priority:p.priority});
+  const result=await db(env,"UPDATE nous_entries SET payload=?,updated_at=?"+scope,payload,now,...args).run();if(!result.meta?.changes)return fail("Aliment introuvable.",404);return json({ok:true,id});
+ }
  if(method==="POST"&&path.startsWith("/api/entries/")&&path.endsWith("/event")){
   const id=path.slice(13,-6),p=data,day=p.day,time=p.time;if(!validFamilyEvent(p))return fail("Personnes ou horaires invalides.");
   if(!string(p.title,120)||typeof day!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day||typeof time!=="string"||(time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))||typeof p.text!=="string"||p.text.length>2000)return fail("Rendez-vous invalide.");
