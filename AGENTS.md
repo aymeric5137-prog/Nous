@@ -1,0 +1,8 @@
+# Consignes de développement
+
+- Mind & Days : application web Cloudflare + portage mobile Flutter natif. Aucun Capacitor ni WebView.
+- Ne pas fusionner, déployer ni publier sans accord explicite. Travailler sur une branche dédiée, préserver les données, l'authentification et les permissions serveur.
+- Le code web `src/app.js` et `src/worker.js` est la référence des fonctionnalités et de leur design. Inspecter le dernier main avant tout portage. Ne pas remplacer un écran interactif par une fausse maquette.
+- Lire `PROJECT_STATE.md`, `FUNCTIONALITIES.md`, `TODO.md`, `CHANGELOG.md` au début de chaque session ; noter les changements effectivement réalisés et les validations restantes.
+- Les tests mobiles utilisent de vraies données via l'API ; privilégier un compte de test et ne pas modifier la production pendant les tests automatisés.
+- Ne jamais committer de mots de passe, jetons ou clés privées. Prévoir une signature de bêta stable pour les MAJ Android.
