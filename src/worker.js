@@ -7,7 +7,7 @@ const ORIGIN = "https://mind-days.aftech.app";
 const LEGACY_ORIGIN = "https://nous.aftech.app";
 const encoder = new TextEncoder();
 const DAY = 86400000;
-const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","medschedule","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread","shoppingrule","intimatemessage","appmode","fruitprofile","fruitmood","fruitpact","fruitpandora","fruitcatalog","household"]);
+const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","medschedule","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread","shoppingrule","intimatemessage","appmode","fruitprofile","fruitmood","fruitpact","fruitpandora","fruitcatalog","household","horoscopepref"]);
 
 const fruitTopics=["seduction","tenderness","words","intimacy","novelty","games","surprise","space"];
 const fruitCatalogKeys=["face","side","kd-03","kd-04","kd-05","kd-06","kd-07","kd-08","supported","kd-10","sitting","standing","kd-13","comfort","kd-15","kd-16"];
@@ -369,6 +369,13 @@ async function api(req,env,path,ctx){
    if(!p.text.trim())return fail("Échange vide.");
    const level=p.level||"personnel";if(!["decouverte","audace","sansfiltre","personnel"].includes(level))return fail("Intensité invalide.");
    data.payload={text:p.text.trim(),type,level,...(type==="answer"?{parentId:p.parentId}:{})};
+  }
+  if(data.kind==="horoscopepref"){
+   const signs=data.payload.signs,allowed=["Bélier","Taureau","Gémeaux","Cancer","Lion","Vierge","Balance","Scorpion","Sagittaire","Capricorne","Verseau","Poissons"];
+   if(shared||!Array.isArray(signs)||signs.length>12||signs.some(s=>!allowed.includes(s)))return fail("Sélection de signes invalide.");
+   const id=await hash("horoscopepref:"+u.id);
+   await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,NULL,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",id,u.id,"horoscopepref",JSON.stringify({signs:[...new Set(signs)]}),now,now).run();
+   return json({id});
   }
   if(data.kind==="appmode"){if(shared||!["solo","couple"].includes(data.payload.mode))return fail("Mode invalide.");const id=await hash("appmode:"+u.id);await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",id,u.id,null,"appmode",JSON.stringify({mode:data.payload.mode}),now,now).run();return json({id});}
   if(["cyclepref","cycleday","medication","medtake","medschedule","welcome","happiness","magquiz","avatarpref","sport","wellness","media"].includes(data.kind)&&shared)return fail("Ces données sont personnelles.");
