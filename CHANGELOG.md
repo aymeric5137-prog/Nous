@@ -1,0 +1,12 @@
+# Historique mobile Flutter
+
+## V0.2 — 8 décembre 2026 (branche de test)
+- Interface réécrite à partir du site : palettes, aquarelles et recettes illustrées originales, cartes éditoriales et cinq entrées.
+- Navigation jour/3 jours/semaine/mois, filtres et couleurs du foyer, formulaire natif de rendez-vous, lecture des permissions existantes.
+- Menus liés au jour, catalogue partagé, repas et ingrédients envoyés à l'API existante, ressentis et messages texte modifiables.
+- Préférences de thèmes et indicateur local, par compte.
+- Compilation debug via GitHub Actions ; résultat du nouveau build à vérifier. Pas de publication ni de fusion dans main.
+- Parité complète non atteinte ; voir TODO et FUNCTIONALITIES.
+
+## V0.1 — 8 décembre 2026
+- Prototype natif Flutter en lecture seule. Compilation réussie et fonctionnement confirmé par l'utilisateur. Design prototype rejeté.
