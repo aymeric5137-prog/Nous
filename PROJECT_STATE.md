@@ -48,3 +48,6 @@
 ## Agenda familial et météo
 - Vue par jour, 3 jours, semaine, mois ; sélection du jour et + local ; filtres et couleurs du foyer Maison, plusieurs personnes, heure début/fin, pictos prédéfinis et favoris. Les anciens rendez-vous restent visibles. École et nounou restent synchronisées en lecture seule. Modification/suppression selon droits existants. Météo retirée du planning, conseil ⚠️ sur accueil uniquement si pertinent.
 - Syntaxe et validation de champs contrôlées ; tester sur téléphone, notamment couleurs, synchronisation et partage. Aucun changement de schéma de base.
+
+## Version V11 — 8 décembre 2026
+- Agenda familial, alertes météo accueil et suivi rapide des migraines regroupés. Attribution des périodes partagées au partenaire corrigée. Version 2026-12-08-agenda-sante-v11. Syntaxe validée ; vérification sur téléphone, tests D1 et confirmation Cloudflare restant à effectuer.
