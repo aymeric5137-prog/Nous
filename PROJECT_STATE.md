@@ -128,3 +128,11 @@
 
 ## Publication V15 — 8 décembre 2026
 - Accord utilisateur pour intégrer sur main toutes les corrections de cycle-filtre-personnel : filtre strict du cycle, anniversaires, menus, swipe, astuces et réserves indépendantes. Version cible : 2026-12-08-reserves-menus-v15. Déploiement Cloudflare et validation réelle à confirmer.
+
+## Anti-gaspillage et réachat — 8 décembre 2026
+- Branche `anti-gaspillage-reserves`, créée depuis main V15. Commits de code f12ece8 et 910de03 ; tests c92a02d.
+- À table : quatrième accès « On vide le frigo », également accessible depuis les réserves et les filtres de recettes. Sélection visuelle ou libre, import des stocks disponibles, sélection prioritaire (date à J+3 ou priorité manuelle), mode restes avec marquage par aliment. La sélection est temporaire, sans écriture sur le stock. Aliments datés dépassés exclus de l’import automatique, sans conclure qu'une DDM dépassée est nécessairement dangereuse.
+- Catalogue et préférences alimentaires existants, classement par restes (si activé), priorité puis nombre d'ingrédients manquants. Correspondance indicative par nom normalisé, accents et pluriel simple ; pas de calcul des quantités réellement disponibles. Fiche recette, ajout manuel des manquants aux courses avec portions, menu facultatif avec confirmation de remplacement et synchronisation des manquants uniquement.
+- Nos réserves : bouton + Courses indépendant de l'édition ; réachat conservant le stock et utilisant la portée de l'aliment, déduplication et réactivation via l'API shopping existante. Pas de migration D1. Aucun changement de données en production.
+- Syntaxe du script navigateur extrait vérifiée après les modifications ; 12 assertions isolées réussies (matching, tri, dates). Tests Node persistants ajoutés, suite complète npm et test réel sur téléphone/D1 non exécutés dans cette session.
+- À tester : affichage et navigation mobile clair/nuit, sélection et recherche, catalogue réel, synchronisation en couple/solo, produits cochés et réachat, menus existants, quantités et réédition, péremptions. Ne pas fusionner main ni publier avant accord explicite. Le déploiement V15 reste à confirmer indépendamment.
