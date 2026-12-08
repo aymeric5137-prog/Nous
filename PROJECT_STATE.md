@@ -51,3 +51,9 @@
 
 ## Version V11 — 8 décembre 2026
 - Agenda familial, alertes météo accueil et suivi rapide des migraines regroupés. Attribution des périodes partagées au partenaire corrigée. Version 2026-12-08-agenda-sante-v11. Syntaxe validée ; vérification sur téléphone, tests D1 et confirmation Cloudflare restant à effectuer.
+
+
+## Kama — fiches sportives (8 décembre 2026)
+- Branche `kama-fiches-sportives-20261208`, sans publication. Ajout facultatif de 22 fiches (20 visibles sur la rubrique ELLE et deux liées), notes indicatives de difficulté, confort et souplesse sur 5, synthèses ergonomiques originales et liens sources.
+- Aucune illustration ELLE copiée : les droits ne sont pas établis. Les illustrations personnelles autorisées restent importables localement. Les fiches existantes, favoris et données personnelles sont préservés ; ajout sans doublons d’identifiant.
+- Syntaxe du module HTML et du script navigateur vérifiée par compilation JS ; tests réels sur téléphone, thème nuit, IndexedDB et validation avant publication restant à effectuer.
