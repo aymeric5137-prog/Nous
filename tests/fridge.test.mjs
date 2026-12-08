@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {app} from "../src/app.js";
+const js=app.slice(app.indexOf("<script>")+8,app.lastIndexOf("</script>"));
+const excerpt=(start,end)=>js.slice(js.indexOf(start),js.indexOf(end,js.indexOf(start)));
+const {fridgeRank,fridgeStockUsable,fridgeCompare}=new Function(excerpt("function groceryNorm(","const foodColors=")+excerpt("function foodMatch(","function foodAvailable(")+excerpt("function fridgeRank(","async function fridgePage(")+"\nreturn {fridgeRank,fridgeStockUsable,fridgeCompare}")();
+const picked=[{name:"Œufs",leftover:true},{name:"Tomates",urgent:true},{name:"Fromage"}];
+const a=fridgeRank(["A",10,"","oeuf|tomate|fromage"],picked),b=fridgeRank(["B",5,"","fromage|pain"],picked),c=fridgeRank(["C",20,"","tomate|huile"],picked),d=fridgeRank(["D",10,"","oeuf"],picked);
+test("browser script syntax and independent fridge route",()=>{assert.doesNotThrow(()=>new Function(js));assert.ok(js.includes('if(key==="fridge")return fridgePage()'));assert.ok(js.includes("stock-rebuy-row"))});
+test("ingredient matching, accents and plurals",()=>{assert.equal(a.matches.length,3);assert.equal(a.missing.length,0);assert.deepEqual(b.missing,["pain"]);assert.deepEqual(a.urgent,["tomate"]);assert.deepEqual(a.leftovers,["oeuf"])});
+test("expiry urgency, missing ingredients, leftovers",()=>{assert.equal([c,a].sort((a,b)=>fridgeCompare(a,b,false))[0],a);assert.equal([b,c].sort((a,b)=>fridgeCompare(a,b,false))[0],c);assert.equal([c,d].sort((a,b)=>fridgeCompare(a,b,true))[0],d)});
+test("inventory date boundaries",()=>{const today="2026-12-08";assert.equal(fridgeStockUsable({payload:{type:"stock",day:"2026-12-07"}},today),false);assert.equal(fridgeStockUsable({payload:{type:"stock",day:today}},today),true);assert.equal(fridgeStockUsable({payload:{type:"stock"}},today),true);assert.equal(fridgeStockUsable({payload:{type:"plan"}},today),false)});
