@@ -57,3 +57,9 @@
 - Branche `horoscope-personnalise`, sans fusion ni publication. Les douze signes sont proposés au premier accès (y compris les comptes existants non configurés) après le choix du profil. Sélection multiple ou refus explicite, mémorisés dans une entrée privée `horoscopepref` par compte. Aucun signe imposé.
 - Paramètres > À mon image > Mon accueil : modification ou désactivation du choix. Le bandeau existant ne présente que les signes choisis ; un seul signe sans flèches, aucun signe sans carrousel. Textes ludiques locaux (8 par signe), indépendants de la position du signe ; rotation existante conservée.
 - Pas de migration D1 nécessaire (table d’entrées existante). Vérifier sur mobile la première ouverture, les comptes existants, les thèmes, les deux partenaires, la reconnexion, le changement de téléphone et les écritures D1. Aucune publication sans accord explicite.
+
+
+## Planning : modification directe et filtre par prénom — 8 décembre 2026
+- Branche `planning-couleurs-modification`, basée sur `horoscope-personnalise` pour conserver les deux changements. Appui simple sur un rendez-vous personnel : ouvre directement le formulaire prérempli sur l’accueil et dans les quatre vues agenda. Appui long : menu de gestion. Enregistrement depuis l’accueil : retour à la journée modifiée ; suppression confirmée. Droits existants conservés, rendez-vous du partenaire en consultation et synchronisations externes en lecture seule.
+- Filtre déroulant Tous puis prénoms du foyer dans l’agenda et sur l’accueil. Couleurs reprises de Maison, fond teinté et bande multicolore si plusieurs personnes. Les personnes restent sélectionnables dans le formulaire.
+- Analyse syntaxique des scripts navigateur réussie ; contrôles isolés couleurs, routage modification et droits, identifiant conservé sur accueil. Tester sur mobile, thèmes, D1 et synchronisation réelle. Pas de publication sans accord.
