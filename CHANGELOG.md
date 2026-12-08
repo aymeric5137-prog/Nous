@@ -10,3 +10,9 @@
 
 ## V0.1 — 8 décembre 2026
 - Prototype natif Flutter en lecture seule. Compilation réussie et fonctionnement confirmé par l'utilisateur. Design prototype rejeté.
+
+
+## V0.3 — 8 décembre 2026
+- Portage des courses, des réserves, des actions de relais, des raccourcis de suivi privé et de la checklist Maison. Récurrences calendaires et attribution tournante selon le code web.
+- Confidentialité : symptômes privés, partage des périodes via consentement serveur, effacement des données partagées en cas d'échec de rafraîchissement.
+- Correction de la libération des contrôleurs de dialogues ; build Android 0.3.0+3, annulation des builds supplantés. Compilation non encore confirmée.
