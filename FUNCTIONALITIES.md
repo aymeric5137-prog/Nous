@@ -6,3 +6,5 @@
 - Boîte à outils : sept missions enfant, progression sans chiffres, routines de missions ordonnées, jours/heure/personnes et rappels ; outils parents avec durées et notes locales, répartition des routines.
 - Moi, cycle selon consentement, journal et préférences, messages et espace couple séparés.
 - Détails et historique dans PROJECT_STATE.md et README.md.
+
+- V18 : scènes de missions en cinq états, brossage guidé par zones et faces, repère parent repliable, validation manuelle pour les activités à gestes, durée parent conservée pour activités chronométrées.
