@@ -63,3 +63,9 @@
 - Branche `planning-couleurs-modification`, basée sur `horoscope-personnalise` pour conserver les deux changements. Appui simple sur un rendez-vous personnel : ouvre directement le formulaire prérempli sur l’accueil et dans les quatre vues agenda. Appui long : menu de gestion. Enregistrement depuis l’accueil : retour à la journée modifiée ; suppression confirmée. Droits existants conservés, rendez-vous du partenaire en consultation et synchronisations externes en lecture seule.
 - Filtre déroulant Tous puis prénoms du foyer dans l’agenda et sur l’accueil. Couleurs reprises de Maison, fond teinté et bande multicolore si plusieurs personnes. Les personnes restent sélectionnables dans le formulaire.
 - Analyse syntaxique des scripts navigateur réussie ; contrôles isolés couleurs, routage modification et droits, identifiant conservé sur accueil. Tester sur mobile, thèmes, D1 et synchronisation réelle. Pas de publication sans accord.
+
+
+## Cycle dans le planning — 8 décembre 2026
+- Cycle rose réservé au suivi menstruel dans l’accueil et l’agenda (pastilles roses dans les dates, fond teinté, bordure pointillée pour les estimations). Libellé Jour N si connu. Appui sur son propre cycle ouvre le suivi au jour sélectionné ; cycle partagé du partenaire en lecture seule.
+- Filtrage Tous / prénom sur l’identité réelle du propriétaire. Seules les règles autorisées par le partage existant sont visibles au partenaire ; aucune donnée de migraine ni de symptômes dans les lignes du planning. Estimations personnelles uniquement. Réglages d’affichage existants conservés.
+- Syntaxe des scripts validée ; contrôles isolés du consentement, de l’attribution, du rose, des estimations et du masquage réussis. Vérification réelle mobile et D1 à faire. Branche `planning-couleurs-modification`, pas encore publiée.
