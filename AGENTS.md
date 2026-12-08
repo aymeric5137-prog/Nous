@@ -1,0 +1,7 @@
+# Consignes permanentes — Mind & Days
+- Au début de chaque session : vérifier la branche main, les branches de travail, derniers commits, AGENTS.md, PROJECT_STATE.md, TODO.md, FUNCTIONALITIES.md, CHANGELOG.md et les tests. Préserver les travaux concurrents.
+- Développer sur une branche dédiée, sans fusion dans main ni publication Cloudflare sans accord explicite. Main déclenche le déploiement ; ne pas y pousser un simple brouillon.
+- Architecture : Worker Cloudflare, src/worker.js, application HTML/CSS/JS embarquée dans src/app.js, D1 nous-db, R2 privé nous-photos, src/push.js. Voir README.md et package.json. Ne pas changer les ressources existantes ni déposer de secrets. L'app publique est mind-days.aftech.app.
+- Mobile d'abord, interface lisible, compacte et ludique, y compris thème nuit ; limiter les étapes, garder les repères visuels. Préserver les usages solo/couple, la confidentialité et les consentements.
+- Ne pas casser les données existantes, ne pas réinitialiser la base. Vérifier les droits serveur, la synchronisation, les dates locales et les états de navigation. Ne pas prétendre qu'un test ou déploiement non réalisé est réussi.
+- Avant chaque fin de session : mettre à jour les cinq fichiers de continuité avec les modifications réelles, les tests réellement exécutés, les problèmes et les prochaines étapes. Commiter sur la branche de travail. Tester npm run check et les parcours réels avant publication si possible.
