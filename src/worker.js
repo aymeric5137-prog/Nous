@@ -444,7 +444,10 @@ async function api(req,env,path,ctx){
    const q=occasionPayload(data.payload,shared);if(!q)return fail("Occasion ou élément invalide.");
    const scope=shared?c.id:u.id,id=await hash("occasion:"+String(shared)+":"+scope+":"+q.type+":"+q.key);
    if(q.type==="occasion"&&q.eventId){
-    const event=await db(env,"SELECT id FROM nous_entries WHERE id=? AND kind='event' AND (owner_id=? AND couple_id IS NULL OR couple_id=?)",q.eventId,u.id,c?.id||"").first();if(!event)return fail("Rendez-vous introuvable.",404);
+    const prior=await db(env,"SELECT payload FROM nous_entries WHERE id=? AND kind='occasion'",id).first();
+    if(!prior||JSON.parse(prior.payload).eventId!==q.eventId){
+     const event=await db(env,"SELECT id FROM nous_entries WHERE id=? AND kind='event' AND ((?=1 AND couple_id=?) OR (?=0 AND owner_id=? AND couple_id IS NULL))",q.eventId,shared?1:0,c?.id||"",shared?1:0,u.id).first();if(!event)return fail("Rendez-vous introuvable.",404);
+    }
    }
    if(q.type==="item"){
     const ownRoot=await hash("occasion:false:"+u.id+":occasion:"+q.parent),sharedRoot=c?await hash("occasion:true:"+c.id+":occasion:"+q.parent):"";
