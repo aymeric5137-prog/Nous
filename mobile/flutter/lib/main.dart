@@ -5,6 +5,7 @@ import 'design.dart';
 
 part 'features.dart';
 part 'daily.dart';
+part 'house.dart';
 
 final ambiance = ValueNotifier<Ambiance>(Ambiance.all.first);
 void main()=>runApp(ValueListenableBuilder<Ambiance>(valueListenable:ambiance,builder:(context,a,_)=>MaterialApp(title:'Mind & Days',debugShowCheckedModeBanner:false,theme:a.theme,home:const MindDays())));
@@ -133,7 +134,7 @@ class _MindDaysState extends State<MindDays> {
    case 'meals':return this.mealsPage();
    case 'shopping':return this.shoppingPage();
    case 'stock':return this.stockPage();
-   case 'tasks':return this.generic('household','Notre petit cocon',where:(r)=>scope(r)&&pOf(r)['type']=='routine'&&pOf(r)['deleted']!=true);
+   case 'tasks':return this.tasksPage();
    case 'council':return this.generic('council','On en parle ?');
    case 'messages':return this.chat();
    case 'comfort':return this.generic('comfort','Ma boîte à bonheur');
