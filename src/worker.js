@@ -579,6 +579,15 @@ async function api(req,env,path,ctx){
   if(shared&&ctx&&!["fruitpandora","intimatemessage"].includes(data.kind))ctx.waitUntil(entryPush(env,c,u,data.kind,data.payload,id).catch(()=>{}));
   return json({id},201);
  }
+ if(method==="POST"&&path.startsWith("/api/entries/")&&path.endsWith("/event")){
+  const id=path.slice(13,-6),p=data,day=p.day,time=p.time;
+  if(!string(p.title,120)||typeof day!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day||typeof time!=="string"||(time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))||typeof p.text!=="string"||p.text.length>2000)return fail("Rendez-vous invalide.");
+  const row=await db(env,"SELECT payload,couple_id FROM nous_entries WHERE id=? AND owner_id=? AND kind='event'",id,u.id).first();
+  if(!row||(row.couple_id&&row.couple_id!==c?.id))return fail("Rendez-vous introuvable.",404);
+  const old=JSON.parse(row.payload);if(old.eventType==="birthday")return fail("Gère cette date dans les anniversaires.");
+  await db(env,"UPDATE nous_entries SET payload=?,updated_at=? WHERE id=? AND owner_id=? AND kind='event'",JSON.stringify({...old,title:p.title.trim(),day,time,text:p.text}),now,id,u.id).run();
+  return json({ok:true,id});
+ }
  if(method==="DELETE"&&path.startsWith("/api/entries/")){
   const id=path.slice(13),row=await db(env,"SELECT kind,couple_id,payload FROM nous_entries WHERE id=? AND owner_id=?",id,u.id).first();
   if(row?.kind==="message"){const type=JSON.parse(row.payload).type;if(["voice","photo","video"].includes(type)){if(!c||row.couple_id!==c.id||!env.PHOTOS)return fail("Pièce jointe indisponible.",404);await env.PHOTOS.delete((type==="voice"?"voice/":type==="video"?"message-video/":"message-photo/")+c.id+"/"+id)}}
