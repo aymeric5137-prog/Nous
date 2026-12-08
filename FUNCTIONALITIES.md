@@ -16,3 +16,5 @@
 - V19.2 remplace V19.1 : accès principal unique à Ma boîte à outils dans Notre maison, pas de carte directe dans Quotidien.
 
 - V20 : accès unique de menu Ma boîte à outils dans la barre basse, messagerie quotidienne en haut pour les couples avec non-lus ; missions, routines et messagerie conservées.
+
+- Vide-tête V21 : note en un clic sur Accueil, choix explicite privé/partagé, courses explicites reconnues automatiquement, message de vérification et choix de prise en charge, tâches attribuées et réponse au partenaire ; pas de double saisie. Notes privées locales. Classification par règles, pas de traitement externe.
