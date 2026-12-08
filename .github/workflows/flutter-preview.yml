@@ -1,4 +1,7 @@
 name: Flutter Android preview
+concurrency:
+  group: flutter-preview-${{ github.ref }}
+  cancel-in-progress: true
 on:
   push:
     branches: [flutter-android-preview]
@@ -51,7 +54,7 @@ jobs:
           flutter pub get
           # Material import deprecation is informational; errors and warnings remain fatal.
           flutter analyze --no-fatal-infos
-          flutter build apk --debug --build-name=0.2.0 --build-number=2
+          flutter build apk --debug --build-name=0.3.0 --build-number=3
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp build/app/outputs/flutter-apk/app-debug.apk "$GITHUB_WORKSPACE/out/MindAndDays-Flutter-preview.apk"
       - uses: actions/upload-artifact@v4
