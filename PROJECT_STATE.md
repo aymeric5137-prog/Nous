@@ -26,3 +26,7 @@
 ## Checklist accueil — 8 décembre 2026
 - Les petites tâches sont directement visibles et cochables sur l’accueil. Cases à cocher, compteur fait/à faire, tâches terminées aujourd’hui conservées avec possibilité de décocher. Les tâches communes et personnelles utilisent la même occurrence enregistrée côté serveur que le module Maison. Les cinq premières sont affichées, bouton pour toutes les afficher.
 - Syntaxe navigateur et test isolé de sélection des tâches vérifiés. À tester sur mobile et avec deux comptes. Préparé sur la branche de travail, sans publication.
+
+## Menus — recherche de plats
+- Remplacement de la liste déroulante de recettes par une sélection illustrée : entrées, plats froids, plats chauds, sous-thèmes et recherche par nom ou ingrédient. Midi/soir excluent les desserts et goûters sucrés, dessert conserve son propre choix. Recette libre, portions et synchronisation des ingrédients conservées. Accès panier réduit à 🧺 avec libellé accessible.
+- Syntaxe et classement des 300 recettes vérifiés ; à tester sur téléphone. Préparé sur la branche de travail sans publication.
