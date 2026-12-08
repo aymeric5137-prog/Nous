@@ -121,7 +121,7 @@ export async function runReminders(env,ms=Date.now()){
    if(!daily||p.importance==="silent"||!/^\d{4}-\d{2}-\d{2}$/.test(p.day||""))continue;
    const md=p.day.slice(5),occ=md==="02-29"&&new Date(Date.UTC(Number(day.slice(0,4)),2,0)).getUTCDate()===28?"02-28":md;
    if(day.slice(5)===occ&&p.wishReminder){cat="planning";n=notice("Une date qui compte","Un anniversaire est prévu aujourd’hui.","birthdays","birthday-"+e.id);key="birthday-"+e.id+"-"+day}
-   else if(p.giftReminder&&[7,14,30].includes(p.giftLead)&&addDay(day,p.giftLead).slice(5)===occ){cat="planning";n=notice("Penser à un cadeau","Un anniversaire approche.","birthdays","giftreminder-"+e.id);key="giftreminder-"+e.id+"-"+day}
+   else if(p.giftReminder&&[2,3,7,14,30].includes(p.giftLead)&&addDay(day,p.giftLead).slice(5)===occ){cat="planning";n=notice("Penser à un cadeau","Un anniversaire approche.","birthdays","giftreminder-"+e.id);key="giftreminder-"+e.id+"-"+day}
   }else if(e.kind==="event"){
    const delta=(p.day===tomorrow?1440:0)+(Number((p.time||"").slice(0,2))*60+Number((p.time||"").slice(3,5)))-minute;
    if(p.time&&delta>=0&&delta<=30||!p.time&&daily&&p.day===day){cat="planning";n=notice("Notre planning",p.time?"Un rendez-vous approche.":"Un événement est prévu aujourd’hui.","event","reminder-"+e.id);key="event-"+e.id+"-"+p.day}
