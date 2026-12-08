@@ -21,11 +21,24 @@ jobs:
           channel: stable
           flutter-version: '3.50.2'
           cache: true
+      - name: Install SVG renderer
+        run: sudo apt-get update -qq && sudo apt-get install -y librsvg2-bin
       - name: Generate Android project
         run: |
           flutter create --platforms=android --org app.aftech --project-name mind_days_preview "${RUNNER_TEMP}/mind_days_preview"
           cp mobile/flutter/lib/*.dart "${RUNNER_TEMP}/mind_days_preview/lib/"
+          node mobile/flutter/tools/art.mjs "${RUNNER_TEMP}/theme-svg" "${RUNNER_TEMP}/food-svg"
+          mkdir -p "${RUNNER_TEMP}/mind_days_preview/assets/themes" "${RUNNER_TEMP}/mind_days_preview/assets/food"
+          for f in "${RUNNER_TEMP}"/theme-svg/*.svg; do rsvg-convert "$f" -o "${RUNNER_TEMP}/mind_days_preview/assets/themes/$(basename "$f" .svg).png"; done
+          for f in "${RUNNER_TEMP}"/food-svg/*.svg; do rsvg-convert "$f" -o "${RUNNER_TEMP}/mind_days_preview/assets/food/$(basename "$f" .svg).png"; done
           cd "${RUNNER_TEMP}/mind_days_preview"
+          flutter pub add shared_preferences
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("pubspec.yaml")
+          s = p.read_text().replace("  uses-material-design: true", "  uses-material-design: true\n  assets:\n    - assets/themes/\n    - assets/food/")
+          p.write_text(s)
+          PY
           rm -f test/widget_test.dart
           python3 - <<'PY'
           from pathlib import Path
@@ -38,7 +51,7 @@ jobs:
           flutter pub get
           # Material import deprecation is informational; errors and warnings remain fatal.
           flutter analyze --no-fatal-infos
-          flutter build apk --debug
+          flutter build apk --debug --build-name=0.2.0 --build-number=2
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp build/app/outputs/flutter-apk/app-debug.apk "$GITHUB_WORKSPACE/out/MindAndDays-Flutter-preview.apk"
       - uses: actions/upload-artifact@v4
