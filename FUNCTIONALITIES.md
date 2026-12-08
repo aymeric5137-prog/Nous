@@ -8,3 +8,5 @@
 - Détails et historique dans PROJECT_STATE.md et README.md.
 
 - V18 : scènes de missions en cinq états, brossage guidé par zones et faces, repère parent repliable, validation manuelle pour les activités à gestes, durée parent conservée pour activités chronométrées.
+
+- V19 : occasions personnalisables et rubriques facultatives, accès Conseil/courses/agenda, articles et cadeaux par destinataire, cinq états de suivi, dépenses prévues et réelles, cadeaux surprises privés, archivage et réutilisation. Courses quotidiennes et données existantes inchangées.
