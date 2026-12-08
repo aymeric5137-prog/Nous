@@ -44,3 +44,7 @@
 
 ## Suivi des symptômes et migraines
 - Plus sur la journée du cycle, enregistrement immédiat privé des symptômes, y compris les jours passés. Compteur de règles, calendrier et détails existants conservés. Comparaison mensuelle des jours avec migraine, répartition descriptive sur règles observées (5 jours avant, pendant, entre deux débuts, phase indéterminée). Pas de diagnostic ni assimilation des jours non renseignés à des jours sans migraine. Syntaxe et calcul exemple vérifiés ; test mobile et D1 requis.
+
+## Agenda familial et météo
+- Vue par jour, 3 jours, semaine, mois ; sélection du jour et + local ; filtres et couleurs du foyer Maison, plusieurs personnes, heure début/fin, pictos prédéfinis et favoris. Les anciens rendez-vous restent visibles. École et nounou restent synchronisées en lecture seule. Modification/suppression selon droits existants. Météo retirée du planning, conseil ⚠️ sur accueil uniquement si pertinent.
+- Syntaxe et validation de champs contrôlées ; tester sur téléphone, notamment couleurs, synchronisation et partage. Aucun changement de schéma de base.

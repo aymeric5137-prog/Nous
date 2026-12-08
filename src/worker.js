@@ -116,6 +116,7 @@ async function schoolCalendar(req){
 const cycleToday=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris"}).format(new Date());
 const cycleDayValid=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 async function periodHistory(env,owner){const id=await hash("cycle-period:"+owner),row=await db(env,"SELECT payload FROM nous_entries WHERE id=? AND owner_id=? AND couple_id IS NULL AND kind='cycleperiod-private'",id,owner).first();return {id,raw:row?.payload||null,ranges:row?JSON.parse(row.payload).ranges||[]:[]}}
+function validFamilyEvent(p){return (p.people===undefined||(Array.isArray(p.people)&&p.people.length<=30&&new Set(p.people).size===p.people.length&&p.people.every(x=>typeof x==="string"&&/^[a-zA-Z0-9:_-]{1,100}$/.test(x))))&&(p.endTime===undefined||(typeof p.endTime==="string"&&(!p.endTime||(/^([01]\d|2[0-3]):[0-5]\d$/.test(p.endTime)&&p.time&&p.endTime>p.time))))&&(p.icon===undefined||(typeof p.icon==="string"&&p.icon.length<=12));}
 function periodDays(ranges,today=cycleToday()){let days=new Map();for(let r of ranges){if(!cycleDayValid(r.start)||r.start>today)continue;let end=r.end&&r.end<today?r.end:today;if(!cycleDayValid(end)||end<r.start)continue;for(let t=Date.parse(r.start),last=Date.parse(end);t<=last;t+=DAY){let day=new Date(t).toISOString().slice(0,10);days.set(day,1+Math.round((t-Date.parse(r.start))/DAY))}}return days}
 async function cycleDaySave(env,owner,p,now){const id=await hash("cycleday:"+owner+":"+p.day);await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,NULL,'cycleday',?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",id,owner,JSON.stringify(p),now,now).run();return id}
 
@@ -403,6 +404,7 @@ async function api(req,env,path,ctx){
   }
   if(data.kind==="medtake"&&(!Number.isFinite(Date.parse(data.payload.takenAt))||Date.parse(data.payload.takenAt)>Date.now()+60000||typeof data.payload.name!=="string"||!data.payload.name.trim()||typeof data.payload.dose!=="string"||!data.payload.dose.trim()))return fail("Prise invalide.");
   if(shared&&!c)return fail("Associe ton partenaire d’abord.");
+  if(data.kind==="event"&&!validFamilyEvent(data.payload))return fail("Personnes ou horaires invalides.");
   if(data.kind==="household"){
    const p=data.payload,scope=shared?c.id:u.id,validKey=x=>typeof x==="string"&&/^[a-zA-Z0-9:_-]{1,100}$/.test(x),day=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+"T00:00:00Z")),color=x=>typeof x==="string"&&/^#[a-fA-F0-9]{6}$/.test(x);
    if(!["room","member","memberstyle","setup","routine","occurrence","rule","meeting"].includes(p.type)||!validKey(p.key))return fail("Élément du foyer invalide.");
@@ -622,12 +624,12 @@ async function api(req,env,path,ctx){
   return json({id},201);
  }
  if(method==="POST"&&path.startsWith("/api/entries/")&&path.endsWith("/event")){
-  const id=path.slice(13,-6),p=data,day=p.day,time=p.time;
+  const id=path.slice(13,-6),p=data,day=p.day,time=p.time;if(!validFamilyEvent(p))return fail("Personnes ou horaires invalides.");
   if(!string(p.title,120)||typeof day!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day||typeof time!=="string"||(time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))||typeof p.text!=="string"||p.text.length>2000)return fail("Rendez-vous invalide.");
   const row=await db(env,"SELECT payload,couple_id FROM nous_entries WHERE id=? AND owner_id=? AND kind='event'",id,u.id).first();
   if(!row||(row.couple_id&&row.couple_id!==c?.id))return fail("Rendez-vous introuvable.",404);
   const old=JSON.parse(row.payload);if(old.eventType==="birthday")return fail("Gère cette date dans les anniversaires.");
-  await db(env,"UPDATE nous_entries SET payload=?,updated_at=? WHERE id=? AND owner_id=? AND kind='event'",JSON.stringify({...old,title:p.title.trim(),day,time,text:p.text}),now,id,u.id).run();
+  await db(env,"UPDATE nous_entries SET payload=?,updated_at=? WHERE id=? AND owner_id=? AND kind='event'",JSON.stringify({...old,title:p.title.trim(),day,time,text:p.text,...(p.people!==undefined?{people:p.people}:{}),...(p.endTime!==undefined?{endTime:p.endTime}:{}),...(p.icon!==undefined?{icon:p.icon}:{}),...(["event","work"].includes(p.eventType)?{eventType:p.eventType}:{})}),now,id,u.id).run();
   return json({ok:true,id});
  }
  if(method==="DELETE"&&path.startsWith("/api/entries/")){
