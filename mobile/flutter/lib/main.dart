@@ -93,6 +93,7 @@ class _MindDaysState extends State<MindDays> {
    finally{if(mounted)setState(()=>writing=false);}
  }
  Future<void> disconnect() async {if(writing)return;setState((){profile=null;data.clear();errors.clear();recipes=[];catalogueReady=false;busy=true;tab=0;page='home';message.clear();filter='all';partnerAllows=false;});try{await api.logout();}catch(_){if(mounted)setState(()=>error='Session locale fermée ; révocation serveur non confirmée.');}finally{if(mounted)setState(()=>busy=false);}}
+ void change(VoidCallback action)=>setState(action);
  void go(String p)=>setState(()=>page=p);
  void nav(int i)=>setState((){tab=i;page=['home','daily','nous','messages','moi'][i];});
  String get root=>['home','daily','nous','messages','moi'][tab];
@@ -116,22 +117,22 @@ class _MindDaysState extends State<MindDays> {
  Widget house()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline(solo?'Ma maison':'Notre maison'),door('🏡','Notre petit cocon','La maison et nos routines','tasks'),door('💬','On en parle ?','Maison, sorties, projets et rêves','council'),door('🧰','Ma boîte à outils','Les petites missions et routines','tools')]);
  Widget moi()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline('Mon espace personnel'),Art(a,height:100),const SizedBox(height:12),door('♡','Ma boîte à bonheur','Mes goûts et mes petits plaisirs','comfort'),door('🌿','Au fil de moi','Quiz et découvertes','portrait'),door('🌸','Mon cycle','Mon rythme et mon cocon','cycle'),door('🧘','Mon énergie','Santé, sommeil et sport','health'),door('📚','Mes inspirations','Livres et films','media'),door('⚙️','Paramètres','Mon ambiance et mon accueil','settings')]);
  Widget screen(){switch(page){
-   case 'home':return home();
+   case 'home':return this.home();
    case 'daily':return daily();
    case 'food':return food();
    case 'house':return house();
    case 'moi':return moi();
    case 'settings':return settings();
-   case 'agenda':return agenda();
-   case 'birthdays':return generic('event','Anniversaires',where:(r)=>pOf(r)['eventType']=='birthday');
-   case 'meals':return mealsPage();
-   case 'shopping':return generic('shopping','Nos courses');
-   case 'stock':return generic('meal','Nos réserves',where:(r)=>pOf(r)['type']=='stock');
-   case 'tasks':return generic('household','Notre petit cocon',where:(r)=>scope(r)&&pOf(r)['type']=='routine'&&pOf(r)['deleted']!=true);
-   case 'council':return generic('council','On en parle ?');
-   case 'messages':return chat();
-   case 'comfort':return generic('comfort','Ma boîte à bonheur');
-   case 'media':return generic('media','Mes inspirations');
+   case 'agenda':return this.agenda();
+   case 'birthdays':return this.generic('event','Anniversaires',where:(r)=>pOf(r)['eventType']=='birthday');
+   case 'meals':return this.mealsPage();
+   case 'shopping':return this.generic('shopping','Nos courses');
+   case 'stock':return this.generic('meal','Nos réserves',where:(r)=>pOf(r)['type']=='stock');
+   case 'tasks':return this.generic('household','Notre petit cocon',where:(r)=>scope(r)&&pOf(r)['type']=='routine'&&pOf(r)['deleted']!=true);
+   case 'council':return this.generic('council','On en parle ?');
+   case 'messages':return this.chat();
+   case 'comfort':return this.generic('comfort','Ma boîte à bonheur');
+   case 'media':return this.generic('media','Mes inspirations');
    case 'cycle':return pending('Mon cycle');
    case 'nous':return pending('Notre Safe Place');
    default:return pending('À retrouver prochainement');
