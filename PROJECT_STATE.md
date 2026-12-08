@@ -41,3 +41,6 @@
 ## Publication V10 — 8 décembre 2026
 - Accord explicite de l'utilisateur pour intégrer toutes les modifications sur main et déclencher la publication Cloudflare.
 - Version cible : 2026-12-08-fluidite-menus-v10. Checklist accueil, sélection des menus, panier compact, navigation et raccourcis santé regroupés. Syntaxe des scripts validée ; tests mobiles et confirmation du déploiement à effectuer.
+
+## Suivi des symptômes et migraines
+- Plus sur la journée du cycle, enregistrement immédiat privé des symptômes, y compris les jours passés. Compteur de règles, calendrier et détails existants conservés. Comparaison mensuelle des jours avec migraine, répartition descriptive sur règles observées (5 jours avant, pendant, entre deux débuts, phase indéterminée). Pas de diagnostic ni assimilation des jours non renseignés à des jours sans migraine. Syntaxe et calcul exemple vérifiés ; test mobile et D1 requis.

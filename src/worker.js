@@ -257,12 +257,12 @@ async function api(req,env,path,ctx){
    return json({ranges});
   }
   if(action==="symptom"){
-   const symptom=typeof data.symptom==="string"?data.symptom.trim():"";if(!string(symptom,60)||typeof data.enabled!=="boolean")return fail("Symptôme invalide.");
-   const row=await db(env,"SELECT payload FROM nous_entries WHERE owner_id=? AND couple_id IS NULL AND kind='cycleday' AND json_extract(payload,'$.day')=? ORDER BY updated_at DESC,created_at DESC LIMIT 1",u.id,today).first();
+   const symptom=typeof data.symptom==="string"?data.symptom.trim():"",day=data.day??today;if(!string(symptom,60)||typeof data.enabled!=="boolean"||!cycleDayValid(day)||day>today)return fail("Symptôme ou date invalide.");
+   const row=await db(env,"SELECT payload FROM nous_entries WHERE owner_id=? AND couple_id IS NULL AND kind='cycleday' AND json_extract(payload,'$.day')=? ORDER BY updated_at DESC,created_at DESC LIMIT 1",u.id,day).first();
    const old=row?JSON.parse(row.payload):{},symptoms=new Set(Array.isArray(old.symptoms)?old.symptoms:[]);
    if(data.enabled){if(symptoms.size>=40&&!symptoms.has(symptom))return fail("Trop de symptômes pour cette journée.");symptoms.add(symptom)}else symptoms.delete(symptom);
-   const payload={...old,day:today,symptoms:[...symptoms]};if(!data.enabled&&symptom==="Migraine")payload.migraine=null;
-   await cycleDaySave(env,u.id,payload,now);return json({day:today,payload});
+   const payload={...old,day,symptoms:[...symptoms]};if(!data.enabled&&symptom==="Migraine")payload.migraine=null;
+   await cycleDaySave(env,u.id,payload,now);return json({day,payload});
   }
   return fail("Action de suivi invalide.");
  }
