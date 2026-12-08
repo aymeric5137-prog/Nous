@@ -113,3 +113,9 @@
 ## Sélection des repas plus lisible — 8 décembre 2026
 - Repas libre en premier, champ visible et modifiable, puis portions et section recettes repliable. Recherche par nom, catégories et sous-types en déroulants aérés, sélection verte contrastée (thème clair et nuit). Entrées chaudes/froides classées à partir de la catégorie, du titre et du temps de cuisson si disponible ; classement indicatif. Toutes les recettes admissibles d’une catégorie sélectionnée sont affichées, sous réserve des préférences alimentaires et du sous-type. La fonction Vider le frigo reste disponible à part.
 - Récapitulatif de la sélection et action d’enregistrement à portée de main. Recettes, portions et synchronisation panier conservées. Tests de syntaxe du script rendu et de recherche/classification réussis. Branche `cycle-filtre-personnel`, non publiée ; test tactile et visuel restant.
+
+
+## Courses et astuces du placard — 8 décembre 2026
+- Liste de courses : swipe gauche révèle une poubelle, suppression uniquement après appui sur cette action, swipe droite referme, appui normal valide l'article, appui sur quantité ouvre son édition. Appui long supprimé. Tests isolés de gestes gauche/droite, défilement vertical et prévention du clic après swipe réussis.
+- Réserves : 13 fiches pratiques, astuce tournante quotidienne, filtre frigo/congélateur/placard, sources Anses, FoodSafety.gov et University of Minnesota Extension. Conseils antimites et durées indicatives distinguées des dates fabricant. Correction du signe du calcul des jours avant péremption.
+- Syntaxe et contrôles des fiches réussis. Test tactile réel, rendu mobile, données D1 et déploiement restent à vérifier. Branche cycle-filtre-personnel non publiée.
