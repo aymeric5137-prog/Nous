@@ -119,3 +119,12 @@
 - Liste de courses : swipe gauche révèle une poubelle, suppression uniquement après appui sur cette action, swipe droite referme, appui normal valide l'article, appui sur quantité ouvre son édition. Appui long supprimé. Tests isolés de gestes gauche/droite, défilement vertical et prévention du clic après swipe réussis.
 - Réserves : 13 fiches pratiques, astuce tournante quotidienne, filtre frigo/congélateur/placard, sources Anses, FoodSafety.gov et University of Minnesota Extension. Conseils antimites et durées indicatives distinguées des dates fabricant. Correction du signe du calcul des jours avant péremption.
 - Syntaxe et contrôles des fiches réussis. Test tactile réel, rendu mobile, données D1 et déploiement restent à vérifier. Branche cycle-filtre-personnel non publiée.
+
+
+## Nos réserves, espace indépendant — 8 décembre 2026
+- À table : trois accès distincts Nos menus, Nos courses, Nos réserves. Réserves avec filtres Tout / Frigo / Congélateur / Placard, ajout direct et appui sur aliment pour modifier nom, quantité, rangement, date, DLC/DDM ou priorité, et retrait confirmé.
+- Modification des aliments du foyer partagé autorisée aux membres du couple, données privées réservées à leur propriétaire ; route dédiée limitée aux entrées stock, sans migration ni duplication. Astuces conservées.
+- Syntaxe et contrôles simulés d'édition, date invalide, retrait et absence d'accès réussis ; tests D1 et téléphone restant.
+
+## Publication V15 — 8 décembre 2026
+- Accord utilisateur pour intégrer sur main toutes les corrections de cycle-filtre-personnel : filtre strict du cycle, anniversaires, menus, swipe, astuces et réserves indépendantes. Version cible : 2026-12-08-reserves-menus-v15. Déploiement Cloudflare et validation réelle à confirmer.
