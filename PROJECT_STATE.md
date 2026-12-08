@@ -108,3 +108,8 @@
 ## Anniversaires simplifiés — 8 décembre 2026
 - Formulaire : prénom, nom facultatif, date, rappel Jour J / J-2 + Jour J / J-3 + Jour J / aucun. Ajout partagé en couple, privé en solo. Anciennes dates conservées et anciens délais compatibles. Emoji 🎉 dans le planning et sur l'accueil ; petites suggestions de message, appel ou cadeau sans questionnaire ni suivi imposé.
 - Rappels visibles sur l'accueil lorsque la date approche ; prise en charge J-2/J-3 par le service push existant, sous réserve d'activation et de déploiement. Syntaxe et six cas de rappel vérifiés. Branche `cycle-filtre-personnel`, non publiée ; test mobile et push réel restant.
+
+
+## Sélection des repas plus lisible — 8 décembre 2026
+- Repas libre en premier, champ visible et modifiable, puis portions et section recettes repliable. Recherche par nom, catégories et sous-types en déroulants aérés, sélection verte contrastée (thème clair et nuit). Entrées chaudes/froides classées à partir de la catégorie, du titre et du temps de cuisson si disponible ; classement indicatif. Toutes les recettes admissibles d’une catégorie sélectionnée sont affichées, sous réserve des préférences alimentaires et du sous-type. La fonction Vider le frigo reste disponible à part.
+- Récapitulatif de la sélection et action d’enregistrement à portée de main. Recettes, portions et synchronisation panier conservées. Tests de syntaxe du script rendu et de recherche/classification réussis. Branche `cycle-filtre-personnel`, non publiée ; test tactile et visuel restant.
