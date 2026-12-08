@@ -98,3 +98,8 @@
 - Travail & garde : horaires professionnels et données nounou synchronisées en lecture seule. École et vacances accessibles dans une section repliée, sans pastilles dans le calendrier principal. Ajout et modification des horaires professionnels, filtres et vues indépendants. Les enregistrements existants restent dans la même base sans migration ni duplication.
 - Accueil : deux aperçus commutables Rendez-vous / Travail & garde, repas dans leur carte séparée. Appui long sur une date : ajout uniquement, même si des rendez-vous existent. Modification depuis la liste située dessous, sans autre fenêtre intermédiaire.
 - Syntaxe et classement des huit cas vérifiés ; tests réels sur téléphone et D1 à faire. Accord utilisateur pour intégrer sur main et publier toutes les corrections de la branche. Version cible : 2026-12-08-deux-agendas-v14. Déploiement Cloudflare à confirmer.
+
+
+## Cycle et filtre par personne — 8 décembre 2026
+- Corrige la règle V14 : le cycle personnel ne reste plus affiché lorsqu’un autre membre est sélectionné. Les règles réelles et estimées ne sont visibles que dans Tous ou le filtre de leur propriétaire ; le partage existant reste soumis au consentement. Même filtre sur l’accueil, les lignes de l’agenda et les pastilles. Ne pas coder en dur les prénoms : utiliser l’identifiant du compte, même si son nom affiché est « À définir ».
+- Huit cas de filtrage et syntaxe des scripts validés. Branche `cycle-filtre-personnel`, non publiée ; test mobile restant.
