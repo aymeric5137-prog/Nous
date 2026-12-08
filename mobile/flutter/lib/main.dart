@@ -4,6 +4,7 @@ import 'api.dart';
 import 'design.dart';
 
 part 'features.dart';
+part 'daily.dart';
 
 final ambiance = ValueNotifier<Ambiance>(Ambiance.all.first);
 void main()=>runApp(ValueListenableBuilder<Ambiance>(valueListenable:ambiance,builder:(context,a,_)=>MaterialApp(title:'Mind & Days',debugShowCheckedModeBanner:false,theme:a.theme,home:const MindDays())));
@@ -30,14 +31,17 @@ class _MindDaysState extends State<MindDays> {
  final prefs=SharedPreferencesAsync();
  final data=<String,List<RowData>>{},errors=<String,String>{};
  Map<String,dynamic>? profile;
- bool busy=false,writing=false,partnerAllows=false;
+ bool busy=false,writing=false,partnerAllows=false,shoppingIllustrated=true,cycleReady=false;
+ DateTime cycleDate=dayDate(DateTime.now());
+ List<RowData> periods=[];
+ Map<String,dynamic> cycleSharing={};
  String? error;
  String page='home',filter='all',mode='event',view='day',checkin='weather';
  int tab=0;
  DateTime selected=dayDate(DateTime.now());
  List<RowData> recipes=[];
  bool catalogueReady=false;
- static const kinds=['event','meal','global','message','household','shopping','task','council','project','outing','memory','cyclepref','cycleday','avatarpref','comfort','media','journal'];
+ static const kinds=['event','meal','global','message','household','shopping','task','council','project','outing','memory','cyclepref','cycleday','avatarpref','comfort','media','journal','need'];
  Ambiance get a=>ambiance.value;
  Map get user=>profile?['user'] as Map? ?? {};
  Map? get couple=>profile?['couple'] as Map?;
@@ -82,6 +86,7 @@ class _MindDaysState extends State<MindDays> {
      try{final r=await api.get('/api/entries?kind=$k');final list=(r['entries'] as List? ?? []).whereType<RowData>().toList();if(mounted&&identical(current,profile))setState((){data[k]=list;errors.remove(k);});}
      catch(e){if(mounted&&identical(current,profile))setState(()=>errors[k]=err(e));}
    }));
+   await cycleRefresh();
    if(!solo){try{final r=await api.get('/api/planning-permissions');if(mounted&&identical(current,profile))setState(()=>partnerAllows=r['partnerAllows']==true);}catch(_){if(mounted&&identical(current,profile))setState(()=>partnerAllows=false);}}
  }
  Future<void> reload(String k) async {final current=profile;final r=await api.get('/api/entries?kind=$k');if(mounted&&identical(current,profile))setState((){data[k]=(r['entries'] as List? ?? []).whereType<RowData>().toList();errors.remove(k);});}
@@ -92,7 +97,7 @@ class _MindDaysState extends State<MindDays> {
    try{await reload(k);if(k=='meal')await reload('shopping');notice(confirmation);}catch(_){notice('Enregistré, mais actualisation impossible.');}
    finally{if(mounted)setState(()=>writing=false);}
  }
- Future<void> disconnect() async {if(writing)return;setState((){profile=null;data.clear();errors.clear();recipes=[];catalogueReady=false;busy=true;tab=0;page='home';message.clear();filter='all';partnerAllows=false;});try{await api.logout();}catch(_){if(mounted)setState(()=>error='Session locale fermée ; révocation serveur non confirmée.');}finally{if(mounted)setState(()=>busy=false);}}
+ Future<void> disconnect() async {if(writing)return;setState((){profile=null;data.clear();errors.clear();recipes=[];catalogueReady=false;busy=true;tab=0;page='home';message.clear();filter='all';partnerAllows=false;periods=[];cycleSharing={};cycleReady=false;cycleDate=dayDate(DateTime.now());});try{await api.logout();}catch(_){if(mounted)setState(()=>error='Session locale fermée ; révocation serveur non confirmée.');}finally{if(mounted)setState(()=>busy=false);}}
  void change(VoidCallback action)=>setState(action);
  void go(String p)=>setState(()=>page=p);
  void nav(int i)=>setState((){tab=i;page=['home','daily','nous','messages','moi'][i];});
@@ -126,14 +131,15 @@ class _MindDaysState extends State<MindDays> {
    case 'agenda':return this.agenda();
    case 'birthdays':return this.generic('event','Anniversaires',where:(r)=>pOf(r)['eventType']=='birthday');
    case 'meals':return this.mealsPage();
-   case 'shopping':return this.generic('shopping','Nos courses');
-   case 'stock':return this.generic('meal','Nos réserves',where:(r)=>pOf(r)['type']=='stock');
+   case 'shopping':return this.shoppingPage();
+   case 'stock':return this.stockPage();
    case 'tasks':return this.generic('household','Notre petit cocon',where:(r)=>scope(r)&&pOf(r)['type']=='routine'&&pOf(r)['deleted']!=true);
    case 'council':return this.generic('council','On en parle ?');
    case 'messages':return this.chat();
    case 'comfort':return this.generic('comfort','Ma boîte à bonheur');
    case 'media':return this.generic('media','Mes inspirations');
-   case 'cycle':return pending('Mon cycle');
+   case 'cycle':return this.cyclePage();
+   case 'relay':return this.relayPage();
    case 'nous':return pending('Notre Safe Place');
    default:return pending('À retrouver prochainement');
  }}
