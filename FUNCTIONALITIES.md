@@ -8,3 +8,5 @@
 - Détails et historique dans PROJECT_STATE.md et README.md.
 
 - V18 : scènes de missions en cinq états, brossage guidé par zones et faces, repère parent repliable, validation manuelle pour les activités à gestes, durée parent conservée pour activités chronométrées.
+
+- V19 (non publiée) : maison illustrée et liste quotidienne sur le même écran, filtre pièce/personne, ajout direct, questionnaire initial et révisable (responsable, fréquence, temps, priorité), mode minimum d'affichage, placard ménager partagé ou solo, lien panier et conseils de nettoyage. Ne pas supprimer les données existantes ni mélanger produits d'entretien et aliments.
