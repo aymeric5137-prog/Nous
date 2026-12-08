@@ -9,3 +9,8 @@
 - [x] V18 : sept missions visuelles, repère parent, progression manuelle des gestes.
 - [x] V18 : syntaxe et contrôles isolés des scènes et consignes.
 - [ ] V18 : npm run check complet, essai réel du brossage et des routines sur téléphone, confirmation Cloudflare.
+
+- [x] V19 : simplifier la navigation Maison, questionnaire initial et révisable, priorités et estimation du temps, placard ménager et lien panier.
+- [ ] V19 : tester le questionnaire réel sur téléphone et D1 (création, reprise, modification, foyers avec plusieurs enfants, plusieurs pièces et routines anciennes), les achats en couple/solo, thèmes et `npm run check` complet.
+- [ ] V19 : envisager reprise du questionnaire interrompu après fermeture, répartition de la même tâche entre plusieurs enfants, rappels spécifiques, défis désencombrement et autres outils parents, lien direct missions/tâches. Non réalisés à ce stade.
+- [ ] Attendre accord explicite de fusion et publication V19 ; vérifier que main n'a pas avancé avant intégration.

@@ -425,10 +425,18 @@ async function api(req,env,path,ctx){
   if(data.kind==="event"&&!validFamilyEvent(data.payload))return fail("Personnes ou horaires invalides.");
   if(data.kind==="household"){
    const p=data.payload,scope=shared?c.id:u.id,validKey=x=>typeof x==="string"&&/^[a-zA-Z0-9:_-]{1,100}$/.test(x),day=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+"T00:00:00Z")),color=x=>typeof x==="string"&&/^#[a-fA-F0-9]{6}$/.test(x);
-   if(!["room","member","memberstyle","setup","routine","occurrence","rule","meeting","missionroutine","missiondone"].includes(p.type)||!validKey(p.key))return fail("Élément du foyer invalide.");
+   if(!["room","member","memberstyle","setup","routine","occurrence","rule","meeting","missionroutine","missiondone","cleaningproduct","houseplan"].includes(p.type)||!validKey(p.key))return fail("Élément du foyer invalide.");
    const id=await hash("household:"+String(shared)+":"+scope+":"+p.type+":"+p.key);
    let q={type:p.type,key:p.key};
    if(p.deleted===true){if(p.type==="occurrence")return fail("Action invalide.");q.deleted=true;}
+   else if(p.type==="houseplan"){
+    if(p.key!=="home"||!Number.isInteger(p.budget)||p.budget<0||p.budget>480||!["daily","weekly"].includes(p.period))return fail("Organisation invalide.");
+    Object.assign(q,{budget:p.budget,period:p.period,completed:p.completed===true});
+   }
+   else if(p.type==="cleaningproduct"){
+    if(!string(p.name,100)||!["stock","low","empty"].includes(p.status)||typeof p.use!=="string"||p.use.length>240)return fail("Produit ménager invalide.");
+    Object.assign(q,{name:p.name.trim(),status:p.status,use:p.use.trim(),catalog:validKey(p.catalog)?p.catalog:""});
+   }
    else if(p.type==="missionroutine"){
     if(!string(p.name,80)||typeof p.hour!=="string"||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(p.hour)||!Array.isArray(p.days)||!p.days.length||p.days.length>7||p.days.some(x=>!Number.isInteger(x)||x<0||x>6)||!Array.isArray(p.steps)||!p.steps.length||p.steps.length>20||p.steps.some(x=>!x||!["teeth","dress","shoes","tidy","wash","bag","calm","home","free"].includes(x.id)||!Number.isInteger(x.seconds)||x.seconds<20||x.seconds>3600||!string(x.name,80))||!Array.isArray(p.members)||p.members.length>20||p.members.some(x=>!validKey(x)))return fail("Routine de missions invalide.");
     Object.assign(q,{name:p.name,hour:p.hour,days:[...new Set(p.days)],steps:p.steps.map(x=>({id:x.id,seconds:x.seconds,name:x.name})),members:[...new Set(p.members)],reminder:p.reminder===true});
@@ -451,7 +459,7 @@ async function api(req,env,path,ctx){
     q.version=2;
    }else if(p.type==="routine"){
     if(!string(p.text,160)||!validKey(p.room)||!validKey(p.assignee)||!day(p.start)||!["once","daily","weekly","biweekly","monthly","quarterly","halfyear","yearly","interval"].includes(p.repeat)||!["morning","day","evening"].includes(p.moment)||!Number.isInteger(p.minutes)||p.minutes<1||p.minutes>180||!Array.isArray(p.days)||p.days.length>7||p.days.some(x=>!Number.isInteger(x)||x<0||x>6)||!Number.isInteger(p.interval)||p.interval<1||p.interval>365)return fail("Routine invalide.");
-    Object.assign(q,{text:p.text,room:p.room,assignee:p.assignee,start:p.start,repeat:p.repeat,moment:p.moment,minutes:p.minutes,days:[...new Set(p.days)],interval:p.interval,afterDone:p.afterDone===true,reminder:p.reminder===true,libraryId:validKey(p.libraryId)?p.libraryId:undefined,rotation:p.assignee==="rotate"&&Array.isArray(p.rotation)?[...new Set(p.rotation.filter(x=>[u.id,...(c?[c.partner_id]:[])].includes(x)))]:[]});
+    Object.assign(q,{text:p.text,room:p.room,assignee:p.assignee,start:p.start,repeat:p.repeat,moment:p.moment,minutes:p.minutes,days:[...new Set(p.days)],interval:p.interval,afterDone:p.afterDone===true,reminder:p.reminder===true,priority:p.priority==="essential"?"essential":p.priority==="flexible"?"flexible":"normal",libraryId:validKey(p.libraryId)?p.libraryId:undefined,rotation:p.assignee==="rotate"&&Array.isArray(p.rotation)?[...new Set(p.rotation.filter(x=>[u.id,...(c?[c.partner_id]:[])].includes(x)))]:[]});
    }else if(p.type==="occurrence"){
     if(!validKey(p.routine)||!day(p.day)||p.key!==p.routine+":"+p.day||!["done","undo","skip","postpone"].includes(p.action)||(p.action==="postpone"&&(!day(p.to)||p.to<=p.day)))return fail("Action invalide.");
     const rootId=await hash("household:"+String(shared)+":"+scope+":routine:"+p.routine),root=await db(env,"SELECT payload FROM nous_entries WHERE id=? AND kind='household'",rootId).first();
@@ -832,7 +840,7 @@ export default {async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env,ev
   return new Response(null,{status:308,headers:{Location:ORIGIN+url.pathname+url.search,"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
  }
  try{
-  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-08-missions-visuelles-v18"});
+  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-08-maison-questionnaire-v19"});
   if(path==="/recettes-mind-days.json"&&(req.method==="GET"||req.method==="HEAD")){if(!env.AVATARS)return new Response("Catalogue indisponible",{status:404});return env.AVATARS.fetch(req);}
   if(path.startsWith("/api/"))return await api(req,env,path,ctx);
   if(/^\/avatars\/avatar-(0[1-9]|1[0-2])\.webp$/.test(path)&&(req.method==="GET"||req.method==="HEAD")){
