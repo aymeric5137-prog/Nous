@@ -128,3 +128,12 @@
 
 ## Publication V15 — 8 décembre 2026
 - Accord utilisateur pour intégrer sur main toutes les corrections de cycle-filtre-personnel : filtre strict du cycle, anniversaires, menus, swipe, astuces et réserves indépendantes. Version cible : 2026-12-08-reserves-menus-v15. Déploiement Cloudflare et validation réelle à confirmer.
+
+
+## V16 — Ma boîte à outils et réserves intelligentes — 8 décembre 2026
+- Nouvelle branche `boite-outils-famille`, issue de V15. Accès Quotidien > Notre maison > Ma boîte à outils et Conseil de famille > Nos petites routines.
+- Sept missions enfants et deux outils parents. Petite dent SVG animée, quatre cristaux, progression sans chiffres et durée choisie par le parent. Les autres missions utilisent un pictogramme animé. Pause, reprise, passage volontaire à l’étape suivante, réveil écran si compatible.
+- Routines configurables et partagées par foyer : jours, heure, personnes, ordre, durée et nom des étapes. Rappel à l’accueil et rappel push via catégorie tâches si autorisée. Une validation par routine et par jour (pas de progression individuelle enregistrée pour chaque enfant).
+- Réserves : repère dernier paquet, alerte accueil, ajout aux courses sans retrait et action Dernier utilisé avec confirmation, ajout d’abord puis retrait. Produits d’hygiène/entretien/enfants inclus. Les nouveaux articles issus des réserves sont identifiés dans la liste.
+- On vide le frigo : accès indépendant, sélection libre, import des stocks disponibles, recettes classées par ingrédients manquants, priorité optionnelle aux produits à finir, détail, ajout des manquants aux courses et sélection de la recette dans les menus. Correspondances indicatives par nom ; vérifier quantités et dates.
+- Pas de migration D1. Syntaxe intégrale des scripts et du Worker contrôlée, trois cas du repère dernier paquet vérifiés. Tests réels sur téléphone, notifications, D1 et recette/menus à effectuer. Déploiement Cloudflare non confirmé. Version cible : `2026-12-08-boite-outils-v16`.

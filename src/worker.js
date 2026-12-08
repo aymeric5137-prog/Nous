@@ -425,11 +425,19 @@ async function api(req,env,path,ctx){
   if(data.kind==="event"&&!validFamilyEvent(data.payload))return fail("Personnes ou horaires invalides.");
   if(data.kind==="household"){
    const p=data.payload,scope=shared?c.id:u.id,validKey=x=>typeof x==="string"&&/^[a-zA-Z0-9:_-]{1,100}$/.test(x),day=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+"T00:00:00Z")),color=x=>typeof x==="string"&&/^#[a-fA-F0-9]{6}$/.test(x);
-   if(!["room","member","memberstyle","setup","routine","occurrence","rule","meeting"].includes(p.type)||!validKey(p.key))return fail("Élément du foyer invalide.");
+   if(!["room","member","memberstyle","setup","routine","occurrence","rule","meeting","missionroutine","missiondone"].includes(p.type)||!validKey(p.key))return fail("Élément du foyer invalide.");
    const id=await hash("household:"+String(shared)+":"+scope+":"+p.type+":"+p.key);
    let q={type:p.type,key:p.key};
    if(p.deleted===true){if(p.type==="occurrence")return fail("Action invalide.");q.deleted=true;}
-   else if(p.type==="room"){
+   else if(p.type==="missionroutine"){
+    if(!string(p.name,80)||typeof p.hour!=="string"||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(p.hour)||!Array.isArray(p.days)||!p.days.length||p.days.length>7||p.days.some(x=>!Number.isInteger(x)||x<0||x>6)||!Array.isArray(p.steps)||!p.steps.length||p.steps.length>20||p.steps.some(x=>!x||!["teeth","dress","shoes","tidy","wash","bag","calm","home","free"].includes(x.id)||!Number.isInteger(x.seconds)||x.seconds<20||x.seconds>3600||!string(x.name,80))||!Array.isArray(p.members)||p.members.length>20||p.members.some(x=>!validKey(x)))return fail("Routine de missions invalide.");
+    Object.assign(q,{name:p.name,hour:p.hour,days:[...new Set(p.days)],steps:p.steps.map(x=>({id:x.id,seconds:x.seconds,name:x.name})),members:[...new Set(p.members)],reminder:p.reminder===true});
+   }else if(p.type==="missiondone"){
+    if(!validKey(p.routine)||!day(p.day)||p.key!==p.routine+":"+p.day)return fail("Mission invalide.");
+    const rootId=await hash("household:"+String(shared)+":"+scope+":missionroutine:"+p.routine),root=await db(env,"SELECT payload FROM nous_entries WHERE id=? AND kind='household'",rootId).first();
+    if(!root||JSON.parse(root.payload).deleted)return fail("Routine introuvable.",404);
+    Object.assign(q,{routine:p.routine,day:p.day});
+   }else if(p.type==="room"){
     if(!string(p.name,60)||!color(p.color)||!["kitchen","living","dining","bath","wc","bed","child","play","entry","laundry","outside","other"].includes(p.icon))return fail("Pièce invalide.");
     Object.assign(q,{name:p.name,color:p.color,icon:p.icon,order:Number.isInteger(p.order)?p.order:999});
    }else if(p.type==="member"){
@@ -647,8 +655,8 @@ async function api(req,env,path,ctx){
   if(!row)return fail("Aliment introuvable.",404);
   const scope=" WHERE id=? AND kind='meal' AND json_extract(payload,'$.type')='stock' AND ((owner_id=? AND couple_id IS NULL) OR (couple_id=? AND owner_id IN (?,?)))",args=[id,u.id,c?.id||"",u.id,c?.partner_id||""];
   if(p.action==="remove"){const result=await db(env,"DELETE FROM nous_entries"+scope,...args).run();if(!result.meta?.changes)return fail("Aliment introuvable.",404);return json({ok:true,id});}
-  if(p.action!=="update"||!string(p.text,100)||typeof p.quantity!=="string"||p.quantity.length>40||typeof p.day!=="string"||(p.day&&(!/^\d{4}-\d{2}-\d{2}$/.test(p.day)||!Number.isFinite(Date.parse(p.day))||new Date(p.day).toISOString().slice(0,10)!==p.day))||!["fridge","freezer","cupboard"].includes(p.place)||!["dlc","ddm","other"].includes(p.dateType)||typeof p.priority!=="boolean")return fail("Aliment ou date invalide.");
-  const payload=JSON.stringify({...JSON.parse(row.payload),type:"stock",text:p.text.trim(),quantity:p.quantity.trim(),day:p.day,place:p.place,dateType:p.dateType,priority:p.priority});
+  if(p.action!=="update"||!string(p.text,100)||typeof p.quantity!=="string"||p.quantity.length>40||typeof p.day!=="string"||(p.day&&(!/^\d{4}-\d{2}-\d{2}$/.test(p.day)||!Number.isFinite(Date.parse(p.day))||new Date(p.day).toISOString().slice(0,10)!==p.day))||!["fridge","freezer","cupboard"].includes(p.place)||!["dlc","ddm","other"].includes(p.dateType)||typeof p.priority!=="boolean"||(p.lowStock!==undefined&&typeof p.lowStock!=="boolean"))return fail("Aliment ou date invalide.");
+  const payload=JSON.stringify({...JSON.parse(row.payload),type:"stock",text:p.text.trim(),quantity:p.quantity.trim(),day:p.day,place:p.place,dateType:p.dateType,priority:p.priority,lowStock:p.lowStock===true});
   const result=await db(env,"UPDATE nous_entries SET payload=?,updated_at=?"+scope,payload,now,...args).run();if(!result.meta?.changes)return fail("Aliment introuvable.",404);return json({ok:true,id});
  }
  if(method==="POST"&&path.startsWith("/api/entries/")&&path.endsWith("/event")){
@@ -824,7 +832,7 @@ export default {async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env,ev
   return new Response(null,{status:308,headers:{Location:ORIGIN+url.pathname+url.search,"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
  }
  try{
-  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-08-reserves-menus-v15"});
+  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-08-boite-outils-v16"});
   if(path==="/recettes-mind-days.json"&&(req.method==="GET"||req.method==="HEAD")){if(!env.AVATARS)return new Response("Catalogue indisponible",{status:404});return env.AVATARS.fetch(req);}
   if(path.startsWith("/api/"))return await api(req,env,path,ctx);
   if(/^\/avatars\/avatar-(0[1-9]|1[0-2])\.webp$/.test(path)&&(req.method==="GET"||req.method==="HEAD")){
