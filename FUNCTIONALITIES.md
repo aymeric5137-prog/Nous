@@ -12,3 +12,5 @@
 - V19 (non publiée) : maison illustrée et liste quotidienne sur le même écran, filtre pièce/personne, ajout direct, questionnaire initial et révisable (responsable, fréquence, temps, priorité), mode minimum d'affichage, placard ménager partagé ou solo, lien panier et conseils de nettoyage. Ne pas supprimer les données existantes ni mélanger produits d'entretien et aliments.
 
 - Ma boîte à outils : accès principal unique dans Quotidien, missions et routines conservées.
+
+- V19.2 remplace V19.1 : accès principal unique à Ma boîte à outils dans Notre maison, pas de carte directe dans Quotidien.
