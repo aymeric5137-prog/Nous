@@ -128,3 +128,11 @@
 
 ## Publication V15 — 8 décembre 2026
 - Accord utilisateur pour intégrer sur main toutes les corrections de cycle-filtre-personnel : filtre strict du cycle, anniversaires, menus, swipe, astuces et réserves indépendantes. Version cible : 2026-12-08-reserves-menus-v15. Déploiement Cloudflare et validation réelle à confirmer.
+
+## V16 — Ma boîte à outils — 8 décembre 2026
+- Branche boite-a-outils issue de main V15 (la branche anti-gaspillage-reserves reste indépendante, non fusionnée).
+- Quotidien > Ma boîte à outils : six aventures enfants (dents, chaussures, habillage, jouets, toilette, retour au calme), personnages animés et trois étapes, progression sans chiffres, pause/reprise et remise à zéro ; six outils parents (chrono/minuteur, respiration, ménage, pause, répartition, vide-tête).
+- Durées réglables et vide-tête conservés localement par compte/appareil, pas de synchronisation ni de verrou parental. Animation respectant la préférence de mouvement réduit ; minuteurs au premier plan, arrêt à la sortie du module, pas de notification en arrière-plan.
+- Routines : ajout quotidien facultatif au foyer existant, choix de l'enfant/personne et moment ; accès depuis le module ou options d'une tâche compatible de Maison. Validation explicite de la tâche après l'aventure ; aucune validation automatique par la seule fin du minuteur. Répartition modifie les occurrences futures de la routine, comme annoncé dans l'interface.
+- Aucune migration D1. Contrôle du script navigateur extrait et douze assertions isolées réussis ; tests Node ajoutés (6aaefb7). Suite npm complète et parcours réels mobile/D1 non exécutés : réseau GitHub indisponible dans le terminal.
+- Demande utilisateur de mise à disposition pour essai. Version cible 2026-12-08-boite-outils-v16 ; fusion main autorisée pour ce module uniquement, déploiement Cloudflare et validation sur téléphone à confirmer.
