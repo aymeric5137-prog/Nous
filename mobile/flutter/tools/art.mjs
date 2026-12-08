@@ -17,3 +17,41 @@ function watercolorArt(id){
 }
 import { mkdirSync,writeFileSync } from 'node:fs';
 const dir=process.argv[2];mkdirSync(dir,{recursive:true});for(const id of ['autumn','raw','winter','spring','summer','night','romantic'])writeFileSync(dir+'/'+id+'.svg','<svg xmlns="http://www.w3.org/2000/svg" width="700" height="280" viewBox="0 0 700 280">'+watercolorArt(id)+'</svg>');
+
+// Minimal SVG-only adapter for the original web recipe drawings.
+const groceryNorm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+class Node { constructor(tag){this.tag=tag;this.attrs={};this.children=[];this.namespaceURI='http://www.w3.org/2000/svg'} setAttribute(k,v){this.attrs[k]=v} append(x){this.children.push(x)} xml(){return '<'+this.tag+Object.entries(this.attrs).map(([k,v])=>' '+k+'="'+esc(v)+'"').join('')+'>'+this.children.map(x=>x.xml()).join('')+'</'+this.tag+'>'} }
+const el=tag=>new Node(tag);const document={createElementNS:(_,tag)=>new Node(tag)};
+function recipeDrawingType(name){let n=groceryNorm(name);return /mugcake/.test(n)?"mug":/compote|yaourt/.test(n)?"yogurt":/banane|brochette.*fruit|salade de fruit/.test(n)?"fruit":/cookie|biscuit/.test(n)?"cookies":/pancake|crepe|gaufre/.test(n)?"pancakes":/gateau|tarte.*sucr|cake/.test(n)?"cake":/pizza/.test(n)?"pizza":/wrap|quesadilla|tacos/.test(n)?"wrap":/croque|tartine|toast|sandwich/.test(n)?"toast":/omelette|oeuf/.test(n)?"egg":/soupe|veloute/.test(n)?"soup":/salade/.test(n)?"salad":/gratin/.test(n)?"gratin":/pate|spaghetti|coquillette|gnocchi|nouille/.test(n)?"pasta":/riz|semoule|couscous/.test(n)?"grain":/pomme de terre|nachos|frite/.test(n)?"roast":"plate"}
+function recipeDrawing(name,compact=false){let wrap=el("span",null,"recipe-illustration"+(compact?" compact":"")),svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 220 132");svg.setAttribute("aria-hidden","true");wrap.setAttribute("aria-hidden","true");wrap.append(svg);let ink="#856650",cream="#fff7e6",sage="#859779",green="#617957",terra="#bd765c",gold="#ddb77d",choc="#805e4d",kind=recipeDrawingType(name);
+function node(tag,a){let x=document.createElementNS(svg.namespaceURI,tag);for(let [k,v] of Object.entries(a))x.setAttribute(k,v);svg.append(x);return x}
+function ellipse(x,y,rx,ry,fill,stroke="none",w=1.5){node("ellipse",{cx:x,cy:y,rx,ry,fill,stroke,"stroke-width":w})}
+function path(d,fill="none",stroke=ink,w=1.7){node("path",{d,fill,stroke,"stroke-width":w,"stroke-linecap":"round","stroke-linejoin":"round"})}
+function rect(x,y,w,h,fill,stroke=ink,r=5){node("rect",{x,y,width:w,height:h,rx:r,fill,stroke,"stroke-width":1.5})}
+function dot(x,y,r,fill){ellipse(x,y,r,r*.79,fill)}
+function leaf(x,y,rot=0){node("ellipse",{cx:x,cy:y,rx:9,ry:4,fill:sage,transform:"rotate("+rot+" "+x+" "+y+")"});path("M"+(x-5)+" "+y+"q5 1 10 -1","none",green,1)}
+function plate(){ellipse(110,104,75,12,"#d3bda238");ellipse(110,70,80,49,cream,"#bca28b",1.8);ellipse(110,70,67,38,"#eadcc7","#c7b29a",1)}
+function bowl(fill){ellipse(110,108,58,9,"#d3bda24d");path("M49 62 Q54 108 110 112 Q166 108 171 62Z",cream,ink);ellipse(110,62,61,24,fill,ink);path("M57 82 Q110 107 163 82","none","#c7a88f",1.3)}
+function herbs(){leaf(35,24,-28);leaf(43,17,40);leaf(181,108,-34);leaf(190,100,30);dot(27,29,2,terra);dot(194,111,2,terra)}
+function bread(x,y,rot=0){let d="M"+x+" "+(y+12)+"q-8 -15 5 -20q20 -9 40 0q13 6 5 20l-4 30q-23 7 -46 0Z";node("path",{d,fill:"#d9ad76",stroke:ink,"stroke-width":1.5,transform:"rotate("+rot+" "+(x+24)+" "+(y+14)+")"});node("ellipse",{cx:x+23,cy:y+17,rx:18,ry:15,fill:"#efd3a1",transform:"rotate("+rot+" "+(x+24)+" "+(y+14)+")"})}
+function berry(x,y){dot(x,y,6,terra);leaf(x+2,y-6,-30)}
+herbs();
+if(kind==="pizza"){plate();ellipse(110,70,55,34,gold,ink);ellipse(110,70,48,29,"#d99a66");for(let [x,y] of [[85,57],[130,56],[106,76],[141,82],[78,80]]){dot(x,y,7,terra);dot(x+1,y-1,2,"#f0b5a1")}for(let [x,y] of [[99,52],[118,89],[145,67],[88,89]])leaf(x,y,-25);path("M110 70L155 50M110 70L150 93","none",ink,1.3)}
+else if(kind==="toast"){plate();bread(63,47,-12);bread(108,48,12);for(let [x,y] of [[85,58],[127,60],[139,76],[91,82]]){dot(x,y,7,terra);leaf(x+9,y-3,35)}path("M69 68q15 11 32 0m18 6q14 10 30 -1","none",cream,3)}
+else if(kind==="wrap"){plate();for(let [x,y] of [[62,50],[111,62]]){path("M"+x+" "+y+"q20 -12 47 4l-16 34q-24 8 -40 -8Z",gold,ink);path("M"+x+" "+y+"q20 -14 47 4","none",green,5);path("M"+(x+5)+" "+(y-2)+"q16 -5 32 5","none",terra,4);path("M"+(x+12)+" "+(y+13)+"l19 15","none","#b18b5d",1.4)}}
+else if(kind==="egg"){plate();path("M60 75q-1 -23 30 -23q10 -16 28 -3q30 -5 36 14q20 25 -17 31q-24 18 -43 -1q-34 7 -34 -18Z",cream,ink);ellipse(108,69,21,16,"#e8b44f","#bd8d49");leaf(150,51,-35);leaf(69,92,25)}
+else if(kind==="soup"){bowl("#cd8063");path("M76 62q35 -20 65 0q-20 18 -48 3q17 -8 34 -3","none",cream,2.4);leaf(114,56,-23);for(let x of [88,109,130])path("M"+x+" 31q-8 -9 0 -18","none","#aa907b",1.4)}
+else if(kind==="salad"){bowl("#a6ad85");for(let i=0;i<12;i++){let x=66+(i*29)%87,y=48+(i*17)%30;leaf(x,y,i*37);if(i%2===0)dot(x+3,y+3,5,terra);else dot(x+3,y-2,4,gold)}}
+else if(kind==="grain"||kind==="pasta"){bowl(kind==="grain"?"#d7b783":"#e6bf82");for(let i=0;i<20;i++){let x=61+(i*23)%98,y=48+(i*11)%31;if(kind==="grain")ellipse(x,y,3.8,1.8,i%3===0?cream:gold,"#b78d59",.8);else path("M"+x+" "+y+"q-6 -5 0 -8t8 4","none","#ab8152",2);if(i%5===0){dot(x+4,y,4,terra);leaf(x,y-4,i*20)}}}
+else if(kind==="gratin"){ellipse(110,103,63,9,"#d3bda244");rect(46,45,128,55,"#a4ab91",ink,11);rect(53,50,114,42,gold,ink,9);for(let i=0;i<14;i++){let x=65+(i*29)%90,y=57+(i*13)%28;path("M"+x+" "+y+"q-7 -5 0 -9t7 4","none","#b58355",2);if(i%4===0)dot(x,y,3,terra)}}
+else if(kind==="roast"){plate();for(let i=0;i<10;i++){let x=68+(i*31)%89,y=47+(i*17)%44;path("M"+x+" "+y+"l16 5 -6 15 -17 -7Z",gold,"#a97b52",1.3);if(i%3===0)leaf(x+3,y-4,-23)}}
+else if(kind==="pancakes"){plate();for(let y of [83,75,67,59])ellipse(110,y,43,17,gold,ink,1.1);path("M83 56q25 -10 46 0l-4 13q-15 5 -32 -2Z","#c79056","none");rect(103,46,16,10,"#f4df9c","#b7a16b",2);berry(137,63);berry(147,69)}
+else if(kind==="cookies"){plate();for(let [x,y] of [[82,60],[129,54],[114,86]]){ellipse(x,y,26,19,gold,ink);for(let [dx,dy] of [[-11,-5],[6,-8],[13,3],[-4,7]])dot(x+dx,y+dy,3,choc)}}
+else if(kind==="cake"){plate();path("M75 58l58 -23 24 26v28l-82 10Z",gold,ink);path("M75 58l58 -23 24 26 -82 12Z",cream,ink);path("M75 84l82 -10","none","#c39170",3);berry(130,44);leaf(140,46,28)}
+else if(kind==="mug"){ellipse(112,111,56,8,"#d3bda244");path("M145 58q34 -10 32 13q-2 17 -29 17","none",ink,5);path("M66 51l7 49q37 22 75 0l6 -49Z","#a7af9b",ink);ellipse(110,51,44,14,choc,ink);for(let i=0;i<6;i++)dot(80+i*11,48+i%2*4,3,"#d3ab7b");path("M82 34q-8 -9 0 -17M108 32q-8 -9 0 -17","none","#ad927a",1.5)}
+else if(kind==="yogurt"){bowl("#f2e8ce");for(let [x,y] of [[87,55],[113,65],[132,50],[142,68]])berry(x,y);for(let i=0;i<8;i++)dot(72+(i*21)%77,50+(i*9)%25,3,gold)}
+else if(kind==="fruit"){plate();for(let [x,y] of [[82,54],[118,67],[141,82],[98,90]]){berry(x,y);ellipse(x+6,y+3,8,6,gold,ink,1);dot(x-7,y+6,4,"#9f7781")}path("M67 71q23 35 59 13","none",gold,9);path("M67 71q23 35 59 13","none",ink,1.1)}
+else{plate();for(let [x,y] of [[87,57],[106,70],[125,59],[136,80]]){ellipse(x,y,14,9,gold,ink,1);leaf(x-4,y-6,-30);dot(x+8,y+5,4,terra)}}
+return wrap}
+const foodDir=process.argv[3];mkdirSync(foodDir,{recursive:true});for(const name of ['pizza','toast','wrap','omelette','soupe','salade','riz','pates','gratin','frites','pancake','cookie','gateau','mugcake','yaourt','banane','plat']){const svg=recipeDrawing(name).children[0];svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width','220');svg.setAttribute('height','132');writeFileSync(foodDir+'/'+recipeDrawingType(name)+'.svg',svg.xml())}
