@@ -10,3 +10,10 @@
 - [ ] Porter notifications natives et gestion des sessions sécurisées. Tester synchronisation, hors ligne et erreurs de réseau.
 - [ ] Configurer la signature Android permanente de bêta via un secret sécurisé, sans la déposer dans GitHub. Préparer iOS et les mises à jour.
 - [ ] Comparer écran par écran avec le site et valider la parité avant production.
+
+
+## Mise à jour V0.3
+- [x] Confirmer la compilation V0.2 et identifier l'artefact.
+- [x] Porter les actions de base courses, réserves, relais et checklist des tâches déjà configurées, ainsi que le suivi privé périodes/symptômes et le consentement au partage.
+- [ ] Confirmer compilation V0.3, tests sur compte dédié (notamment cycle, consentement révoqué, échéances Maison, modification d'un menu, dates et quantités).
+- [ ] Terminer les modules mentionnés ci-dessus : parité graphique et fonctionnelle complète, configuration et prédictions du cycle, catégories produits, préférences alimentaires, Maison complète, calendrier, Safe Place, notifications, médias, iOS et signature stable.
