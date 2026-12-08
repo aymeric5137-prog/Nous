@@ -10,3 +10,5 @@
 - Correctif V19 : boîte à outils déplacée en première carte du Quotidien, doublon Maison et raccourci Conseil retirés ; missions et routines conservées. Syntaxe contrôlée et une seule entrée de menu vérifiée.
 
 - V19.2 : accès unique Ma boîte à outils dans Notre maison, première carte ; entrée Quotidien retirée. Syntaxe et unicité vérifiées.
+
+- V20 : Outils remplace Messages dans la barre basse ; Messages accessible en haut avec badge, suppression de la carte redondante Maison. Syntaxe, unicité et routage des sous-pages outils vérifiés.
