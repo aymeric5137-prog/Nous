@@ -9,3 +9,5 @@
 - Maison : conserver le dessin des pièces et une liste quotidienne unique. Filtres sur place, ajout direct, réglages avancés repliés. Le questionnaire doit rester facultatif et ne jamais supprimer les routines existantes sans action explicite.
 
 - Ma boîte à outils : une seule entrée principale, première carte de Quotidien ; pas de doublon dans Notre maison ou Conseil de famille.
+
+- Dernier choix utilisateur : Ma boîte à outils uniquement dans Notre maison, en première carte ; retirer l’entrée directe de Quotidien. Cette consigne remplace celle de V19.1.
