@@ -20,3 +20,6 @@
 - [ ] V19.2 : confirmer sur mobile l’accès Quotidien > Notre maison > Ma boîte à outils et la disparition de l’entrée directe. Publication à confirmer après accord.
 
 - [ ] V20 : vérifier barre basse, bulle Messages, non-lus et notifications sur téléphone solo/couple et thèmes ; vérifier build et version Cloudflare. Accord reçu pour publier.
+
+- [ ] V21 : accord explicite de publication, npm run check, tests D1 et téléphones sur deux comptes. Améliorer classement libre (quantités, catégories repas/cadeaux/conseil), organisation solo, suivi des tâches non prises et notification de clôture ; corriger les courses via liste existante. Pas de relance au déposant.
+- [ ] Boîte à outils : transition enfant « Encore un petit moment » (papillon/fusée/fleur/renard, 1–15 min, étape suivante), réorganisation des outils, favoris, mode vacances, activités, listes de départ, vêtements et journée faible énergie à concevoir.
