@@ -138,5 +138,15 @@ export async function runReminders(env,ms=Date.now()){
   }
   if(cat)for(const user of recipients)await notifyUser(env,user,cat,n,key);
  }
+
+ // Routines choisies par le foyer : rappel à l’heure locale, dédupliqué par jour.
+ const weekday=new Date(day+"T12:00:00Z").getUTCDay(),hh=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+ const missions=await db(env,"SELECT e.id,e.owner_id,e.couple_id,e.payload,c.a,c.b FROM nous_entries e LEFT JOIN nous_couples c ON c.id=e.couple_id WHERE e.kind='household' AND json_extract(e.payload,'$.type')='missionroutine' AND json_extract(e.payload,'$.deleted') IS NOT 1 AND json_extract(e.payload,'$.reminder')=1 AND json_extract(e.payload,'$.hour') BETWEEN ? AND ? LIMIT 1000",hh(Math.max(0,minute-14)),hh(minute)).all();
+ for(const e of missions.results){
+  const p=JSON.parse(e.payload);if(!Array.isArray(p.days)||!p.days.includes(weekday))continue;
+  const done=await db(env,"SELECT id FROM nous_entries WHERE kind='household' AND json_extract(payload,'$.type')='missiondone' AND json_extract(payload,'$.routine')=? AND json_extract(payload,'$.day')=? AND ((couple_id IS NULL AND owner_id=?) OR (couple_id=?)) LIMIT 1",p.key,day,e.owner_id,e.couple_id||"").first();if(done)continue;
+  const recipients=e.couple_id?[e.a,e.b].filter(Boolean):[e.owner_id];
+  for(const user of recipients)await notifyUser(env,user,"tasks",notice("Nos petites missions","Une routine est prête à être lancée.","home","mission-"+e.id),"mission-"+e.id+"-"+day);
+ }
  if(daily){await db(env,"DELETE FROM nous_push_sent WHERE created_at<?",ms-45*DAY).run();await db(env,"DELETE FROM nous_push_subs WHERE NOT EXISTS (SELECT 1 FROM nous_sessions a WHERE a.token_hash=nous_push_subs.session_hash AND a.expires_at>?)",ms).run()}
 }
