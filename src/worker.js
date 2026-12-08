@@ -112,6 +112,13 @@ async function schoolCalendar(req){
  return json({days,schoolDays,covered});
 }
 
+
+const cycleToday=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris"}).format(new Date());
+const cycleDayValid=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+async function periodHistory(env,owner){const id=await hash("cycle-period:"+owner),row=await db(env,"SELECT payload FROM nous_entries WHERE id=? AND owner_id=? AND couple_id IS NULL AND kind='cycleperiod-private'",id,owner).first();return {id,raw:row?.payload||null,ranges:row?JSON.parse(row.payload).ranges||[]:[]}}
+function periodDays(ranges,today=cycleToday()){let days=new Map();for(let r of ranges){if(!cycleDayValid(r.start)||r.start>today)continue;let end=r.end&&r.end<today?r.end:today;if(!cycleDayValid(end)||end<r.start)continue;for(let t=Date.parse(r.start),last=Date.parse(end);t<=last;t+=DAY){let day=new Date(t).toISOString().slice(0,10);days.set(day,1+Math.round((t-Date.parse(r.start))/DAY))}}return days}
+async function cycleDaySave(env,owner,p,now){const id=await hash("cycleday:"+owner+":"+p.day);await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,NULL,'cycleday',?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",id,owner,JSON.stringify(p),now,now).run();return id}
+
 async function api(req,env,path,ctx){
  if(!env.DB)return fail("Base de données non configurée.",503);
  const method=req.method,ip=req.headers.get("CF-Connecting-IP")||"unknown",now=Date.now();
@@ -233,6 +240,32 @@ async function api(req,env,path,ctx){
   // Désassociation à implémenter avec politique d'export et d'effacement avant mise en production.
   return fail("La désassociation n’est pas encore disponible.",501);
  }
+
+ if(path==="/api/cycle-quick"&&(method==="GET"||method==="POST")){
+  let state=await periodHistory(env,u.id),today=cycleToday();
+  if(method==="GET")return json({ranges:state.ranges});
+  const action=data.action;
+  if(action==="start"||action==="stop"){
+   const ranges=state.ranges.slice(),last=ranges.at(-1),active=last?.end===null?last:null;
+   if(action==="start"&&!active){if(last?.end===today)ranges[ranges.length-1]={...last,end:null};else ranges.push({start:today,end:null});}
+   else if(action==="stop"&&active){ranges[ranges.length-1]={...active,end:today};}
+   else return json({ranges});
+   if(ranges.length>1000)return fail("Historique trop volumineux.");
+   const payload=JSON.stringify({ranges});
+   if(state.raw===null){const result=await db(env,"INSERT OR IGNORE INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,NULL,'cycleperiod-private',?,?,?)",state.id,u.id,payload,now,now).run();if(!result.meta?.changes)return fail("Le suivi a changé, réessaie.",409)}
+   else{const result=await db(env,"UPDATE nous_entries SET payload=?,updated_at=? WHERE id=? AND owner_id=? AND payload=?",payload,now,state.id,u.id,state.raw).run();if(!result.meta?.changes)return fail("Le suivi a changé, réessaie.",409)}
+   return json({ranges});
+  }
+  if(action==="symptom"){
+   const symptom=typeof data.symptom==="string"?data.symptom.trim():"";if(!string(symptom,60)||typeof data.enabled!=="boolean")return fail("Symptôme invalide.");
+   const row=await db(env,"SELECT payload FROM nous_entries WHERE owner_id=? AND couple_id IS NULL AND kind='cycleday' AND json_extract(payload,'$.day')=? ORDER BY updated_at DESC,created_at DESC LIMIT 1",u.id,today).first();
+   const old=row?JSON.parse(row.payload):{},symptoms=new Set(Array.isArray(old.symptoms)?old.symptoms:[]);
+   if(data.enabled){if(symptoms.size>=40&&!symptoms.has(symptom))return fail("Trop de symptômes pour cette journée.");symptoms.add(symptom)}else symptoms.delete(symptom);
+   const payload={...old,day:today,symptoms:[...symptoms]};if(!data.enabled&&symptom==="Migraine")payload.migraine=null;
+   await cycleDaySave(env,u.id,payload,now);return json({day:today,payload});
+  }
+  return fail("Action de suivi invalide.");
+ }
  if(path==="/api/cycle-sharing"&&(method==="GET"||method==="POST")){
   const sharingId=async owner=>hash("cycle-sharing:"+owner+":"+c.id);
   if(!c){if(method==="POST")return fail("Associe d’abord ton partenaire.");return json({enabled:false,partner:null});}
@@ -251,9 +284,10 @@ async function api(req,env,path,ctx){
   const p=JSON.parse(prefRow.payload);if(p.enabled===false)return json({enabled,partner:null});
   const dayValid=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x);
   const pref={start:dayValid(p.start)?p.start:"",length:Number.isInteger(p.length)&&p.length>=15&&p.length<=60?p.length:null,duration:Number.isInteger(p.duration)&&p.duration>=1&&p.duration<=15?p.duration:5,irregular:p.irregular===true};
-  const rows=await db(env,"SELECT payload FROM nous_entries WHERE kind='cycleday' AND owner_id=? AND couple_id IS NULL ORDER BY created_at DESC LIMIT 200",c.partner_id).all();
+  const rows=await db(env,"SELECT payload FROM nous_entries WHERE kind='cycleday' AND owner_id=? AND couple_id IS NULL ORDER BY updated_at DESC,created_at DESC LIMIT 200",c.partner_id).all();
   const days=[],seen=new Set();
   for(const row of rows.results){const q=JSON.parse(row.payload);if(!dayValid(q.day)||seen.has(q.day))continue;seen.add(q.day);const allowedNeeds=new Set(["🤗 Un câlin","🛋️ Du repos","🍵 Une boisson chaude","🧸 Une bouillotte","🤍 De la douceur","🧘 Du calme","🛒 Un coup de main","💬 Être écouté·e"]);const needs=q.shareNeeds===true&&Array.isArray(q.needs)?q.needs.filter(x=>allowedNeeds.has(x)):[];days.push({day:q.day,period:q.period===true,...(needs.length?{needs}: {})});}
+  for(let [day,number] of periodDays((await periodHistory(env,c.partner_id)).ranges)){let item=days.find(x=>x.day===day);if(item){item.period=true;item.periodDay=number}else days.push({day,period:true,periodDay:number})}
   // Recheck consent after reading, before returning any cycle data.
   if(!(await db(env,"SELECT id FROM nous_entries WHERE id=? AND owner_id=? AND kind='cycle-sharing-private'",await sharingId(c.partner_id),c.partner_id).first()))return json({enabled,partner:null});
   return json({enabled,partner:{pref,days}});
@@ -275,6 +309,10 @@ async function api(req,env,path,ctx){
   if(k==="fruitpandora"&&!(await fruitPactOpen(env,u,c)))return fail("Le pacte doit être accepté par les deux partenaires.",403);
    if(k==="household"){
    const rows=await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind='household' AND (owner_id=? AND couple_id IS NULL OR couple_id=?) ORDER BY updated_at DESC LIMIT 10000",u.id,c?.id||"").all();
+   return json({entries:rows.results.map(r=>({...r,payload:JSON.parse(r.payload)}))});
+  }
+  if(k==="cycleday"){
+   const rows=await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM (SELECT *,ROW_NUMBER() OVER (PARTITION BY json_extract(payload,'$.day') ORDER BY updated_at DESC,created_at DESC) AS rank FROM nous_entries WHERE kind='cycleday' AND owner_id=? AND couple_id IS NULL) WHERE rank=1 ORDER BY updated_at DESC LIMIT 1500",u.id).all();
    return json({entries:rows.results.map(r=>({...r,payload:JSON.parse(r.payload)}))});
   }
   if(k==="shopping")await materializeShoppingRules(env,u,c,now);
@@ -333,6 +371,10 @@ async function api(req,env,path,ctx){
   }
   if(data.kind==="appmode"){if(shared||!["solo","couple"].includes(data.payload.mode))return fail("Mode invalide.");const id=await hash("appmode:"+u.id);await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",id,u.id,null,"appmode",JSON.stringify({mode:data.payload.mode}),now,now).run();return json({id});}
   if(["cyclepref","cycleday","medication","medtake","medschedule","welcome","happiness","magquiz","avatarpref","sport","wellness","media"].includes(data.kind)&&shared)return fail("Ces données sont personnelles.");
+  if(data.kind==="cycleday"){
+   const p=data.payload;if(!cycleDayValid(p.day)||p.day>cycleToday()||(p.symptoms!==undefined&&(!Array.isArray(p.symptoms)||p.symptoms.length>40||p.symptoms.some(x=>!string(x,60)))))return fail("Journée invalide.");
+   return json({id:await cycleDaySave(env,u.id,p,now)});
+  }
   if(data.kind==="avatarpref"&&(typeof data.payload.name!=="string"||data.payload.name.length>30||!["neutral","woman","man"].includes(data.payload.gender)||!["default","rose","blue","green","gold","purple"].includes(data.payload.color)||!["","🎀","👑","🎩","🌸","⭐","🧢","🦋","tuft","flower","beanie","glasses","headphones","heart","star","moon","bow"].includes(data.payload.accessory)))return fail("Personnalisation invalide.");
   if(data.kind==="wellness"&&data.payload.type==="sleep"){
    const p=data.payload,day=p.day;
