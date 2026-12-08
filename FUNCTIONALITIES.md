@@ -14,3 +14,5 @@
 - Ma boîte à outils : accès principal unique dans Quotidien, missions et routines conservées.
 
 - V19.2 remplace V19.1 : accès principal unique à Ma boîte à outils dans Notre maison, pas de carte directe dans Quotidien.
+
+- V20 : accès unique de menu Ma boîte à outils dans la barre basse, messagerie quotidienne en haut pour les couples avec non-lus ; missions, routines et messagerie conservées.
