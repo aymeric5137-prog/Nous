@@ -1,5 +1,11 @@
 # État du projet — Mind & Days
 
+## Courses et réserves — 8 décembre 2026
+- Branche `fix/swipe-courses`, non publiée : glissement gauche court pour révéler la corbeille, long pour supprimer directement, déplacement de la ligne pendant le geste, défilement vertical préservé, suppression après réponse serveur sans nouvelle lecture de toute la liste.
+- Réserves : sections repliables Tout / Frigo / Congélateur / Placards, ajout par rangement, bouton + Courses par aliment avec indication si déjà dans la liste. L'ajout ne retire pas le stock ; dédoublonnage serveur conservé, portée personnelle ou partagée conservée.
+- Syntaxe du script navigateur et six cas simulés du swipe vérifiés. À tester sur vrai téléphone Android/iOS, notamment défilement, geste rapide, retour réseau et synchronisation couple. Ne pas publier sans accord explicite.
+- À faire séparément : outil anti-gaspillage « On vide le frigo » indépendant des menus, sélection d'ingrédients, priorité péremption, idées de restes, classement des recettes.
+
 ## 8 décembre 2026 — calendrier et cycle
 - Branche de travail : amelioration-calendrier, sans publication.
 - Appui long ou simple sur un rendez-vous saisi : menu de gestion. Modification et déplacement en place, suppression confirmée. Permissions d'origine conservées ; éléments synchronisés non modifiables.
