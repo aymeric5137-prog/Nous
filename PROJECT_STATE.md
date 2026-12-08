@@ -103,3 +103,8 @@
 ## Cycle et filtre par personne — 8 décembre 2026
 - Corrige la règle V14 : le cycle personnel ne reste plus affiché lorsqu’un autre membre est sélectionné. Les règles réelles et estimées ne sont visibles que dans Tous ou le filtre de leur propriétaire ; le partage existant reste soumis au consentement. Même filtre sur l’accueil, les lignes de l’agenda et les pastilles. Ne pas coder en dur les prénoms : utiliser l’identifiant du compte, même si son nom affiché est « À définir ».
 - Huit cas de filtrage et syntaxe des scripts validés. Branche `cycle-filtre-personnel`, non publiée ; test mobile restant.
+
+
+## Anniversaires simplifiés — 8 décembre 2026
+- Formulaire : prénom, nom facultatif, date, rappel Jour J / J-2 + Jour J / J-3 + Jour J / aucun. Ajout partagé en couple, privé en solo. Anciennes dates conservées et anciens délais compatibles. Emoji 🎉 dans le planning et sur l'accueil ; petites suggestions de message, appel ou cadeau sans questionnaire ni suivi imposé.
+- Rappels visibles sur l'accueil lorsque la date approche ; prise en charge J-2/J-3 par le service push existant, sous réserve d'activation et de déploiement. Syntaxe et six cas de rappel vérifiés. Branche `cycle-filtre-personnel`, non publiée ; test mobile et push réel restant.
