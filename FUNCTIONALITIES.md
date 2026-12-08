@@ -17,3 +17,13 @@ La référence complète est le code du site dans `src/app.js`, `src/worker.js` 
 | Distribution | APK de test debug | Signature stable, mises à jour, iOS, stores |
 
 Chaque fonctionnalité nécessite un test réel sur téléphone et une vérification des contrats API. Les rubriques non portées sont signalées, pas présentées comme fonctionnelles.
+
+
+## État V0.3 (sources enregistrées, build en cours)
+| Module | Portage ajouté | Limites |
+|---|---|---|
+| Courses | Ajout libre et raccourcis, mode illustré/écrit, coche/décoche, quantités, retrait | Catalogue complet et indispensables |
+| Réserves | Ajouter, modifier, retirer, dates, priorité, panier | Historique, idées anti-gaspillage |
+| Maison | Checklist avec échéances, report, passage, attribution tournante | Configuration et édition des pièces/routines |
+| Relais | Demande, réponse, clôture, raccourci accueil | Push natif |
+| Cycle | Début/fin, historique, symptômes personnels, consentement et lecture du partage | Réglages, calendrier et estimations complètes, affichage agenda |
