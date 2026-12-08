@@ -606,6 +606,7 @@ html[data-nous-theme="night"] #screen .daily-menu-strip .daily-menu-date[data-me
 .house-simple-list{display:grid;grid-template-columns:1fr;gap:8px}.house-simple-list .house-task-line{width:100%;margin:0}.house-simple-list .house-highlight{min-height:54px;width:100%;text-align:left}.house-simple-list .cocon-task-glyph{font-size:1.45rem}.house-room[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:-2px}
 .house-plan-choice{display:flex;align-items:center;gap:8px;width:100%;text-align:left}.house-plan-choice strong{flex:1}.house-plan-choice[aria-pressed="true"]{outline:2px solid currentColor}.household-root progress{width:100%}
 .top-messages{position:relative}.top-messages .nous-nav-icon{width:21px;height:21px}.top-messages .nous-unread{position:absolute;top:-3px;right:-3px}
+.brain-note textarea{width:100%;resize:vertical;min-height:110px}.brain-chat-card{display:grid;gap:8px;min-width:0}.brain-chat-card p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.brain-choice{display:flex;align-items:flex-start;gap:8px}.brain-choice input{width:20px;height:20px;flex-shrink:0;margin:3px 0}.brain-task{display:grid;gap:4px}.brain-task input[type=text]{min-width:0;width:100%}.brain-chat-card button{white-space:normal}
 </style></head>
 <body><main><header><div><div class="mind-brand"><img src="/icon.svg?v=mind-days" alt="" width="50" height="50"><div><div class="brand">Mind &amp; Days</div><div class="tag">La vie, en harmonie.</div></div></div></div><div><button id="install" type="button" class="secondary">Installer</button><div id="top"></div></div></header><div id="screen"></div><div id="status" class="status" role="status" aria-live="polite"></div></main><nav class="nav" id="nav" aria-label="Navigation principale" hidden></nav>
 <script src="/fruit-aymeric.js"></script>
@@ -1282,11 +1283,26 @@ async function homeCycleShortcut(slot){
 }
 function homeShortcutInfo(){let overlay=el("div",null,"nous-edit-overlay"),panel=el("section",null,"nous-edit-panel"),close=()=>overlay.remove();panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.append(el("h2","Mes raccourcis"),el("p","🌸 Appuie au début de tes règles, puis une nouvelle fois à la fin. Le compteur et le calendrier se mettent à jour."),el("p","🤕 Les symptômes choisis sont notés en un appui, dans ton suivi privé."),...(me.couple?[el("p","🤝 Les mains permettent de demander un relais à ton partenaire.")]:[]),button("Personnaliser mes raccourcis santé",()=>{close();return show("homeprefs")},"secondary"),button("Fermer",close,"link"));overlay.append(panel);openNousOverlay(overlay,close)}
 function homeLazyFold(label,build){let d=softFold(label),loaded=false;d.addEventListener("toggle",()=>{if(d.open&&!loaded){loaded=true;d.append(build())}});return d}
+
+function openBrainNote(){
+ const overlay=el("div",null,"nous-edit-overlay"),panel=el("section",null,"nous-edit-panel brain-note"),t=el("textarea"),key="nous-parent-tools-"+me.user.id;
+ let busy=false,token=crypto.randomUUID();const close=()=>{if(!busy)overlay.remove()};
+ t.rows=5;t.maxLength=2000;t.placeholder="Tout ce qui te passe par la tête…";t.setAttribute("aria-label","Mes pensées");
+ let status=el("p","","muted");status.setAttribute("role","status");
+ const keep=button("Garder pour moi",()=>{if(busy||!t.value.trim())return;try{let p=JSON.parse(localStorage.getItem(key)||"null")||{durations:{},notes:[]};p.notes=Array.isArray(p.notes)?p.notes:[];p.notes.unshift({id:token,text:t.value.trim()});localStorage.setItem(key,JSON.stringify(p));close();say("Pensée privée déposée ♡")}catch{status.textContent="Impossible de garder la note sur cet appareil."}},"secondary");
+ const send=button("Déposer pour nous deux ♡",async()=>{if(busy||!t.value.trim()||!me.couple)return;busy=true;send.disabled=keep.disabled=t.disabled=true;status.textContent="Mind & Days organise tes pensées…";try{await api("entries","POST",{kind:"message",shared:true,payload:{type:"brain",token,text:t.value.trim()}});busy=false;close();say("Pensées envoyées. Tu peux souffler ♡")}catch(e){status.textContent="Envoi non confirmé. Tu peux réessayer sans doublon.";busy=false;send.disabled=keep.disabled=t.disabled=false}});
+ panel.append(el("h2","🧠 Je vide ma tête"),el("p","Dépose ce que tu as en tête, sans rien classer."),t);
+ if(me.couple)panel.append(el("small","Partager envoie le texte de cette note dans votre messagerie et ajoute les courses reconnues. Garde ici pour toi les pensées personnelles.","muted"),send);
+ panel.append(keep,el("small","Une note privée reste sur cet appareil, dans les outils des parents.","muted"),status,button("Fermer",close,"link"));
+ overlay.append(panel);openNousOverlay(overlay,close);t.focus()
+}
+
 async function newHome(){
  screen.classList.add("nous-compact-home","home-light-dashboard");
  screen.append(homeInfoBar());
  let quick=el("div",null,"home-quick-actions"),cycle=el("div",null,"home-cycle-shortcut");quick.append(cycle);homeCycleShortcut(cycle).catch(()=>{});
  if(me.couple){let b=button("",()=>show("need"),"home-quick-icon secondary");b.append(el("span","🤝"));b.classList.add("health-icon");b.setAttribute("aria-label","J’ai besoin de relais");b.title="J’ai besoin de relais";quick.append(b)}
+ let brain=button("🧠",openBrainNote,"home-quick-icon secondary health-icon");brain.setAttribute("aria-label","Je vide ma tête");brain.title="Je vide ma tête";quick.append(brain);
  let info=button("ⓘ",homeShortcutInfo,"link home-shortcut-info");info.setAttribute("aria-label","Informations sur les raccourcis");quick.append(info);screen.append(quick);
  if(me.couple){let slot=el("div",null,"relay-home");screen.append(slot);relayHome(slot).catch(()=>{})}
  let meals=compactHomeMeals(),agenda=homeAgenda(meals.setDay);agenda.querySelector("h2 button").textContent="Ma journée ›";screen.append(agenda);let birthdays=el("div",null,"home-birthday-notices");screen.append(birthdays);homeNotices(birthdays).catch(()=>{});screen.append(meals.card);let missionSlot=el("div");screen.append(missionSlot);homeMissionReminder(missionSlot).catch(()=>{});let lowSlot=el("div");screen.append(lowSlot);homeLowStock(lowSlot).catch(()=>{});
@@ -1412,10 +1428,41 @@ async function chatPage(){
   let overlay=el("div",null,"voice-overlay chat-image-overlay"),img=el("img");img.src=src;img.alt="Photo du message";let close=()=>overlay.remove();
   overlay.append(img,button("Fermer",close,"secondary"));overlay.onclick=e=>{if(e.target===overlay)close()};openNousOverlay(overlay,close)
  }
+ const brainDrafts=new Map();
+
+ function renderBrain(e,b){
+  const p=e.payload,own=e.owner_id===me.user.id,items=Array.isArray(p.items)?p.items:[],tasks=Array.isArray(p.tasks)?p.tasks:[],uncertain=Array.isArray(p.uncertain)?p.uncertain:[];
+  let replies=messageRows.filter(x=>x.payload.type==="brainreply"&&x.payload.messageId===e.id),taken=new Map(replies.flatMap(x=>x.payload.claims||[]).map(x=>[x.index,x.text])),verified=replies.some(x=>x.payload.verified),section=el("div",null,"brain-chat-card");
+  section.append(el("strong","🧠 J’ai vidé ma tête"),el("p",p.text||""));
+  let state=brainDrafts.get(e.id)||{selected:new Set(),edits:new Map(),verify:false,token:crypto.randomUUID(),busy:false};brainDrafts.set(e.id,state);
+  let verifyBox=null,controls=[];
+  if(items.length){section.append(el("strong","🛒 Courses déjà ajoutées"),el("p",items.map(x=>x.name).join(" · ")));
+   if(verified)section.append(el("small","✓ Courses vérifiées par ton partenaire"));
+   else if(!own){let l=el("label",null,"brain-choice"),v=el("input");v.type="checkbox";v.checked=state.verify;verifyBox=v;l.append(v,el("span","J’ai vérifié la liste de courses"));section.append(button("Voir / corriger les courses",()=>show("shopping"),"link"),l);}
+   else section.append(el("small","À vérifier par ton partenaire","muted"));
+  }
+  if(tasks.length){section.append(el("strong","🤝 Les choses à prendre en charge"));
+   for(let [i,text] of tasks.entries()){
+    if(taken.has(i)){section.append(el("p","✓ Pris en charge : "+taken.get(i)));continue}
+    if(own){section.append(el("p","○ "+text));continue}
+    let row=el("div",null,"brain-task"),l=el("label",null,"brain-choice"),v=el("input"),copy=el("span",state.edits.get(i)||text);v.type="checkbox";v.checked=state.selected.has(i);l.append(v,copy);row.append(l);
+    let edit=button("Corriger",()=>{let input=el("input");input.type="text";input.maxLength=160;input.value=state.edits.get(i)||text;input.setAttribute("aria-label","Corriger la tâche");input.oninput=()=>{state.edits.set(i,input.value);copy.textContent=input.value;paint()};row.append(input);edit.disabled=true;input.focus()},"link");row.append(edit);section.append(row);controls.push({i,v});
+   }
+  }
+  if(uncertain.length){section.append(el("strong","💭 À comprendre ensemble"));for(const x of uncertain)section.append(el("p",x));section.append(el("small","Aucune action automatique pour ces pensées.","muted"))}
+  let send=button("Je prends le relais ♡",async()=>{if(state.busy)return;state.busy=true;paint();try{await api("entries","POST",{kind:"message",shared:true,payload:{type:"brainreply",token:state.token,messageId:e.id,verified:state.verify&&!verified,claims:controls.filter(x=>state.selected.has(x.i)).map(x=>({index:x.i,text:(state.edits.get(x.i)||tasks[x.i]).trim()}))}});brainDrafts.delete(e.id);await refresh();say("Prise en charge enregistrée ♡")}catch(err){state.busy=false;paint();say("Réponse non confirmée. Réessaie.")}},"secondary");
+  function paint(){send.disabled=state.busy||(!controls.some(x=>state.selected.has(x.i))&&!(state.verify&&!verified))||controls.some(x=>state.selected.has(x.i)&&state.edits.has(x.i)&&!state.edits.get(x.i).trim());send.textContent=state.busy?"Enregistrement…":"Je prends le relais ♡";for(const x of controls)x.v.disabled=state.busy;if(verifyBox)verifyBox.disabled=state.busy}
+  for(const x of controls)x.v.onchange=()=>{if(x.v.checked)state.selected.add(x.i);else state.selected.delete(x.i);paint()};
+  if(verifyBox)verifyBox.onchange=()=>{state.verify=verifyBox.checked;paint()};
+  if(!own&&(controls.length||verifyBox)){section.append(send);paint()}
+  if(own&&taken.size) section.append(el("small","Les tâches acceptées sont désormais attribuées à ton partenaire.","muted"));
+  b.append(section)
+ }
+
  function renderMessage(e){
   let b=el("div",null,"cloud "+(e.owner_id===me.user.id?"mine":"theirs"));b.dataset.messageId=e.id;
   if(e.payload.replyTo){let target=messageRows.find(x=>x.id===e.payload.replyTo);b.append(el("small",target?"↪ "+(target.payload.text||"Pièce jointe").slice(0,100):"↪ Message précédent","v2-reply-quote"))}
-  if(e.payload.type==="video"){let v=el("video");v.controls=true;v.preload="none";v.playsInline=true;v.src="/api/message-video/"+encodeURIComponent(e.id);b.append(v)}else if(e.payload.type==="voice"){
+  if(e.payload.type==="brain"){renderBrain(e,b)}else if(e.payload.type==="brainreply"){b.append(el("strong","♡ Je prends le relais"),el("div",e.payload.text||""))}else if(e.payload.type==="video"){let v=el("video");v.controls=true;v.preload="none";v.playsInline=true;v.src="/api/message-video/"+encodeURIComponent(e.id);b.append(v)}else if(e.payload.type==="voice"){
    let wrap=el("div",null,"voice-message"),audio=el("audio");
    audio.controls=true;audio.preload="none";audio.src="/api/voice/"+encodeURIComponent(e.id);audio.setAttribute("aria-label","Écouter le message vocal");
    wrap.append(el("strong","🎙 Message vocal · "+clock(Number(e.payload.duration)||0)),audio);b.append(wrap);
@@ -1428,7 +1475,7 @@ async function chatPage(){
  }
  async function refresh(){
   if(!active()||busy)return;busy=true;
-  try{let [r,rr,rd]=await Promise.all([api("entries?kind=message"),api("entries?kind=chatreaction"),api("entries?kind=chatread")]);if(!active())return;let rows=[...r.entries].reverse(),ids=rows.map(e=>e.id);messageRows=rows;reactions=rr.entries;reads=rd.entries;let stamp=JSON.stringify([reactions.map(x=>[x.id,x.payload.emoji]),reads.map(x=>x.id)]),changed=stamp!==mediaStamp;mediaStamp=stamp;if(document.visibilityState==="visible")for(let e of rows.filter(x=>x.owner_id!==me.user.id&&!reads.some(y=>y.payload.messageId===x.id)).slice(-10)){try{await api("entries","POST",{kind:"chatread",shared:true,payload:{messageId:e.id}})}catch{}}if(!active())return;if(ids.join()===last.join()&&!changed)return;
+  try{let [r,rr,rd]=await Promise.all([api("entries?kind=message"),api("entries?kind=chatreaction"),api("entries?kind=chatread")]);if(!active())return;let rows=[...r.entries].reverse(),ids=rows.map(e=>e.id);messageRows=rows;reactions=rr.entries;reads=rd.entries;let stamp=JSON.stringify([reactions.map(x=>[x.id,x.payload.emoji]),reads.map(x=>x.id),rows.filter(x=>x.payload.type==="brainreply").map(x=>x.id)]),changed=stamp!==mediaStamp;mediaStamp=stamp;if(document.visibilityState==="visible")for(let e of rows.filter(x=>x.owner_id!==me.user.id&&!reads.some(y=>y.payload.messageId===x.id)).slice(-10)){try{await api("entries","POST",{kind:"chatread",shared:true,payload:{messageId:e.id}})}catch{}}if(!active())return;if(ids.join()===last.join()&&!changed)return;
    let near=list.scrollHeight-list.scrollTop-list.clientHeight<80;
    if(changed){let scroll=list.scrollTop;list.replaceChildren(...rows.map(renderMessage));list.scrollTop=scroll}else if(last.every((id,i)=>ids[i]===id)){for(let e of rows.slice(last.length))list.append(renderMessage(e))}
    else{let nodes=new Map([...list.children].map(n=>[n.dataset.messageId,n]));list.replaceChildren(...rows.map(e=>nodes.get(e.id)||renderMessage(e)))}
