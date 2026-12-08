@@ -137,3 +137,10 @@
 - Réserves : repère dernier paquet, alerte accueil, ajout aux courses sans retrait et action Dernier utilisé avec confirmation, ajout d’abord puis retrait. Produits d’hygiène/entretien/enfants inclus. Les nouveaux articles issus des réserves sont identifiés dans la liste.
 - On vide le frigo : accès indépendant, sélection libre, import des stocks disponibles, recettes classées par ingrédients manquants, priorité optionnelle aux produits à finir, détail, ajout des manquants aux courses et sélection de la recette dans les menus. Correspondances indicatives par nom ; vérifier quantités et dates.
 - Pas de migration D1. Syntaxe intégrale des scripts et du Worker contrôlée, trois cas du repère dernier paquet vérifiés. Tests réels sur téléphone, notifications, D1 et recette/menus à effectuer. Déploiement Cloudflare non confirmé. Version cible : `2026-12-08-boite-outils-v16`.
+
+
+## V17 — Compléments de la boîte à outils et anti-gaspi — 8 décembre 2026
+- Basée sur la V16 déjà intégrée dans main a53304d. Conserve les missions, routines programmées par foyer, rappels, derniers paquets et courses intelligentes ; ne pas fusionner les anciennes branches concurrentes en bloc.
+- Ajout des outils parents (chrono/minuteur, respiration douce, ménage, pause, répartition des routines, vide-tête local par compte), accès direct depuis Quotidien et depuis la boîte à outils. Durées locales, arrêt des minuteurs en quittant le module.
+- Anti-gaspi : sélection visuelle et recherche, mode restes et priorité par défaut, exclusion des ingrédients manuellement sélectionnés lors de la synchronisation du repas choisi. Correspondance indicative, quantités à vérifier.
+- Syntaxe du script navigateur contrôlée et 9 assertions isolées réussies ; tests Node ajoutés. Suite npm, téléphone, D1 et push réels non vérifiés. Version cible 2026-12-08-boite-outils-complete-v17. Demande utilisateur de mise à disposition pour essai. Déploiement Cloudflare à confirmer.
