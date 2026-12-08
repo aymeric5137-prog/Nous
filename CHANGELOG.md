@@ -4,3 +4,5 @@
 - Historique antérieur : PROJECT_STATE.md.
 
 - V18 : sept missions illustrées évolutives ; brossage en quatre zones et douze consignes, repère parent repliable, validation manuelle des gestes, progression finale. Contrôles isolés réussis, production non vérifiée.
+
+- V19 : Nos occasions, rubriques facultatives, achats occasionnels, cadeaux par destinataire et état, budgets, menus et préparatifs, archivage et réutilisation, accès depuis Conseil, courses et agenda. Branche dédiée, non publiée.
