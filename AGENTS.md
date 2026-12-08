@@ -7,3 +7,5 @@
 - Missions enfants : privilégier des transformations visuelles utiles, pas de chronomètre chiffré imposé à l’enfant ; repère parent accessible, respect de la réduction des animations.
 
 - Maison : conserver le dessin des pièces et une liste quotidienne unique. Filtres sur place, ajout direct, réglages avancés repliés. Le questionnaire doit rester facultatif et ne jamais supprimer les routines existantes sans action explicite.
+
+- Ma boîte à outils : une seule entrée principale, première carte de Quotidien ; pas de doublon dans Notre maison ou Conseil de famille.

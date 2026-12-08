@@ -6,3 +6,5 @@
 - V18 : sept missions illustrées évolutives ; brossage en quatre zones et douze consignes, repère parent repliable, validation manuelle des gestes, progression finale. Contrôles isolés réussis, production non vérifiée.
 
 - V19 (branche `maison-outils-v19`) : liste quotidienne unique avec filtres personnes/pièces, formulaire direct, questionnaire initial de répartition et priorités, mode minimum, placard ménager partagé et dix conseils de nettoyage. Syntaxe Worker et script HTML contrôlée ; trois assertions fonctionnelles isolées du stock et cinq contrôles de présence des garde-fous réussis. Pas de publication.
+
+- Correctif V19 : boîte à outils déplacée en première carte du Quotidien, doublon Maison et raccourci Conseil retirés ; missions et routines conservées. Syntaxe contrôlée et une seule entrée de menu vérifiée.

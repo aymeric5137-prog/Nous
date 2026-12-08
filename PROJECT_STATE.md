@@ -156,3 +156,8 @@
 - Contrôles effectués : analyse syntaxique isolée du Worker, du gabarit et du script navigateur rendu ; trois assertions avec mocks sur épuisement, stock bas et réapprovisionnement ; cinq contrôles statiques sur préservation des routines, priorité, filtres, mode minimum, séparation des réserves. Pas de test mobile, D1 ou build complet. Aucune fusion ni publication. Autres idées de boîte à outils et liaison missions/tâches restent à développer.
 
 - Accord explicite utilisateur pour intégrer et publier le 8 décembre 2026. Version cible `2026-12-08-maison-questionnaire-v19`. Tests de régression ajoutés au build ; exécution complète Cloudflare et validation sur téléphone à confirmer.
+
+## Correctif accès boîte à outils
+- Branche `toolbox-dedoublonnage` : une seule entrée de menu, en première carte du Quotidien, après les raccourcis Planning/Anniversaires ; accès redondants Maison et Conseil retirés. Les fonctions et données de missions/routines sont inchangées. Syntaxe et unicité de l’entrée vérifiées. Non publié.
+
+- Accord utilisateur pour publication du correctif V19.1, le 8 décembre 2026 à 23 h 01. Version cible `2026-12-08-maison-outils-v19-1` ; confirmation Cloudflare et mobile restant à effectuer.
