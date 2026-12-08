@@ -22,3 +22,7 @@
 - Syntaxe du Worker et des scripts navigateur contrôlée ; cinq vérifications du compteur des règles réussies dans un environnement JS isolé. Tests Node ajoutés pour le build Cloudflare.
 - Planning rafraîchi immédiatement après le bouton fleur ; historique affiché sans imposer de configuration des estimations. Version cible : 2026-12-08-accueil-cycle-v9.
 - Accord utilisateur pour publier le 8 décembre 2026. Vérifier la version servie après intégration dans main et tester sur téléphone.
+
+## Checklist accueil — 8 décembre 2026
+- Les petites tâches sont directement visibles et cochables sur l’accueil. Cases à cocher, compteur fait/à faire, tâches terminées aujourd’hui conservées avec possibilité de décocher. Les tâches communes et personnelles utilisent la même occurrence enregistrée côté serveur que le module Maison. Les cinq premières sont affichées, bouton pour toutes les afficher.
+- Syntaxe navigateur et test isolé de sélection des tâches vérifiés. À tester sur mobile et avec deux comptes. Préparé sur la branche de travail, sans publication.
