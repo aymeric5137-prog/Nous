@@ -3,3 +3,5 @@
 - Préserver les données, droits, consentements et fonctions existantes, solo et couple. Mobile d'abord, thèmes lisibles.
 - Travailler sur une branche dédiée, tester npm run check ; main déclenche Cloudflare. Ne fusionner/publier qu'après accord explicite. Aucun secret dans le dépôt.
 - Mettre à jour AGENTS.md, CHANGELOG.md, TODO.md, PROJECT_STATE.md, FUNCTIONALITIES.md à chaque session ; ne déclarer réussis que les tests effectués.
+
+- Missions enfants : privilégier des transformations visuelles utiles, pas de chronomètre chiffré imposé à l’enfant ; repère parent accessible, respect de la réduction des animations.
