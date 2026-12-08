@@ -89,3 +89,10 @@
 - Modules encore incomplets : recettes (filtres allergènes/régimes, favoris et détails), courses/maison/conseil/anniversaires (consultation), cycle, santé, Safe Place, notifications, médias, synchronisations école/nounou, configuration complète, hors ligne, iOS. Ne pas présenter la V0.2 comme une parité complète du site. L'interface est une transposition native, pas un rendu pixel-identique.
 - Workflow Android `.github/workflows/flutter-preview.yml`, SDK Flutter 3.50.2, analyse statique avant build. V0.2 APK debug ; clé stable à mettre en place avant diffusion et mises à jour régulières. Une désinstallation de l'ancien aperçu peut être requise en cas de signature différente ; données serveur conservées, préférences locales non.
 - Build corrigé du widget Door lancé (run 48150570499) ; résultat et validation sur téléphone à confirmer.
+
+
+## Flutter V0.3 — 8 décembre 2026
+- V0.2 compilée avec succès (run 48150570499, artefact 16209173425). Installation V0.2 et tests sur compte réel non encore confirmés.
+- V0.3 : courses illustrées/écrites (ajout, coche, quantité, retrait), réserves (ajout/modification/retrait, date facultative, DLC/DDM, priorité, ajout aux courses), demande de relais et réponse/clôture, suivi des périodes et symptômes privés via cycle-quick et partage consenti, checklist Maison et récurrences reprises du code web (done/undo/skip/postpone, rotation, échéances calendaires). Aucun changement de base ni d'API.
+- Les écritures passent par les API existantes et affectent les données réelles : utiliser un compte de test pour validation. Le calendrier du cycle, les prédictions et sa configuration, les recettes avec filtres alimentaires, les synchronisations scolaires, la configuration Maison, les modules personnels et Safe Place, notifications et médias restent incomplets. Ne pas annoncer une parité complète. Le mode illustré courses repose sur des pictos et non le catalogue complet du site.
+- Workflow V0.3 lancé (run 48162882104), analyses statiques et APK debug à confirmer. Les builds supplantés sont annulés automatiquement. La signature stable n'est pas encore configurée. Aucun déploiement web ni store.
