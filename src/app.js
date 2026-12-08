@@ -1728,7 +1728,7 @@ let familyAgendaFilter="all",workAgendaFilter="all",homeFamilyFilter="all";
 function planningMembersFallback(){return [{key:me.user.id,name:person(me.user.id),color:"#B88D76"},...(me.couple?[{key:me.couple.partner_id,name:person(me.couple.partner_id),color:"#8EAA91"}]:[])]}
 function planningPersonFilter(members,value,onChange){let [label,select]=personalSelect("Afficher le planning de", [["all","Tous"],...members.map(m=>[m.key,m.name])],members.some(m=>m.key===value)?value:"all");label.classList.add("family-filter-label");select.onchange=()=>onChange(select.value);return label}
 const planningCycleColor="#D47C9E";
-function planningMatchesPerson(e,members,filter){if(filter==="all")return true;if(planningOwnCycle(e))return true;if(e.source==="meal"||e.source==="holiday")return false;return familyEventPeople(e,members).some(m=>m.key===filter)}
+function planningMatchesPerson(e,members,filter){if(filter==="all")return true;if(e.privateCycle)return (e.owner_id||me.user.id)===filter;if(e.source==="meal"||e.source==="holiday")return false;return familyEventPeople(e,members).some(m=>m.key===filter)}
 function planningEventColors(e,who,filter="all"){if(e?.privateCycle)return [planningCycleColor];if(e?.source==="meal"||e?.source==="holiday")return [];return who.filter(m=>filter==="all"||m.key===filter).map(m=>m.color)}
 function planningOwnCycle(e){return !!e.privateCycle&&e.owner_id===me.user.id}
 function planningCycleOpen(e){if(!planningOwnCycle(e))return;cycleFocusDay=e.payload.day;cycleFocusMonth=e.payload.day;return show("cycle","cycle")}
