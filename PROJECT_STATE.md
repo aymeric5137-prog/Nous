@@ -161,3 +161,6 @@
 - Branche `toolbox-dedoublonnage` : une seule entrée de menu, en première carte du Quotidien, après les raccourcis Planning/Anniversaires ; accès redondants Maison et Conseil retirés. Les fonctions et données de missions/routines sont inchangées. Syntaxe et unicité de l’entrée vérifiées. Non publié.
 
 - Accord utilisateur pour publication du correctif V19.1, le 8 décembre 2026 à 23 h 01. Version cible `2026-12-08-maison-outils-v19-1` ; confirmation Cloudflare et mobile restant à effectuer.
+
+## Correctif V19.2
+- Branche `toolbox-maison-unique` : choix utilisateur du 8 décembre à 23 h 01, accès unique via Notre maison, première carte. Fonctionnalités et données conservées. Syntaxe et unicité vérifiées ; pas encore publié. Version cible `2026-12-08-maison-outils-v19-2`.
