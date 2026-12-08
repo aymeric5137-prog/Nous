@@ -5,3 +5,5 @@
 - Mettre à jour AGENTS.md, CHANGELOG.md, TODO.md, PROJECT_STATE.md, FUNCTIONALITIES.md à chaque session ; ne déclarer réussis que les tests effectués.
 
 - Missions enfants : privilégier des transformations visuelles utiles, pas de chronomètre chiffré imposé à l’enfant ; repère parent accessible, respect de la réduction des animations.
+
+- Occasions : conserver les courses quotidiennes séparées, enregistrer les cadeaux surprises en privé côté serveur, ne jamais les inclure dans les totaux partagés.
