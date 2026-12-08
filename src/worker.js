@@ -7,7 +7,21 @@ const ORIGIN = "https://mind-days.aftech.app";
 const LEGACY_ORIGIN = "https://nous.aftech.app";
 const encoder = new TextEncoder();
 const DAY = 86400000;
-const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","medschedule","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread","shoppingrule","intimatemessage","appmode","fruitprofile","fruitmood","fruitpact","fruitpandora","fruitcatalog","household","horoscopepref"]);
+function occasionPayload(p,shared){
+ const text=(x,max,required=false)=>typeof x==="string"&&x.length<=max&&(!required||!!x.trim());
+ const key=x=>typeof x==="string"&&/^[a-zA-Z0-9_-]{1,100}$/.test(x);
+ const money=x=>x===null||(Number.isInteger(x)&&x>=0&&x<=100000000);
+ const date=x=>x===""||(typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+"T00:00:00Z"))&&new Date(x+"T00:00:00Z").toISOString().slice(0,10)===x);
+ const link=x=>{if(x==="")return true;try{return typeof x==="string"&&x.length<=1500&&["https:","http:"].includes(new URL(x).protocol)}catch{return false}};
+ if(!p||!key(p.key))return null;
+ if(p.type==="occasion"){
+  if(!text(p.name,100,true)||!date(p.day)||!["🎄","🎆","🎂","🏖️","🎉","💍","🎁","🍽️","✨"].includes(p.icon)||!money(p.budget)||!text(p.notes,3000)||!Array.isArray(p.sections)||p.sections.some(x=>!["shopping","gifts","menu","guests","decor","tasks"].includes(x))||typeof p.archived!=="boolean"||!(p.eventId===""||key(p.eventId)))return null;
+  return {type:p.type,key:p.key,name:p.name.trim(),day:p.day,icon:p.icon,budget:p.budget,notes:p.notes,sections:[...new Set(p.sections)],archived:p.archived,eventId:p.eventId};
+ }
+ if(p.type!=="item"||!key(p.parent)||!["shopping","gifts","menu","guests","decor","tasks"].includes(p.section)||!text(p.text,200,true)||!text(p.recipient,100)||!text(p.quantity,80)||!money(p.planned)||!money(p.spent)||!link(p.url)||!text(p.notes,1000)||typeof p.deleted!=="boolean"||typeof p.secret!=="boolean"||p.secret&&(shared||p.section!=="gifts")||!Number.isInteger(p.stage)||p.stage<0||p.stage>(p.section==="gifts"?4:1))return null;
+ return {type:p.type,key:p.key,parent:p.parent,section:p.section,text:p.text.trim(),recipient:p.recipient,quantity:p.quantity,planned:p.planned,spent:p.spent,url:p.url,notes:p.notes,deleted:p.deleted,secret:p.secret,stage:p.stage};
+}
+const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","medschedule","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread","shoppingrule","intimatemessage","appmode","fruitprofile","fruitmood","fruitpact","fruitpandora","fruitcatalog","household","horoscopepref","occasion"]);
 
 const fruitTopics=["seduction","tenderness","words","intimacy","novelty","games","surprise","space"];
 const fruitCatalogKeys=["face","side","kd-03","kd-04","kd-05","kd-06","kd-07","kd-08","supported","kd-10","sitting","standing","kd-13","comfort","kd-15","kd-16"];
@@ -327,6 +341,10 @@ async function api(req,env,path,ctx){
    const rows=await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM (SELECT *,ROW_NUMBER() OVER (PARTITION BY json_extract(payload,'$.day') ORDER BY updated_at DESC,created_at DESC) AS rank FROM nous_entries WHERE kind='cycleday' AND owner_id=? AND couple_id IS NULL) WHERE rank=1 ORDER BY updated_at DESC LIMIT 1500",u.id).all();
    return json({entries:rows.results.map(r=>({...r,payload:JSON.parse(r.payload)}))});
   }
+  if(k==="occasion"){
+   const rows=await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind='occasion' AND (owner_id=? AND couple_id IS NULL OR couple_id=?) ORDER BY updated_at DESC LIMIT 10000",u.id,c?.id||"").all();
+   return json({entries:rows.results.map(r=>({...r,payload:JSON.parse(r.payload)}))});
+  }
   if(k==="shopping")await materializeShoppingRules(env,u,c,now);
   const period=new URL(req.url).searchParams.get("month"),budgetMonth=k==="housebudget"&&period&&/^\d{4}-\d{2}$/.test(period);
   const rows=budgetMonth?await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind=? AND (owner_id=? AND couple_id IS NULL OR couple_id=?) AND substr(json_extract(payload,'$.day'),1,7)=? ORDER BY created_at DESC LIMIT 1000",k,u.id,c?.id||"",period).all():await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind=? AND (owner_id=? AND couple_id IS NULL OR couple_id=?) ORDER BY updated_at DESC,created_at DESC LIMIT 200",k,u.id,c?.id||"").all();
@@ -422,6 +440,22 @@ async function api(req,env,path,ctx){
   }
   if(data.kind==="medtake"&&(!Number.isFinite(Date.parse(data.payload.takenAt))||Date.parse(data.payload.takenAt)>Date.now()+60000||typeof data.payload.name!=="string"||!data.payload.name.trim()||typeof data.payload.dose!=="string"||!data.payload.dose.trim()))return fail("Prise invalide.");
   if(shared&&!c)return fail("Associe ton partenaire d’abord.");
+  if(data.kind==="occasion"){
+   const q=occasionPayload(data.payload,shared);if(!q)return fail("Occasion ou élément invalide.");
+   const scope=shared?c.id:u.id,id=await hash("occasion:"+String(shared)+":"+scope+":"+q.type+":"+q.key);
+   if(q.type==="occasion"&&q.eventId){
+    const event=await db(env,"SELECT id FROM nous_entries WHERE id=? AND kind='event' AND (owner_id=? AND couple_id IS NULL OR couple_id=?)",q.eventId,u.id,c?.id||"").first();if(!event)return fail("Rendez-vous introuvable.",404);
+   }
+   if(q.type==="item"){
+    const ownRoot=await hash("occasion:false:"+u.id+":occasion:"+q.parent),sharedRoot=c?await hash("occasion:true:"+c.id+":occasion:"+q.parent):"";
+    const root=await db(env,"SELECT id,payload FROM nous_entries WHERE kind='occasion' AND (id=? OR id=?) AND (owner_id=? AND couple_id IS NULL OR couple_id=?)",shared?sharedRoot:ownRoot,(!shared&&q.secret)?sharedRoot:"",u.id,c?.id||"").first();
+    if(!root)return fail("Occasion introuvable.",404);
+    const old=await db(env,"SELECT payload FROM nous_entries WHERE id=? AND kind='occasion'",id).first();
+    if(old){const prior=JSON.parse(old.payload);if(prior.parent!==q.parent||prior.section!==q.section||prior.secret!==q.secret)return fail("Élément invalide.");}
+   }
+   await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",id,u.id,shared?c.id:null,"occasion",JSON.stringify(q),now,now).run();
+   return json({id});
+  }
   if(data.kind==="event"&&!validFamilyEvent(data.payload))return fail("Personnes ou horaires invalides.");
   if(data.kind==="household"){
    const p=data.payload,scope=shared?c.id:u.id,validKey=x=>typeof x==="string"&&/^[a-zA-Z0-9:_-]{1,100}$/.test(x),day=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+"T00:00:00Z")),color=x=>typeof x==="string"&&/^#[a-fA-F0-9]{6}$/.test(x);
@@ -832,7 +866,7 @@ export default {async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env,ev
   return new Response(null,{status:308,headers:{Location:ORIGIN+url.pathname+url.search,"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
  }
  try{
-  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-08-missions-visuelles-v18"});
+  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-08-nos-occasions-v19"});
   if(path==="/recettes-mind-days.json"&&(req.method==="GET"||req.method==="HEAD")){if(!env.AVATARS)return new Response("Catalogue indisponible",{status:404});return env.AVATARS.fetch(req);}
   if(path.startsWith("/api/"))return await api(req,env,path,ctx);
   if(/^\/avatars\/avatar-(0[1-9]|1[0-2])\.webp$/.test(path)&&(req.method==="GET"||req.method==="HEAD")){
