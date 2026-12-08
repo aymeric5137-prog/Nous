@@ -655,8 +655,8 @@ async function api(req,env,path,ctx){
   if(!row)return fail("Aliment introuvable.",404);
   const scope=" WHERE id=? AND kind='meal' AND json_extract(payload,'$.type')='stock' AND ((owner_id=? AND couple_id IS NULL) OR (couple_id=? AND owner_id IN (?,?)))",args=[id,u.id,c?.id||"",u.id,c?.partner_id||""];
   if(p.action==="remove"){const result=await db(env,"DELETE FROM nous_entries"+scope,...args).run();if(!result.meta?.changes)return fail("Aliment introuvable.",404);return json({ok:true,id});}
-  if(p.action!=="update"||!string(p.text,100)||typeof p.quantity!=="string"||p.quantity.length>40||typeof p.day!=="string"||(p.day&&(!/^\d{4}-\d{2}-\d{2}$/.test(p.day)||!Number.isFinite(Date.parse(p.day))||new Date(p.day).toISOString().slice(0,10)!==p.day))||!["fridge","freezer","cupboard"].includes(p.place)||!["dlc","ddm","other"].includes(p.dateType)||typeof p.priority!=="boolean")return fail("Aliment ou date invalide.");
-  const payload=JSON.stringify({...JSON.parse(row.payload),type:"stock",text:p.text.trim(),quantity:p.quantity.trim(),day:p.day,place:p.place,dateType:p.dateType,priority:p.priority});
+  if(p.action!=="update"||!string(p.text,100)||typeof p.quantity!=="string"||p.quantity.length>40||typeof p.day!=="string"||(p.day&&(!/^\d{4}-\d{2}-\d{2}$/.test(p.day)||!Number.isFinite(Date.parse(p.day))||new Date(p.day).toISOString().slice(0,10)!==p.day))||!["fridge","freezer","cupboard"].includes(p.place)||!["dlc","ddm","other"].includes(p.dateType)||typeof p.priority!=="boolean"||(p.lowStock!==undefined&&typeof p.lowStock!=="boolean"))return fail("Aliment ou date invalide.");
+  const payload=JSON.stringify({...JSON.parse(row.payload),type:"stock",text:p.text.trim(),quantity:p.quantity.trim(),day:p.day,place:p.place,dateType:p.dateType,priority:p.priority,lowStock:p.lowStock===true});
   const result=await db(env,"UPDATE nous_entries SET payload=?,updated_at=?"+scope,payload,now,...args).run();if(!result.meta?.changes)return fail("Aliment introuvable.",404);return json({ok:true,id});
  }
  if(method==="POST"&&path.startsWith("/api/entries/")&&path.endsWith("/event")){
