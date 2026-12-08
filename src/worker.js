@@ -267,6 +267,17 @@ async function api(req,env,path,ctx){
   }
   return fail("Action de suivi invalide.");
  }
+ if(path==="/api/planning-permissions"&&(method==="GET"||method==="POST")){
+  if(!c)return method==="GET"?json({enabled:false,partnerAllows:false}):fail("Associe un partenaire d’abord.");
+  const ownId=await hash("planning-edit:"+u.id+":"+c.id),partnerId=await hash("planning-edit:"+c.partner_id+":"+c.id);
+  if(method==="POST"){
+   if(typeof data.enabled!=="boolean")return fail("Autorisation invalide.");
+   if(data.enabled)await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,NULL,'planning-edit-private',?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",ownId,u.id,JSON.stringify({enabled:true}),now,now).run();
+   else await db(env,"DELETE FROM nous_entries WHERE id=? AND owner_id=? AND kind='planning-edit-private'",ownId,u.id).run();
+  }
+  const enabled=!!(await db(env,"SELECT id FROM nous_entries WHERE id=? AND owner_id=? AND kind='planning-edit-private'",ownId,u.id).first()),partnerAllows=!!(await db(env,"SELECT id FROM nous_entries WHERE id=? AND owner_id=? AND kind='planning-edit-private'",partnerId,c.partner_id).first());
+  return json({enabled,partnerAllows});
+ }
  if(path==="/api/cycle-sharing"&&(method==="GET"||method==="POST")){
   const sharingId=async owner=>hash("cycle-sharing:"+owner+":"+c.id);
   if(!c){if(method==="POST")return fail("Associe d’abord ton partenaire.");return json({enabled:false,partner:null});}
@@ -633,10 +644,13 @@ async function api(req,env,path,ctx){
  if(method==="POST"&&path.startsWith("/api/entries/")&&path.endsWith("/event")){
   const id=path.slice(13,-6),p=data,day=p.day,time=p.time;if(!validFamilyEvent(p))return fail("Personnes ou horaires invalides.");
   if(!string(p.title,120)||typeof day!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day||typeof time!=="string"||(time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))||typeof p.text!=="string"||p.text.length>2000)return fail("Rendez-vous invalide.");
-  const row=await db(env,"SELECT payload,couple_id FROM nous_entries WHERE id=? AND owner_id=? AND kind='event'",id,u.id).first();
+  const row=await db(env,"SELECT payload,couple_id,owner_id FROM nous_entries WHERE id=? AND kind='event' AND (owner_id=? OR (couple_id=? AND owner_id=?))",id,u.id,c?.id||"",c?.partner_id||"").first();
   if(!row||(row.couple_id&&row.couple_id!==c?.id))return fail("Rendez-vous introuvable.",404);
   const old=JSON.parse(row.payload);if(old.eventType==="birthday")return fail("Gère cette date dans les anniversaires.");
-  await db(env,"UPDATE nous_entries SET payload=?,updated_at=? WHERE id=? AND owner_id=? AND kind='event'",JSON.stringify({...old,title:p.title.trim(),day,time,text:p.text,...(p.people!==undefined?{people:p.people}:{}),...(p.endTime!==undefined?{endTime:p.endTime}:{}),...(p.icon!==undefined?{icon:p.icon}:{}),...(["event","work"].includes(p.eventType)?{eventType:p.eventType}:{})}),now,id,u.id).run();
+  const delegated=row.owner_id!==u.id,permissionId=delegated&&c?await hash("planning-edit:"+row.owner_id+":"+c.id):"";
+  const payload=JSON.stringify({...old,title:p.title.trim(),day,time,text:p.text,...(p.people!==undefined?{people:p.people}:{}),...(p.endTime!==undefined?{endTime:p.endTime}:{}),...(p.icon!==undefined?{icon:p.icon}:{}),...(["event","work"].includes(p.eventType)?{eventType:p.eventType}:{})});
+  const result=delegated?await db(env,"UPDATE nous_entries SET payload=?,updated_at=? WHERE id=? AND owner_id=? AND couple_id=? AND kind='event' AND EXISTS(SELECT 1 FROM nous_entries WHERE id=? AND owner_id=? AND kind='planning-edit-private')",payload,now,id,row.owner_id,c.id,permissionId,row.owner_id).run():await db(env,"UPDATE nous_entries SET payload=?,updated_at=? WHERE id=? AND owner_id=? AND kind='event'",payload,now,id,u.id).run();
+  if(!result.meta?.changes)return fail("Modification non autorisée ou rendez-vous introuvable.",403);
   return json({ok:true,id});
  }
  if(method==="DELETE"&&path.startsWith("/api/entries/")){
