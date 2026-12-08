@@ -164,3 +164,6 @@
 
 ## Correctif V19.2
 - Branche `toolbox-maison-unique` : choix utilisateur du 8 décembre à 23 h 01, accès unique via Notre maison, première carte. Fonctionnalités et données conservées. Syntaxe et unicité vérifiées ; pas encore publié. Version cible `2026-12-08-maison-outils-v19-2`.
+
+## V20 — navigation directe (8 décembre 2026)
+- Accord utilisateur pour publier : barre basse Accueil, Quotidien, Fruit défendu, Outils, Moi. Outils et outils parents partagent l'onglet actif. En couple, Messages devient une bulle dans l'en-tête à côté des paramètres, avec badge non-lus ; notifications et données préservées. Aucune carte boîte à outils dans Maison ou Quotidien. V19.2 intermédiaire non publiée. Version cible `2026-12-08-outils-navigation-v20`. Syntaxe et contrôles isolés de routage réussis ; tests mobile et build complet à confirmer.
