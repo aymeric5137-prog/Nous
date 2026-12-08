@@ -73,3 +73,10 @@
 
 ## Publication V12 — 8 décembre 2026
 - Accord explicite utilisateur pour intégrer sur main et publier. Version cible : `2026-12-08-planning-cycle-horoscope-v12` ; contient l'ensemble des corrections planning, cycle et horoscope personnalisé de cette branche. Déploiement Cloudflare et validation sur téléphone à confirmer.
+
+
+## Fluidité des cases agenda et repas — 8 décembre 2026
+- Appui long (~450 ms) sur une case date : ouvre le rendez-vous modifiable s’il est seul, propose les rendez-vous s’ils sont plusieurs, ou ouvre l’ajout si la journée est vide. Appui simple ou long sur un rendez-vous personnel ouvre le formulaire prérempli. Défilement sans déclenchement intentionnel ; droits du partenaire et sources externes préservés.
+- Les cases Midi/Soir sur l’accueil et repas dans l’agenda ouvrent directement le sélecteur de recettes partagé avec le module Menus. Modification, suppression, portions, filtres alimentaires et synchronisation des ingrédients avec le panier conservés ; rafraîchissement après sauvegarde.
+- Contrôles de syntaxe navigateur et tests isolés appui court, long, glissement et suppression du double déclenchement réussis. Test tactile réel et sauvegarde D1 restent à faire.
+- Accord utilisateur pour intégrer les corrections sur main. Version cible : 2026-12-08-cases-interactives-v13. Déploiement Cloudflare à confirmer.
