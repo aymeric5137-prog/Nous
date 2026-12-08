@@ -37,3 +37,7 @@
 
 ## Raccourcis santé — sélection visible
 - Aperçu des icônes activées, compteur, coche explicite, confirmation d'ajout ou de retrait, bouton Voir mon accueil. Un symptôme noté aujourd'hui affiche aussi une coche sur l'accueil. Syntaxe vérifiée ; test mobile restant. Pas de publication.
+
+## Publication V10 — 8 décembre 2026
+- Accord explicite de l'utilisateur pour intégrer toutes les modifications sur main et déclencher la publication Cloudflare.
+- Version cible : 2026-12-08-fluidite-menus-v10. Checklist accueil, sélection des menus, panier compact, navigation et raccourcis santé regroupés. Syntaxe des scripts validée ; tests mobiles et confirmation du déploiement à effectuer.
