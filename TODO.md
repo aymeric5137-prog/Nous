@@ -15,4 +15,4 @@
 - [ ] V19 : envisager reprise du questionnaire interrompu après fermeture, répartition de la même tâche entre plusieurs enfants, rappels spécifiques, défis désencombrement et autres outils parents, lien direct missions/tâches. Non réalisés à ce stade.
 - [ ] Attendre accord explicite de fusion et publication V19 ; vérifier que main n'a pas avancé avant intégration.
 
-- [ ] Correctif boîte à outils : tester sur téléphone, fusionner et publier après accord.
+- [ ] Correctif boîte à outils : accord de publication reçu ; vérifier déploiement et tester sur téléphone.
