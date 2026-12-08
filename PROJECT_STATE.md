@@ -30,3 +30,7 @@
 ## Menus — recherche de plats
 - Remplacement de la liste déroulante de recettes par une sélection illustrée : entrées, plats froids, plats chauds, sous-thèmes et recherche par nom ou ingrédient. Midi/soir excluent les desserts et goûters sucrés, dessert conserve son propre choix. Recette libre, portions et synchronisation des ingrédients conservées. Accès panier réduit à 🧺 avec libellé accessible.
 - Syntaxe et classement des 300 recettes vérifiés ; à tester sur téléphone. Préparé sur la branche de travail sans publication.
+
+## Fluidité et navigation
+- Correction du bouton ‹ des calendriers qui était intercepté comme un retour de page. Conservation de la position de défilement après rendu et retour ; dates sélectionnées de l’accueil et du planning, jours dépliés, mode repas, filtres de recherche et sous-vue Maison restaurés lors du retour.
+- Rendu météo et école du calendrier conserve la position et les jours ouverts. Syntaxe vérifiée ; tests réels sur téléphone nécessaires. Présentation du planning à revoir avec l’utilisateur. Branche de travail uniquement, pas de publication.
