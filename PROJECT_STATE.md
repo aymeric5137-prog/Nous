@@ -80,3 +80,12 @@
 - Les cases Midi/Soir sur l’accueil et repas dans l’agenda ouvrent directement le sélecteur de recettes partagé avec le module Menus. Modification, suppression, portions, filtres alimentaires et synchronisation des ingrédients avec le panier conservés ; rafraîchissement après sauvegarde.
 - Contrôles de syntaxe navigateur et tests isolés appui court, long, glissement et suppression du double déclenchement réussis. Test tactile réel et sauvegarde D1 restent à faire.
 - Accord utilisateur pour intégrer les corrections sur main. Version cible : 2026-12-08-cases-interactives-v13. Déploiement Cloudflare à confirmer.
+
+
+## Portage Flutter — 8 décembre 2026
+- Branche isolée `flutter-android-preview` (aucune fusion dans main, aucune publication Cloudflare ou store). L'APK V0.1 a été compilé et l'utilisateur a confirmé son installation et fonctionnement ; son interface standard est rejetée.
+- V0.2 : design réécrit depuis le code web (sept palettes, aquarelles et recettes illustrées réutilisées, navigation 5 entrées, cartes et thème Minuit). Préférences locales par compte. Accueil, planning avec sélection jour/3 jours/semaine/mois, filtres et couleurs du foyer, modification des événements personnels et délégués selon autorisation serveur, formulaires repas et catalogue partagé, écriture de ressenti et de messages texte.
+- Utilise exclusivement l'API HTTPS existante, aucun WebView/Capacitor. Session en mémoire ; pas de stockage de mot de passe. Compte et données existants ; les formulaires V0.2 écrivent réellement en production via l'API, donc tester les écritures avec précaution.
+- Modules encore incomplets : recettes (filtres allergènes/régimes, favoris et détails), courses/maison/conseil/anniversaires (consultation), cycle, santé, Safe Place, notifications, médias, synchronisations école/nounou, configuration complète, hors ligne, iOS. Ne pas présenter la V0.2 comme une parité complète du site. L'interface est une transposition native, pas un rendu pixel-identique.
+- Workflow Android `.github/workflows/flutter-preview.yml`, SDK Flutter 3.50.2, analyse statique avant build. V0.2 APK debug ; clé stable à mettre en place avant diffusion et mises à jour régulières. Une désinstallation de l'ancien aperçu peut être requise en cas de signature différente ; données serveur conservées, préférences locales non.
+- Build corrigé du widget Door lancé (run 48150570499) ; résultat et validation sur téléphone à confirmer.
