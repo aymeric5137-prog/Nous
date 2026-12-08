@@ -12,3 +12,5 @@
 - V19.2 : accès unique Ma boîte à outils dans Notre maison, première carte ; entrée Quotidien retirée. Syntaxe et unicité vérifiées.
 
 - V20 : Outils remplace Messages dans la barre basse ; Messages accessible en haut avec badge, suppression de la carte redondante Maison. Syntaxe, unicité et routage des sous-pages outils vérifiés.
+
+- V21 (branche d'essai) : cerveau Accueil, note privée locale ou partagée, classement local par règles prudentes, courses automatiques, message interactif, vérification des courses, acceptations partielles et tâches attribuées au partenaire. Réponses via messagerie/push existant. Tests isolés de classement et syntaxe réussis.
