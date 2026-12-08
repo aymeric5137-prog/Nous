@@ -19,7 +19,7 @@ function brainClassify(note){
  const parts=note.split(/[\n;.!?]+|,\s*(?=(?:(?:il faut|penser à|ne pas oublier de)\s+)?(?:prendre|appeler|changer|vérifier|verifier|préparer|faire|ranger|organiser|réserver|acheter|racheter|commander|trouver|envoyer|demander|payer|aller|chercher|sortir|inscrire|nettoyer|laver|récupérer|noter|prévoir)\b)|\s+et\s+(?=(?:(?:il faut|penser à)\s+)?(?:prendre|appeler|changer|vérifier|verifier|préparer|faire|ranger|organiser|réserver|acheter|racheter|commander|trouver|envoyer|demander|payer|aller|chercher|sortir|inscrire|nettoyer|laver|récupérer|noter|prévoir)\b)/i);
  for(let part of parts.map(clean).filter(Boolean)){
   if(buy.test(part)&&!/\b(?:ne pas|pas besoin|inutile|peut-être|peut etre|si|sauf|déjà|deja)\b/i.test(part)){
-   const raw=part.replace(buy,""),names=raw.split(/,\s*|\s+et\s+/i).map(x=>clean(x).replace(/^(?:du|de la|de l['’]|des|un|une|le|la|les)\s*/i,"").trim()).filter(Boolean);
+   const raw=part.replace(buy,""),names=raw.split(/,\s*|\s+et\s+/i).map(x=>clean(x).replace(/^(?:(?:du|de la|des|un|une|le|la|les)\s+|de l['’])/i,"").trim()).filter(Boolean);
    if(names.length&&names.every(x=>x.length<=100&&product.test(x)&&!action.test(x)&&!/\b(?:pour|chez|avant|après|apres|mais|cadeau)\b/i.test(x))){
     for(const name of names){if(!items.some(x=>norm(x)===norm(name)))items.push(name)}continue;
    }
