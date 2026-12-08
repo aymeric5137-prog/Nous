@@ -33,6 +33,7 @@ class Api {
       throw Exception(parsed is Map && parsed['error'] is String ? parsed['error'] : 'Erreur serveur (${res.statusCode}).');
     }
     final result = jsonDecode(raw);
+    if (path == '/recettes-mind-days.json' && result is List) return {'recipes':result};
     if (result is! Map<String,dynamic>) throw Exception('Réponse inattendue.');
     for (final cookie in res.cookies) {
       if (cookie.name == 'nous_session') _session = cookie.value.isEmpty ? null : cookie;
