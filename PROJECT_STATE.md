@@ -17,3 +17,8 @@
 - Raccourcis de symptômes facultatifs et personnalisables dans Mon accueil (8 maximum, dont migraine), journal quotidien privé avec marque migraine sur le calendrier. Les symptômes ne sont pas transmis au partenaire. La période reste soumise au consentement existant.
 - Relais : pictogramme mains seul, information ⓘ et statut actif. Ressentis visibles après les repas ; tâches sous forme de compteur repliable ; fil d’activité limité à une activité initialement.
 - À tester : dates début/fin, passage de minuit, historique antérieur, annulation et droits, saisie simultanée, petit écran et thème nuit. Pas de publication.
+
+## Vérifications avant publication
+- Syntaxe du Worker et des scripts navigateur contrôlée ; cinq vérifications du compteur des règles réussies dans un environnement JS isolé. Tests Node ajoutés pour le build Cloudflare.
+- Planning rafraîchi immédiatement après le bouton fleur ; historique affiché sans imposer de configuration des estimations. Version cible : 2026-12-08-accueil-cycle-v9.
+- Accord utilisateur pour publier le 8 décembre 2026. Vérifier la version servie après intégration dans main et tester sur téléphone.

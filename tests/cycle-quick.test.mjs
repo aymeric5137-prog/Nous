@@ -1,0 +1,12 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {app} from "../src/app.js";
+const worker=readFileSync(new URL("../src/worker.js",import.meta.url),"utf8");
+const source=worker.slice(worker.indexOf("const cycleToday="),worker.indexOf("async function cycleDaySave("));
+const periodDays=new Function("DAY",source+";return periodDays")(86400000);
+test("Active cycle counts every calendar day across a month",()=>assert.deepEqual([...periodDays([{start:"2026-11-30",end:null}],"2026-12-02")],[["2026-11-30",1],["2026-12-01",2],["2026-12-02",3]]));
+test("Closed period includes final day but never continues beyond it",()=>assert.equal(periodDays([{start:"2026-12-01",end:"2026-12-04"}],"2026-12-08").size,4));
+test("New period restarts at J1; future periods not shown",()=>{const days=periodDays([{start:"2026-11-01",end:"2026-11-03"},{start:"2026-12-01",end:null},{start:"2026-12-09",end:null}],"2026-12-02");assert.equal(days.get("2026-12-01"),1);assert.equal(days.has("2026-12-09"),false)});
+test("Period handles leap day",()=>assert.equal(periodDays([{start:"2028-02-28",end:"2028-03-01"}],"2028-03-02").get("2028-03-01"),3));
+test("Private shortcut and calendar controls are present",()=>{assert.match(app,/function planningPress/);assert.match(app,/function healthShortcutSettings/);assert.match(app,/function homeCycleShortcut/);assert.match(worker,/kind='cycleperiod-private'/);assert.match(worker,/owner_id=\? AND couple_id IS NULL AND kind='cycleday'/)});
