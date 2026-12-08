@@ -80,3 +80,9 @@
 - Les cases Midi/Soir sur l’accueil et repas dans l’agenda ouvrent directement le sélecteur de recettes partagé avec le module Menus. Modification, suppression, portions, filtres alimentaires et synchronisation des ingrédients avec le panier conservés ; rafraîchissement après sauvegarde.
 - Contrôles de syntaxe navigateur et tests isolés appui court, long, glissement et suppression du double déclenchement réussis. Test tactile réel et sauvegarde D1 restent à faire.
 - Accord utilisateur pour intégrer les corrections sur main. Version cible : 2026-12-08-cases-interactives-v13. Déploiement Cloudflare à confirmer.
+
+
+## Filtre strict et modification avec consentement — 8 décembre 2026
+- Branche `planning-filtre-pastilles`. Sélection d’un prénom : uniquement les rendez-vous de la personne et ses couleurs, même si plusieurs personnes participent. Cycle personnel rose conservé en repère ; règles partagées du partenaire filtrées selon son prénom. Repas et vacances n’ajoutent plus de pastilles artificielles de chaque membre ; visibles dans Tous.
+- Paramètres > Mon planning > Modifier nos rendez-vous : chaque partenaire peut autoriser ou révoquer indépendamment la modification de ses rendez-vous partagés. Autorisation stockée par propriétaire et couple, désactivée par défaut, vérifiée atomiquement lors de l’écriture. Rendez-vous privés, suppression, anniversaires et sources externes non délégués. Les participants sont cochés par prénom dans le formulaire et affichés sur les cartes.
+- Syntaxe et contrôles isolés filtre, couleurs et droits réussis. Test D1 réel et deux comptes sur mobile restant. Pas de publication sans accord.
