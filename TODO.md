@@ -14,3 +14,5 @@
 - [ ] V19 : tester le questionnaire réel sur téléphone et D1 (création, reprise, modification, foyers avec plusieurs enfants, plusieurs pièces et routines anciennes), les achats en couple/solo, thèmes et `npm run check` complet.
 - [ ] V19 : envisager reprise du questionnaire interrompu après fermeture, répartition de la même tâche entre plusieurs enfants, rappels spécifiques, défis désencombrement et autres outils parents, lien direct missions/tâches. Non réalisés à ce stade.
 - [ ] Attendre accord explicite de fusion et publication V19 ; vérifier que main n'a pas avancé avant intégration.
+
+- [ ] Correctif boîte à outils : tester sur téléphone, fusionner et publier après accord.
