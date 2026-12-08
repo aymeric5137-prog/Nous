@@ -4,7 +4,9 @@
 - Branche `fix/swipe-courses`, non publiée : glissement gauche court pour révéler la corbeille, long pour supprimer directement, déplacement de la ligne pendant le geste, défilement vertical préservé, suppression après réponse serveur sans nouvelle lecture de toute la liste.
 - Réserves : sections repliables Tout / Frigo / Congélateur / Placards, ajout par rangement, bouton + Courses par aliment avec indication si déjà dans la liste. L'ajout ne retire pas le stock ; dédoublonnage serveur conservé, portée personnelle ou partagée conservée.
 - Syntaxe du script navigateur et six cas simulés du swipe vérifiés. À tester sur vrai téléphone Android/iOS, notamment défilement, geste rapide, retour réseau et synchronisation couple. Ne pas publier sans accord explicite.
-- À faire séparément : outil anti-gaspillage « On vide le frigo » indépendant des menus, sélection d'ingrédients, priorité péremption, idées de restes, classement des recettes.
+- Réserves : swipe long à droite pour transférer un aliment épuisé vers les courses, puis retirer le stock seulement après réussite de l’ajout ; swipe long à gauche pour retirer des réserves. Le bouton + Courses conserve le stock. Filtre et état des sections conservés durant la session.
+- Outil anti-gaspillage « On vide le frigo » indépendant des menus, accessible depuis À table et les réserves : sélection illustrée, réserves préchargées, ajout libre, priorité aux dates proches, mode restes cuits (recettes à adapter), classement selon ingrédients manquants et filtres alimentaires existants, choix facultatif d’un menu. Correction du calcul des dates prioritaires.
+- Syntaxe navigateur, cinq cas simulés du swipe réserves et un test de classement des ingrédients réussis. Vérification réelle sur téléphone et intégration à main encore à faire ; aucune publication.
 
 ## 8 décembre 2026 — calendrier et cycle
 - Branche de travail : amelioration-calendrier, sans publication.
