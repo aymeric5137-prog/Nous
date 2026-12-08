@@ -16,3 +16,7 @@
 - [ ] Attendre accord explicite de fusion et publication V19 ; vérifier que main n'a pas avancé avant intégration.
 
 - [ ] Correctif boîte à outils : accord de publication reçu ; vérifier déploiement et tester sur téléphone.
+
+- [ ] V19.2 : confirmer sur mobile l’accès Quotidien > Notre maison > Ma boîte à outils et la disparition de l’entrée directe. Publication à confirmer après accord.
+
+- [ ] V20 : vérifier barre basse, bulle Messages, non-lus et notifications sur téléphone solo/couple et thèmes ; vérifier build et version Cloudflare. Accord reçu pour publier.
