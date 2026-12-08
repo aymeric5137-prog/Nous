@@ -25,7 +25,14 @@ jobs:
           cp mobile/flutter/lib/*.dart "${RUNNER_TEMP}/mind_days_preview/lib/"
           cd "${RUNNER_TEMP}/mind_days_preview"
           rm -f test/widget_test.dart
-          python3 -c 'from pathlib import Path; p=Path("android/app/src/main/AndroidManifest.xml"); s=p.read_text(); s=s.replace("<application", "<uses-permission android:name=\\"android.permission.INTERNET\\" />\n    <application",1).replace("android:label=\\"mind_days_preview\\"", "android:label=\\"Mind &amp; Days (aperçu)\\""); p.write_text(s)'
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          s = s.replace("<application", '<uses-permission android:name="android.permission.INTERNET" />' + chr(10) + "    <application", 1)
+          s = s.replace('android:label="mind_days_preview"', 'android:label="Mind &amp; Days (aperçu)"')
+          p.write_text(s)
+          PY
           flutter pub get
           flutter analyze
           flutter build apk --debug
