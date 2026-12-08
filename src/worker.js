@@ -425,10 +425,14 @@ async function api(req,env,path,ctx){
   if(data.kind==="event"&&!validFamilyEvent(data.payload))return fail("Personnes ou horaires invalides.");
   if(data.kind==="household"){
    const p=data.payload,scope=shared?c.id:u.id,validKey=x=>typeof x==="string"&&/^[a-zA-Z0-9:_-]{1,100}$/.test(x),day=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+"T00:00:00Z")),color=x=>typeof x==="string"&&/^#[a-fA-F0-9]{6}$/.test(x);
-   if(!["room","member","memberstyle","setup","routine","occurrence","rule","meeting","missionroutine","missiondone","cleaningproduct"].includes(p.type)||!validKey(p.key))return fail("Élément du foyer invalide.");
+   if(!["room","member","memberstyle","setup","routine","occurrence","rule","meeting","missionroutine","missiondone","cleaningproduct","houseplan"].includes(p.type)||!validKey(p.key))return fail("Élément du foyer invalide.");
    const id=await hash("household:"+String(shared)+":"+scope+":"+p.type+":"+p.key);
    let q={type:p.type,key:p.key};
    if(p.deleted===true){if(p.type==="occurrence")return fail("Action invalide.");q.deleted=true;}
+   else if(p.type==="houseplan"){
+    if(p.key!=="home"||!Number.isInteger(p.budget)||p.budget<0||p.budget>480||!["daily","weekly"].includes(p.period))return fail("Organisation invalide.");
+    Object.assign(q,{budget:p.budget,period:p.period,completed:p.completed===true});
+   }
    else if(p.type==="cleaningproduct"){
     if(!string(p.name,100)||!["stock","low","empty"].includes(p.status)||typeof p.use!=="string"||p.use.length>240)return fail("Produit ménager invalide.");
     Object.assign(q,{name:p.name.trim(),status:p.status,use:p.use.trim(),catalog:validKey(p.catalog)?p.catalog:""});
@@ -455,7 +459,7 @@ async function api(req,env,path,ctx){
     q.version=2;
    }else if(p.type==="routine"){
     if(!string(p.text,160)||!validKey(p.room)||!validKey(p.assignee)||!day(p.start)||!["once","daily","weekly","biweekly","monthly","quarterly","halfyear","yearly","interval"].includes(p.repeat)||!["morning","day","evening"].includes(p.moment)||!Number.isInteger(p.minutes)||p.minutes<1||p.minutes>180||!Array.isArray(p.days)||p.days.length>7||p.days.some(x=>!Number.isInteger(x)||x<0||x>6)||!Number.isInteger(p.interval)||p.interval<1||p.interval>365)return fail("Routine invalide.");
-    Object.assign(q,{text:p.text,room:p.room,assignee:p.assignee,start:p.start,repeat:p.repeat,moment:p.moment,minutes:p.minutes,days:[...new Set(p.days)],interval:p.interval,afterDone:p.afterDone===true,reminder:p.reminder===true,libraryId:validKey(p.libraryId)?p.libraryId:undefined,rotation:p.assignee==="rotate"&&Array.isArray(p.rotation)?[...new Set(p.rotation.filter(x=>[u.id,...(c?[c.partner_id]:[])].includes(x)))]:[]});
+    Object.assign(q,{text:p.text,room:p.room,assignee:p.assignee,start:p.start,repeat:p.repeat,moment:p.moment,minutes:p.minutes,days:[...new Set(p.days)],interval:p.interval,afterDone:p.afterDone===true,reminder:p.reminder===true,priority:p.priority==="essential"?"essential":p.priority==="flexible"?"flexible":"normal",libraryId:validKey(p.libraryId)?p.libraryId:undefined,rotation:p.assignee==="rotate"&&Array.isArray(p.rotation)?[...new Set(p.rotation.filter(x=>[u.id,...(c?[c.partner_id]:[])].includes(x)))]:[]});
    }else if(p.type==="occurrence"){
     if(!validKey(p.routine)||!day(p.day)||p.key!==p.routine+":"+p.day||!["done","undo","skip","postpone"].includes(p.action)||(p.action==="postpone"&&(!day(p.to)||p.to<=p.day)))return fail("Action invalide.");
     const rootId=await hash("household:"+String(shared)+":"+scope+":routine:"+p.routine),root=await db(env,"SELECT payload FROM nous_entries WHERE id=? AND kind='household'",rootId).first();
