@@ -11,3 +11,5 @@
 - Ma boîte à outils : une seule entrée principale, première carte de Quotidien ; pas de doublon dans Notre maison ou Conseil de famille.
 
 - Dernier choix utilisateur : Ma boîte à outils uniquement dans Notre maison, en première carte ; retirer l’entrée directe de Quotidien. Cette consigne remplace celle de V19.1.
+
+- Dernier choix V20 : Outils dans la barre basse (solo et couple), sans carte de menu dans Quotidien ou Maison ; Messages en haut pour les couples avec badge de non-lus. Remplace les choix V19.1 et V19.2.
