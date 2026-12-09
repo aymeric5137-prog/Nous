@@ -26,3 +26,7 @@
 
 - [x] Accord de publication V21/V22 reçu le 9 décembre ; syntaxe et 11 assertions isolées vérifiées.
 - [ ] V22 : vérifier build Cloudflare, dictée selon navigateur, suppression des produits Autres, filtres et contrastes sur téléphone, synchronisation D1/push réelle. Compléter rendez-vous à planifier, conseil de famille, historique et organisation solo du vide-tête ; la V22 actuelle ne les automatise pas intégralement.
+
+- [x] V23 : rendez-vous, conseil de famille, historique partagé paginé, raccourci cerveau en haut, accès par pièce, choix multiple, regroupement des réserves et fiches ménage.
+- [x] Accord de publication V23 reçu le 9 décembre ; syntaxe et 12 contrôles isolés réussis.
+- [ ] V23 : npm run check complet, D1 et tests sur deux comptes/téléphones, dates et participants, notifications, historique ancien, multi-attribution et rotation, thèmes et navigation. Vérifier version Cloudflare. Organisation automatique des notes solo non réalisée (notes privées locales). Les sujets incertains restent sans action automatique. Une tâche commune est visible pour le foyer entier, pas un sous-groupe privé.
