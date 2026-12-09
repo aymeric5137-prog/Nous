@@ -26,3 +26,5 @@
 ## V0.5 — 9 décembre 2026
 - Session chiffrée persistante et restauration au lancement ; GPS facultatif et météo par commune, accueil et agenda.
 - Préparation FCM native avec activation conditionnelle, réglages et API serveur sur branche isolée. Aucun push réel validé, configuration Firebase et déploiement requis.
+
+- Flutter 0.6 : navigation Quotidien directe et premier port natif des occasions (création, ajout/modification, cases, états cadeaux, cadeau privé, archivage). Workflow Android incrémenté ; compilation à confirmer.

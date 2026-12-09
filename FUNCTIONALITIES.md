@@ -36,3 +36,5 @@ Chaque fonctionnalité nécessite un test réel sur téléphone et une vérifica
 
 ## V0.5
 - Session persistante chiffrée avec validation serveur ; météo GPS à la demande ou commune, prévisions accueil/agenda. Push natif FCM préparé mais non activé ; les clés et déploiement serveur restent nécessaires.
+
+- Flutter 0.6 : occasions natives via API, données partagées/privées selon serveur, pas de reprise automatique des budgets ou rubriques avancées. Accès directs sans hubs pour les fonctions portées.

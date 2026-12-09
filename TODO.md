@@ -30,3 +30,5 @@
 - [x] Préparer client et serveur FCM sur branches isolées.
 - [ ] Confirmer compilation V0.5, tester fermeture/redémarrage, expiration/401, déconnexion, panne réseau, autorisations GPS et météo sur téléphone.
 - [ ] Configurer projet Firebase, secret GitHub client et secret Cloudflare serveur ; rebaser `native-push-server-preview`, valider migration et déployer après accord. Tester push en arrière-plan sur deux comptes dédiés.
+
+- [ ] Flutter 0.6 : valider workflow, APK sur téléphone, API V25, confidentialité à deux comptes, port des détails avancés et budgets, Safe Place, outils, anti-gaspi, vide-tête et autres fonctions ; notifications FCM réelles et iOS.

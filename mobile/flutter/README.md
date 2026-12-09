@@ -26,3 +26,6 @@ Le manifeste debug Flutter inclut la permission Internet. Le fichier est dans bu
 
 ## État
 Sources et workflow préparés ; aucune compilation réussie ni aucun APK attesté à ce stade. Vérifier Actions, corriger les éventuelles erreurs de build, tester l'installation et les comptes, puis définir une signature stable pour la bêta.
+
+## Mise à jour 0.6
+Le run Android 0.5 48262203257 a réussi. Le code a depuis ajouté le stockage sécurisé de session, météo/GPS opt-in, configuration FCM facultative, plusieurs écritures et désormais les occasions natives via l’API V25. Les anciennes indications de lecture seule ci-dessus sont historiques. Le nouvel APK 0.6 est à confirmer via Actions ; le serveur V25 doit être déployé. Le suivi FCM réel, iOS et la parité complète restent à tester.

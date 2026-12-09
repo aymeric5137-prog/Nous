@@ -6,3 +6,5 @@
 - Lire `PROJECT_STATE.md`, `FUNCTIONALITIES.md`, `TODO.md`, `CHANGELOG.md` au début de chaque session ; noter les changements effectivement réalisés et les validations restantes.
 - Les tests mobiles utilisent de vraies données via l'API ; privilégier un compte de test et ne pas modifier la production pendant les tests automatisés.
 - Ne jamais committer de mots de passe, jetons ou clés privées. Prévoir une signature de bêta stable pour les MAJ Android.
+
+- Flutter 0.6 : accès directs Quotidien et occasions via l’API V25, sans WebView. Respecter les cadeaux privés, pas de copie dans le panier quotidien. Ne pas publier stores sans accord.
