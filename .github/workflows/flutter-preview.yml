@@ -27,6 +27,8 @@ jobs:
       - name: Install SVG renderer
         run: sudo apt-get update -qq && sudo apt-get install -y librsvg2-bin
       - name: Generate Android project
+        env:
+          FIREBASE_ANDROID_CONFIG: ${{ secrets.FIREBASE_ANDROID_CONFIG }}
         run: |
           flutter create --platforms=android --org app.aftech --project-name mind_days_preview "${RUNNER_TEMP}/mind_days_preview"
           cp mobile/flutter/lib/*.dart "${RUNNER_TEMP}/mind_days_preview/lib/"
@@ -56,7 +58,7 @@ jobs:
           cat > android/app/src/main/res/values/launcher_colors.xml <<'XML'
           <resources><color name="launcher_background">#faf2e7</color></resources>
           XML
-          flutter pub add shared_preferences flutter_secure_storage geolocator
+          flutter pub add shared_preferences flutter_secure_storage geolocator firebase_core firebase_messaging
           python3 - <<'PY'
           from pathlib import Path
           p = Path("pubspec.yaml")
@@ -77,10 +79,41 @@ jobs:
           if gradle.exists():
               gradle.write_text(gradle.read_text().replace('minSdk = flutter.minSdkVersion', 'minSdk = 23'))
           PY
+          mkdir -p android/app/src/main/res/drawable
+          cat > android/app/src/main/res/drawable/ic_launcher_notification.xml <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M12,21L3.5,12.5C-2,7 6,1 12,7C18,1 26,7 20.5,12.5Z"/>
+          </vector>
+          XML
+          python3 - <<'PY'
+          from pathlib import Path
+          import os,json
+          p=Path("android/app/src/main/AndroidManifest.xml")
+          s=p.read_text().replace("<application", '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />' + chr(10) + '    <application',1)
+          s=s.replace("</application>", '<meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />' + chr(10) + '<meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />' + chr(10) + '<meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_launcher_notification" />' + chr(10) + '</application>')
+          p.write_text(s)
+          cfg=os.environ.get("FIREBASE_ANDROID_CONFIG","").strip()
+          if cfg:
+              data=json.loads(cfg)
+              if not any(x.get("client_info",{}).get("android_client_info",{}).get("package_name")=="app.aftech.mind_days_preview" for x in data.get("client",[])):
+                  raise SystemExit("Firebase Android package mismatch")
+              Path("android/app/google-services.json").write_text(cfg)
+              p=Path("android/settings.gradle.kts")
+              s=p.read_text().replace("plugins {", 'plugins {',1)
+              marker='id("dev.flutter.flutter-plugin-loader")'
+              if marker not in s: raise SystemExit("Unsupported Gradle template")
+              s=s.replace(marker, 'id("com.google.gms.google-services") version "4.4.4" apply false\n    '+marker,1)
+              p.write_text(s)
+              p=Path("android/app/build.gradle.kts")
+              s=p.read_text().replace("plugins {", 'plugins {\n    id("com.google.gms.google-services")',1)
+              p.write_text(s)
+          PY
+          PUSH_CONFIGURED=false
+          if [ -f android/app/google-services.json ]; then PUSH_CONFIGURED=true; fi
           flutter pub get
           # Material import deprecation is informational; errors and warnings remain fatal.
           flutter analyze --no-fatal-infos
-          flutter build apk --debug --build-name=0.5.0 --build-number=5
+          flutter build apk --debug --build-name=0.5.0 --build-number=5 --dart-define=NATIVE_PUSH_CONFIGURED=$PUSH_CONFIGURED
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp build/app/outputs/flutter-apk/app-debug.apk "$GITHUB_WORKSPACE/out/MindAndDays-Flutter-preview.apk"
       - uses: actions/upload-artifact@v4
