@@ -23,3 +23,10 @@
 - [x] Confirmer le build V0.3 et son artefact.
 - [x] Remplacer l'icône Flutter par le logo officiel et intégrer l'inscription native, récupération et renvoi du lien.
 - [ ] Confirmer build V0.4 et tester l'icône Android, l'inscription, la vérification email et la connexion sur compte de test.
+
+
+## V0.5
+- [x] Confirmer l’artefact V0.4 et intégrer stockage sécurisé de session et météo GPS/commune.
+- [x] Préparer client et serveur FCM sur branches isolées.
+- [ ] Confirmer compilation V0.5, tester fermeture/redémarrage, expiration/401, déconnexion, panne réseau, autorisations GPS et météo sur téléphone.
+- [ ] Configurer projet Firebase, secret GitHub client et secret Cloudflare serveur ; rebaser `native-push-server-preview`, valider migration et déployer après accord. Tester push en arrière-plan sur deux comptes dédiés.
