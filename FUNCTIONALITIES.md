@@ -27,3 +27,8 @@ Chaque fonctionnalité nécessite un test réel sur téléphone et une vérifica
 | Maison | Checklist avec échéances, report, passage, attribution tournante | Configuration et édition des pièces/routines |
 | Relais | Demande, réponse, clôture, raccourci accueil | Push natif |
 | Cycle | Début/fin, historique, symptômes personnels, consentement et lecture du partage | Réglages, calendrier et estimations complètes, affichage agenda |
+
+
+## V0.4 — Authentification et identité
+- Logo officiel issu des mêmes formes que le site, icône classique et adaptative Android.
+- Inscription native et récupération par les API existantes ; vérification et réinitialisation via les liens web envoyés par email. Invitation, association du partenaire, onboarding complet et session persistante sécurisée restent à porter.
