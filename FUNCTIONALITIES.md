@@ -35,3 +35,5 @@
 - V25 : Nos occasions dans Quotidien, raccourcis depuis Courses, Conseil et agenda. Listes indépendantes, cadeaux surprises privés et exclus des totaux communs, suivi par destinataire, rubriques facultatives, archivage et réutilisation sans surprises. Pas de modification des courses quotidiennes.
 
 - V26 : Outils > Enfants > Encore un petit moment, compagnon visuel choisi, durée 1–15 min, prochaine étape libre, progression sans chiffres dans la scène enfant, repère et pause parent repliables. Session temporaire sans données persistées, fermeture arrête le minuteur.
+
+- V27 : cartes Quotidien, raccourcis Moi et outils illustrées par SVG locaux, avec dessins historiques réutilisés ; navigation directe et actions inchangées. Cocon et animations des missions conservés.

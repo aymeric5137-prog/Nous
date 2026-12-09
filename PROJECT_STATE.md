@@ -206,3 +206,10 @@
 ## Incident de publication V26 — 9 décembre 2026
 - Main `45ce8219f2b8d517fd1f921219929dbfdb2e37c7` fusionné avec accord utilisateur, mais contrôle Cloudflare Workers Builds en échec. Les builds main V24 et V25 ont également échoué. Journaux détaillés privés Cloudflare non accessibles via GitHub.
 - Deux tests obsolètes reproduits : accès direct parentToolsPage(cycleTab) et ouverture de pièce via go("room",r.key). Assertions adaptées aux comportements voulus, cinq tests rejoués avec succès dans un isolat JS. La suite Node complète et la cause exacte Cloudflare restent non confirmées ; ne pas modifier la configuration D1 sans diagnostic.
+
+## V27 — retour aux illustrations (9 décembre 2026)
+- Base main `baada88eb85895c277b3927c16d0ef5c69d3f04f`, dernier build Cloudflare V26 réussi (version 4d56e508). Demande de retrouver les dessins plutôt que les grandes émoticônes des items.
+- Réutilisation des dessins d'origine moiArt (journal, repas, cadeau, plantes, etc.), maison via roomArt existant, dessins nouveaux assortis pour calendrier, panier, réserves, frigo, entretien, appareil photo, minuteur, papillon, batterie, météo et médicaments. Missions enfants avec aperçu de la scène, sans modifier les missions elles-mêmes. Accès directs et actions conservés. Les pictos fonctionnels restent en place.
+- Syntaxe du gabarit et script contrôlée ; couverture de 31 routes et comparaison à la base du dessin maison, dailyPage et missionStory inchangés. Test ajouté ; suite Node et rendu réel non exécutés. Branche non fusionnée, publication à autoriser.
+
+- Accord explicite de publication V27 reçu le 9 décembre 2026 ; version cible `2026-12-09-illustrations-v27`. Build Cloudflare et validation visuelle à confirmer.

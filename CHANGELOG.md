@@ -30,3 +30,7 @@
 - Accord explicite de publication V26 reçu le 9 décembre 2026 ; identifiant de version `2026-12-09-transition-enfant-v26`. Vérification de la production et tests complets restant à effectuer.
 
 - Correctif V26 : mise à jour de deux tests de régression devenus incompatibles avec les accès directs V23/V24 (pièces et outils parents). Cinq tests concernés rejoués dans un isolat JS, réussis. Aucun changement de fonctionnalité ni de données.
+
+- V27 (branche illustrations-v27) : réutilisation des dessins SVG historiques, compléments assortis pour les accès directs, cartes enfants illustrées par les scènes existantes, cartes parents et Moi illustrées. Aucun changement de route ou de stockage. Contrôles isolés : syntaxe, couverture des 31 raccourcis, dessin maison et navigation inchangés. Non publiée ; validation visuelle mobile et suite complète à faire.
+
+- Accord explicite de publication V27 reçu le 9 décembre 2026 ; version cible `2026-12-09-illustrations-v27`. Build Cloudflare et validation visuelle à confirmer.
