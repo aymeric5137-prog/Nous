@@ -32,3 +32,7 @@ Chaque fonctionnalité nécessite un test réel sur téléphone et une vérifica
 ## V0.4 — Authentification et identité
 - Logo officiel issu des mêmes formes que le site, icône classique et adaptative Android.
 - Inscription native et récupération par les API existantes ; vérification et réinitialisation via les liens web envoyés par email. Invitation, association du partenaire, onboarding complet et session persistante sécurisée restent à porter.
+
+
+## V0.5
+- Session persistante chiffrée avec validation serveur ; météo GPS à la demande ou commune, prévisions accueil/agenda. Push natif FCM préparé mais non activé ; les clés et déploiement serveur restent nécessaires.
