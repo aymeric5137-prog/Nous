@@ -15,3 +15,5 @@
 - Dernier choix V20 : Outils dans la barre basse (solo et couple), sans carte de menu dans Quotidien ou Maison ; Messages en haut pour les couples avec badge de non-lus. Remplace les choix V19.1 et V19.2.
 
 - Vide-tête : un seul raccourci cerveau sur Accueil. Partage explicite de la note ; aucune note privée envoyée au partenaire. Courses reconnues automatiquement, cas ambigus sans action, partenaire vérifie et choisit librement ses prises en charge.
+
+- V22 : rendre les choix actifs visuellement distincts dans tous les thèmes ; préserver suppression directe et swipe dans le panier. La dictée dépend du navigateur et doit rester facultative.
