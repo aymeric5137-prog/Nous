@@ -28,7 +28,7 @@ class MindDays extends StatefulWidget {
 
 class _MindDaysState extends State<MindDays> {
  final api=Api();
- final email=TextEditingController(),password=TextEditingController(),message=TextEditingController();
+ final email=TextEditingController(),password=TextEditingController(),message=TextEditingController(),firstName=TextEditingController();
  final prefs=SharedPreferencesAsync();
  final data=<String,List<RowData>>{},errors=<String,String>{};
  Map<String,dynamic>? profile;
@@ -36,7 +36,8 @@ class _MindDaysState extends State<MindDays> {
  DateTime cycleDate=dayDate(DateTime.now());
  List<RowData> periods=[];
  Map<String,dynamic> cycleSharing={};
- String? error;
+ String? error,authNotice;
+ String authMode='login';
  String page='home',filter='all',mode='event',view='day',checkin='weather';
  int tab=0;
  DateTime selected=dayDate(DateTime.now());
@@ -60,13 +61,13 @@ class _MindDaysState extends State<MindDays> {
    for(final x in m){final st=h.where((p)=>p['type']=='memberstyle'&&p['key']==x['key']).firstOrNull;if(st!=null)x['color']=st['color'];}
    return m;
  }
- @override void dispose(){email.dispose();password.dispose();message.dispose();api.dispose();super.dispose();}
+ @override void dispose(){email.dispose();password.dispose();message.dispose();firstName.dispose();api.dispose();super.dispose();}
  String err(Object e)=>e.toString().replaceFirst('Exception: ','');
  void notice(String t){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(t)));}
  Future<void> connect() async {
    if(busy)return;
    if(!email.text.contains('@')||password.text.isEmpty){setState(()=>error='Renseigne ton adresse et ton mot de passe.');return;}
-   setState((){busy=true;error=null;});
+   setState((){busy=true;error=null;authNotice=null;});
    try{
      await api.login(email.text.trim(),password.text);
      final me=await api.get('/api/me');
@@ -109,14 +110,44 @@ class _MindDaysState extends State<MindDays> {
  Widget headline(String t)=>Padding(padding:const EdgeInsets.only(bottom:10),child:Text(t,style:TextStyle(fontFamily:'serif',fontSize:29,color:a.ink)));
  Widget door(String icon,String t,String sub,String dest)=>Door(a,icon,t,sub,onTap:()=>go(dest));
  Widget pending(String t)=>Paper(a,title:t,child:const Text('Ce module n’est pas encore porté en Flutter. Utilise le site pour le moment.'));
- Widget login()=>Scaffold(body:SafeArea(child:Center(child:SingleChildScrollView(padding:const EdgeInsets.all(24),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-   Art(a,height:150),const SizedBox(height:18),Text('Mind & Days',textAlign:TextAlign.center,style:TextStyle(fontFamily:'serif',fontSize:37,color:a.accent)),const Text('La vie, en harmonie',textAlign:TextAlign.center),const SizedBox(height:22),
-   Paper(a,child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-     TextField(controller:email,keyboardType:TextInputType.emailAddress,autofillHints:const [AutofillHints.email],decoration:const InputDecoration(labelText:'Adresse e-mail')),
-     const SizedBox(height:12),TextField(controller:password,obscureText:true,autofillHints:const [AutofillHints.password],decoration:const InputDecoration(labelText:'Mot de passe'),onSubmitted:(_)=>connect()),
-     const SizedBox(height:12),if(error!=null)Text(error!),FilledButton(onPressed:busy?null:connect,child:Text(busy?'Connexion…':'Se connecter')),
-   ])),const Text('Version mobile bêta',textAlign:TextAlign.center,style:TextStyle(fontSize:11))
- ])))));
+ void switchAuth(String mode){if(busy)return;setState((){authMode=mode;error=null;authNotice=null;password.clear();});}
+ Future<void> submitAuth()async{
+   if(authMode=='login'){await connect();return;}
+   if(busy)return;
+   final mode=authMode,mail=email.text.trim(),name=firstName.text.trim();
+   if(!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(mail)){setState(()=>error='Renseigne une adresse e-mail valide.');return;}
+   if(mode=='register'&&(name.isEmpty||name.length>60||password.text.length<12||password.text.length>128)){setState(()=>error='Indique ton prénom et un mot de passe de 12 à 128 caractères.');return;}
+   setState((){busy=true;error=null;authNotice=null;});
+   try{
+     final result=await api.post('/api/$mode',{'email':mail,if(mode=='register')...{'name':name,'password':password.text}});
+     if(!mounted)return;
+     password.clear();firstName.clear();
+     setState((){authMode='login';authNotice=sOf(result['message']).isEmpty?'Vérifie tes e-mails.':sOf(result['message']);});
+   }catch(e){if(mounted)setState(()=>error=err(e));}
+   finally{if(mounted)setState(()=>busy=false);}
+ }
+ Widget login()=>PopScope(canPop:authMode=='login',onPopInvokedWithResult:(didPop,_) {if(!didPop&&!busy)switchAuth('login');},child:Scaffold(body:SafeArea(child:Center(child:SingleChildScrollView(padding:const EdgeInsets.all(24),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+   Center(child:ClipRRect(borderRadius:BorderRadius.circular(26),child:Image.asset('assets/brand/icon.png',height:104,width:104))),const SizedBox(height:14),Text('Mind & Days',textAlign:TextAlign.center,style:TextStyle(fontFamily:'serif',fontSize:37,color:a.accent)),const Text('La vie, en harmonie',textAlign:TextAlign.center),const SizedBox(height:22),
+   Paper(a,title:const {'login':'Bienvenue dans Mind & Days','register':'Créer mon compte','forgot':'Mot de passe oublié','resend':'Renvoyer le lien'}[authMode],child:AutofillGroup(child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+     if(authMode=='register')...[
+       TextField(controller:firstName,enabled:!busy,maxLength:60,textCapitalization:TextCapitalization.words,autofillHints:const [AutofillHints.givenName],decoration:const InputDecoration(labelText:'Prénom')),
+       const SizedBox(height:8),
+     ],
+     TextField(controller:email,enabled:!busy,keyboardType:TextInputType.emailAddress,autofillHints:const [AutofillHints.email],decoration:const InputDecoration(labelText:'Adresse e-mail')),
+     if(authMode=='login'||authMode=='register')...[
+       const SizedBox(height:12),TextField(controller:password,enabled:!busy,obscureText:true,autofillHints:[authMode=='register'?AutofillHints.newPassword:AutofillHints.password],decoration:InputDecoration(labelText:'Mot de passe',helperText:authMode=='register'?'12 caractères minimum':null),onSubmitted:(_)=>submitAuth()),
+     ],
+     if(authMode=='register')const Padding(padding:EdgeInsets.only(top:10),child:Text('Un lien de vérification te sera envoyé par e-mail. Ouvre-le avant de te connecter.')),
+     const SizedBox(height:12),if(error!=null)Text(error!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
+     if(authNotice!=null)Padding(padding:const EdgeInsets.only(bottom:12),child:Text(authNotice!)),
+     FilledButton(onPressed:busy?null:submitAuth,child:Text(busy?'En cours…':authMode=='login'?'Me connecter':authMode=='register'?'Créer mon compte':'Envoyer le lien')),
+     if(authMode=='login')...[
+       const SizedBox(height:8),OutlinedButton(onPressed:busy?null:()=>switchAuth('register'),child:const Text('Créer un compte')),
+       TextButton(onPressed:busy?null:()=>switchAuth('forgot'),child:const Text('Mot de passe oublié')),
+       TextButton(onPressed:busy?null:()=>switchAuth('resend'),child:const Text('Renvoyer la vérification')),
+     ]else TextButton(onPressed:busy?null:()=>switchAuth('login'),child:const Text('Retour à la connexion')),
+   ]))),const Text('Version mobile bêta',textAlign:TextAlign.center,style:TextStyle(fontSize:11))
+ ]))))));
  Widget settings()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline('Mon ambiance'),const Text('Choisis un décor qui te ressemble.'),const SizedBox(height:10),GridView.count(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisCount:2,childAspectRatio:1.55,mainAxisSpacing:10,crossAxisSpacing:10,children:[for(final x in Ambiance.all)InkWell(onTap:()=>selectTheme(x),child:Container(decoration:BoxDecoration(color:x.paper,borderRadius:x.radius,border:Border.all(color:x.id==a.id?x.accent:x.trim,width:x.id==a.id?2:1)),child:Column(children:[Expanded(child:Art(x,height:90)),Padding(padding:const EdgeInsets.all(7),child:Text('${x.id==a.id?'✓ ':''}${x.name}',style:TextStyle(color:x.ink,fontSize:12))) ])))]),const SizedBox(height:16),Paper(a,title:'Mon accueil',child:Column(children:[for(final x in ['weather','battery','mood'])RadioListTile<String>(value:x,groupValue:checkin,onChanged:(v){if(v!=null)selectCheckin(v);},title:Text({'weather':'Météo intérieure','battery':'Batterie','mood':'Humeur'}[x]!))])),OutlinedButton(onPressed:writing?null:disconnect,child:const Text('Se déconnecter'))]);
  Widget daily()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline(solo?'Mon quotidien':'Notre quotidien'),Row(children:[Expanded(child:door('📅','Planning','','agenda')),const SizedBox(width:8),Expanded(child:door('🎂','Anniversaires','','birthdays'))]),door('🍽️','À table','Menus, courses et réserves','food'),door('🏡',solo?'Ma maison':'Notre maison','Ménage, tâches et organisation','house'),door('🧰','Ma boîte à outils','Missions et routines de la famille','tools')]);
  Widget food()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline('À table'),door('🍲','Nos menus','Menus du jour et recettes','meals'),door('🧺','Nos courses','Liste de courses','shopping'),door('🫙','Nos réserves','Frigo, congélateur, placard','stock'),door('🥕','On vide le frigo','Des idées anti-gaspillage','fridgeideas')]);
