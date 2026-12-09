@@ -200,3 +200,5 @@
 - Main V25 vérifié au commit `03fb8ab9804056bf8a91c7497a74c24ea94ab5fd` ; occasions déjà intégrées lors de la reprise, ne pas réimporter occasions-v19. Version publique non vérifiable depuis cet environnement.
 - Branche `transition-enfant-v26` : ajout direct dans Outils > Enfants de « Encore un petit moment ». Choix de 1 à 15 minutes et du compagnon ; étape suivante libre, parcours à cinq repères, aucun chiffre dans la scène enfant, compte à rebours et pause/reprise dans les réglages parent. Calcul sur une échéance réelle, arrêt à la fermeture, animations réduites si préférence système. Aucun stockage ou changement de schéma ; pas de notification de fond.
 - Contrôles isolés de syntaxe du module et du script navigateur, sept assertions de progression et bornes réussis. Fichier de tests Node ajouté. Pas d’exécution npm complète, ni validation D1/mobile/production. Branche non fusionnée.
+
+- Accord explicite de publication V26 reçu le 9 décembre 2026 ; identifiant de version `2026-12-09-transition-enfant-v26`. Vérification de la production et tests complets restant à effectuer.
