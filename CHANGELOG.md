@@ -26,3 +26,5 @@
 - V25 : réintégration ciblée de Nos occasions depuis la branche divergente V19, sans écrasement V24. Courses exceptionnelles, cadeaux par personne avec cinq états, budgets, menus, invités, préparatifs, archivage/copie, liens agenda et accès directs. Ajout rapide et suppression directe des articles, paramètres avancés repliés. Syntaxe isolée et assertions de validation/confidentialité réussies, cas URL positive non exécuté dans l’isolat.
 
 - V26 (branche `transition-enfant-v26`) : outil de transition enfant, papillon/fusée/fleur/renard, durée 1–15 min et étape suivante facultative, progression visuelle, pause/reprise et repère parent. Syntaxe du gabarit et du script navigateur contrôlée ; sept assertions isolées de progression réussies. Tests Node ajoutés ; suite complète et mobile non vérifiés. Non fusionnée/non publiée.
+
+- Accord explicite de publication V26 reçu le 9 décembre 2026 ; identifiant de version `2026-12-09-transition-enfant-v26`. Vérification de la production et tests complets restant à effectuer.
