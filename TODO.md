@@ -43,3 +43,5 @@
 
 - [x] V26 : outil enfant « Encore un petit moment » intégré sur branche dédiée (progression visuelle, 1–15 min, choix du compagnon et prochaine étape). Contrôles isolés de progression et syntaxe réussis.
 - [ ] V26 : tester sur téléphone, pause/reprise, changement d’onglet, fermeture, lisibilité des thèmes, comportement de l’accessibilité et suite npm complète. Fusion/publication après accord et contrôle du main.
+
+- Accord explicite de publication V26 reçu le 9 décembre 2026 ; identifiant de version `2026-12-09-transition-enfant-v26`. Vérification de la production et tests complets restant à effectuer.
