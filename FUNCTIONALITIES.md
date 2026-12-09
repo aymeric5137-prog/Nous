@@ -18,3 +18,5 @@
 - V20 : accès unique de menu Ma boîte à outils dans la barre basse, messagerie quotidienne en haut pour les couples avec non-lus ; missions, routines et messagerie conservées.
 
 - Vide-tête V21 : note en un clic sur Accueil, choix explicite privé/partagé, courses explicites reconnues automatiquement, message de vérification et choix de prise en charge, tâches attribuées et réponse au partenaire ; pas de double saisie. Notes privées locales. Classification par règles, pas de traitement externe.
+
+- V22 : saisie écrite ou dictée selon navigateur, séparation note privée/partage, courses classées et ajoutées, prise en charge du partenaire via message ; recettes à recherche immédiate, illustrations défilantes, suppression directe des articles et swipe, astuces filtrables et états actifs contrastés.
