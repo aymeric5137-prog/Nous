@@ -23,3 +23,6 @@
 
 - [ ] V21 : accord explicite de publication, npm run check, tests D1 et téléphones sur deux comptes. Améliorer classement libre (quantités, catégories repas/cadeaux/conseil), organisation solo, suivi des tâches non prises et notification de clôture ; corriger les courses via liste existante. Pas de relance au déposant.
 - [ ] Boîte à outils : transition enfant « Encore un petit moment » (papillon/fusée/fleur/renard, 1–15 min, étape suivante), réorganisation des outils, favoris, mode vacances, activités, listes de départ, vêtements et journée faible énergie à concevoir.
+
+- [x] Accord de publication V21/V22 reçu le 9 décembre ; syntaxe et 11 assertions isolées vérifiées.
+- [ ] V22 : vérifier build Cloudflare, dictée selon navigateur, suppression des produits Autres, filtres et contrastes sur téléphone, synchronisation D1/push réelle. Compléter rendez-vous à planifier, conseil de famille, historique et organisation solo du vide-tête ; la V22 actuelle ne les automatise pas intégralement.
