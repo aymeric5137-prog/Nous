@@ -1,3 +1,4 @@
+import {nativeAPI,nativeNotify,nativeLogout,nativeCleanup} from "./native-push.js";
 // Private Web Push subscriptions. RFC 8291 / RFC 8292; no external push vendor account.
 const enc=new TextEncoder(),DAY=86400000;
 export const categories=["messages","surprises","planning","tasks","shopping","stock"];
@@ -62,9 +63,11 @@ async function once(env,s,key,n){
  await db(env,"DELETE FROM nous_push_sent WHERE endpoint=? AND notice_key=?",s.endpoint,key).run();return false;
 }
 export async function notifyUser(env,user,cat,n,key){
+ const native=nativeNotify(env,user,cat,n,key).catch(()=>{});
  const rows=await activeSubs(env,user);
  const results=await Promise.allSettled(rows.results.filter(s=>enabled(s,cat)).map(s=>once(env,s,key,n)));
  for(const r of results)if(r.status==="rejected")console.warn("Mind & Days push failed",r.reason?.pushStatus||r.reason?.name||"Error");
+ await native;
 }
 export async function entryPush(env,c,u,kind,p,id){
  if(!c)return;
@@ -77,10 +80,11 @@ export async function entryPush(env,c,u,kind,p,id){
  else if(kind==="need"){cat="tasks";n=p.type==="relay"?notice("J’ai besoin de relais","Ton partenaire a besoin de ton aide.","need","need-"+id):p.type==="relayAction"?notice("Une réponse à ta demande","Ton partenaire a répondu à la demande de relais.","need","need-"+id):notice("Un petit coup de main","Ton partenaire a partagé un besoin.","toi","need-"+id)}
  if(cat)await notifyUser(env,c.partner_id,cat,n);
 }
-export async function pushLogout(req,env){const token=await sessionHash(req);if(token)await db(env,"DELETE FROM nous_push_subs WHERE session_hash=?",token).run()}
+export async function pushLogout(req,env){const token=await sessionHash(req);if(token){await db(env,"DELETE FROM nous_push_subs WHERE session_hash=?",token).run();await nativeLogout(env,token).catch(()=>{})}}
 export async function pushAPI(req,env,u,data,path){
  const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
  const fail=(error,status=400)=>json({error},status),session=await sessionHash(req);
+ if(path.startsWith("/api/push/native/"))return nativeAPI(req,env,u,data,path,session,categories);
  if(path==="/api/push/key"&&req.method==="GET")return json({publicKey:(await keys(env)).public_key});
  if(req.method!=="POST")return fail("Méthode non autorisée.",405);
  const endpoint=data.endpoint;
@@ -148,5 +152,5 @@ export async function runReminders(env,ms=Date.now()){
   const recipients=e.couple_id?[e.a,e.b].filter(Boolean):[e.owner_id];
   for(const user of recipients)await notifyUser(env,user,"tasks",notice("Nos petites missions","Une routine est prête à être lancée.","home","mission-"+e.id),"mission-"+e.id+"-"+day);
  }
- if(daily){await db(env,"DELETE FROM nous_push_sent WHERE created_at<?",ms-45*DAY).run();await db(env,"DELETE FROM nous_push_subs WHERE NOT EXISTS (SELECT 1 FROM nous_sessions a WHERE a.token_hash=nous_push_subs.session_hash AND a.expires_at>?)",ms).run()}
+ if(daily){await nativeCleanup(env,ms).catch(()=>{});await db(env,"DELETE FROM nous_push_sent WHERE created_at<?",ms-45*DAY).run();await db(env,"DELETE FROM nous_push_subs WHERE NOT EXISTS (SELECT 1 FROM nous_sessions a WHERE a.token_hash=nous_push_subs.session_hash AND a.expires_at>?)",ms).run()}
 }
