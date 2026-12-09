@@ -33,3 +33,5 @@
 - V24 : l’activation volontaire du suivi du cycle reste accessible même si le profil masculin n’a pas encore de suivi actif. Le partage reste conditionnel et distinct.
 
 - V25 : Nos occasions dans Quotidien, raccourcis depuis Courses, Conseil et agenda. Listes indépendantes, cadeaux surprises privés et exclus des totaux communs, suivi par destinataire, rubriques facultatives, archivage et réutilisation sans surprises. Pas de modification des courses quotidiennes.
+
+- V26 : Outils > Enfants > Encore un petit moment, compagnon visuel choisi, durée 1–15 min, prochaine étape libre, progression sans chiffres dans la scène enfant, repère et pause parent repliables. Session temporaire sans données persistées, fermeture arrête le minuteur.
