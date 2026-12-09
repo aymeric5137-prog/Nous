@@ -25,3 +25,9 @@
 - Cerveau discret et unique en haut, accès direct à la saisie et à l’historique ; partage volontaire, notes privées sur l’appareil. Classement prudent, destination modifiable, validation partenaire avant ajout des sujets au conseil et organisation des rendez-vous. Aucune date inventée. Historique paginé et réponses possibles depuis celui-ci. Courses ajoutées automatiquement et vérifiées.
 - Notre petit cocon : dessin actuel préservé. Appui sur pièce, tâches du jour, choix direct des gestes. Attribution multiple en routines indépendantes, tâche commune unique ou rotation. Fréquence proposée, durée/priorité facultatives ; questionnaire détaillé uniquement sur demande. Routines existantes conservées.
 - À table > Nos réserves : frigo, congélateur, placard alimentaire et ménager, stock distinct, liste de courses commune, astuces de conservation et ménage en fiches pratiques.
+
+## V24 : navigation directe
+- Quotidien : huit accès directs sans dossiers À table/Notre maison ; fonctions complémentaires dans les raccourcis. Le cocon illustré reste inchangé. Conseil : accès aux sujets en cours et catégories. Réserves : inventaire directement visible, onglets frigo/congélateur/placard/ménage ; astuces et panier conservés.
+- Moi : fonctions personnelles directement accessibles, consentements et présentation personnalisée préservés. Outils : minuteur, respiration, défi ménage, pause et répartition accessibles directement. Paramètres : catégories visibles sur une seule page. Safe Place protégé inchangé, cerveau toujours en haut.
+
+- V24 : l’activation volontaire du suivi du cycle reste accessible même si le profil masculin n’a pas encore de suivi actif. Le partage reste conditionnel et distinct.

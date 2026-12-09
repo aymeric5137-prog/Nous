@@ -30,3 +30,9 @@
 - [x] V23 : rendez-vous, conseil de famille, historique partagé paginé, raccourci cerveau en haut, accès par pièce, choix multiple, regroupement des réserves et fiches ménage.
 - [x] Accord de publication V23 reçu le 9 décembre ; syntaxe et 12 contrôles isolés réussis.
 - [ ] V23 : npm run check complet, D1 et tests sur deux comptes/téléphones, dates et participants, notifications, historique ancien, multi-attribution et rotation, thèmes et navigation. Vérifier version Cloudflare. Organisation automatique des notes solo non réalisée (notes privées locales). Les sujets incertains restent sans action automatique. Une tâche commune est visible pour le foyer entier, pas un sous-groupe privé.
+
+- [x] V24 : raccourcis principaux Quotidien, Moi, Outils, réserves directes et conseil ; retours simplifiés ; dessin du cocon et accès Safe Place préservés.
+- [ ] V24 : tester les parcours et la lisibilité réels sur petit écran et tous les thèmes, compte solo/couple, historique de navigation et retours Android/iOS, suite npm complète et déploiement Cloudflare. Vérifier les raccourcis secondaires et mesurer les parcours réels avant d’affirmer que toutes les fonctions sont à deux appuis.
+
+- [x] V24 : rétablir l’accès à l’activation volontaire du cycle ; vérifier la syntaxe et trois tests de régression isolés.
+- [ ] Réintégrer séparément les occasions (courses exceptionnelles et cadeaux) depuis la branche divergente `occasions-v19` ; ne pas fusionner en bloc.
