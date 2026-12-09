@@ -45,3 +45,6 @@
 - [ ] V26 : tester sur téléphone, pause/reprise, changement d’onglet, fermeture, lisibilité des thèmes, comportement de l’accessibilité et suite npm complète. Fusion/publication après accord et contrôle du main.
 
 - Accord explicite de publication V26 reçu le 9 décembre 2026 ; identifiant de version `2026-12-09-transition-enfant-v26`. Vérification de la production et tests complets restant à effectuer.
+
+- [x] Correctif de deux tests de régression obsolètes (maison et outils parents), cinq contrôles isolés réussis.
+- [ ] Confirmer le nouveau build Cloudflare ; en cas d'échec, récupérer le journal détaillé. Vérifier la version servie et exécuter npm run check complet.

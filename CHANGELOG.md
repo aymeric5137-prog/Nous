@@ -28,3 +28,5 @@
 - V26 (branche `transition-enfant-v26`) : outil de transition enfant, papillon/fusée/fleur/renard, durée 1–15 min et étape suivante facultative, progression visuelle, pause/reprise et repère parent. Syntaxe du gabarit et du script navigateur contrôlée ; sept assertions isolées de progression réussies. Tests Node ajoutés ; suite complète et mobile non vérifiés. Non fusionnée/non publiée.
 
 - Accord explicite de publication V26 reçu le 9 décembre 2026 ; identifiant de version `2026-12-09-transition-enfant-v26`. Vérification de la production et tests complets restant à effectuer.
+
+- Correctif V26 : mise à jour de deux tests de régression devenus incompatibles avec les accès directs V23/V24 (pièces et outils parents). Cinq tests concernés rejoués dans un isolat JS, réussis. Aucun changement de fonctionnalité ni de données.

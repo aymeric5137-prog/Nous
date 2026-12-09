@@ -23,5 +23,7 @@ test("V19 : stock bas sans ajout automatique et réapprovisionnement ciblé",asy
 test("V19 : garde-fous du questionnaire et de la navigation",()=>{
  assert.ok(app.includes("chosen.filter(x=>x.dirty||!x.r)"));
  assert.ok(app.includes('!minimalHouseDay||x.r.priority==="essential"'));
- assert.ok(app.includes('selected=selected===r.key?"":r.key;draw();return'));
+ assert.ok(app.includes('if(local)return roomEditor(r,true);go("room",r.key)'));
+ assert.ok(app.includes('(!activeRoom||x.r.room===activeRoom.key)'));
+ assert.ok(app.includes('b.setAttribute("aria-pressed",String(selected===r.key))'));
 });
