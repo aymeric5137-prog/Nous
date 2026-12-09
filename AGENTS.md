@@ -23,3 +23,5 @@
 - V24 : navigation par actions directes, deux appuis maximum visés pour les usages fréquents depuis les onglets principaux ; supprimer les menus intermédiaires redondants, conserver les regroupements utiles et options secondaires sans supprimer de fonction. Maintenir le dessin du cocon, les contrôles d’accès et le cerveau en en-tête.
 
 - Conserver une voie d’activation volontaire du suivi du cycle pour tous les profils ; ne jamais déduire le consentement de la navigation.
+
+- V25 : occasions accessibles directement ; courses exceptionnelles séparées des courses quotidiennes, cadeaux surprises enregistrés en privé côté serveur, exclus du budget partagé. Rubriques et détails facultatifs.

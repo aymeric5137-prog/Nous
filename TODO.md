@@ -36,3 +36,7 @@
 
 - [x] V24 : rétablir l’accès à l’activation volontaire du cycle ; vérifier la syntaxe et trois tests de régression isolés.
 - [ ] Réintégrer séparément les occasions (courses exceptionnelles et cadeaux) depuis la branche divergente `occasions-v19` ; ne pas fusionner en bloc.
+
+- [x] V25 : portage ciblé des occasions et tests isolés partiels ; remplace la tâche de réintégration ci-dessus.
+- [ ] V25 : vérifier sur deux comptes D1 que les surprises restent privées, panier et cadeaux, parcours mobile, suite npm (dont URL positive) et déploiement. Panier combiné dédoublonné, photos cadeau et budget privé par destinataire non réalisés.
+- [ ] Flutter : conserver la branche native séparée, reprendre les nouvelles routes et vérifier notifications FCM réelles (configuration serveur et APK), ne pas fusionner les anciennes branches en bloc.
