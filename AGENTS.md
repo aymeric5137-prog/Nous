@@ -17,3 +17,5 @@
 - Vide-tête : un seul raccourci cerveau sur Accueil. Partage explicite de la note ; aucune note privée envoyée au partenaire. Courses reconnues automatiquement, cas ambigus sans action, partenaire vérifie et choisit librement ses prises en charge.
 
 - V22 : rendre les choix actifs visuellement distincts dans tous les thèmes ; préserver suppression directe et swipe dans le panier. La dictée dépend du navigateur et doit rester facultative.
+
+- V22 : chaque choix ou filtre actif doit être immédiatement visible (fond contrasté et contour, coche si pertinent), y compris dans les thèmes sombres. Préférer des illustrations locales pour les plats. Profil de vie et naissance facultatifs, privés, sans partage implicite. Ne jamais présenter le classement déterministe du vide-tête comme une IA infaillible.
