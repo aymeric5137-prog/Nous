@@ -34,12 +34,33 @@ jobs:
           mkdir -p "${RUNNER_TEMP}/mind_days_preview/assets/themes" "${RUNNER_TEMP}/mind_days_preview/assets/food"
           for f in "${RUNNER_TEMP}"/theme-svg/*.svg; do rsvg-convert "$f" -o "${RUNNER_TEMP}/mind_days_preview/assets/themes/$(basename "$f" .svg).png"; done
           for f in "${RUNNER_TEMP}"/food-svg/*.svg; do rsvg-convert "$f" -o "${RUNNER_TEMP}/mind_days_preview/assets/food/$(basename "$f" .svg).png"; done
+          node mobile/flutter/tools/icon.mjs "${RUNNER_TEMP}/brand.svg" "${RUNNER_TEMP}/brand-foreground.svg"
           cd "${RUNNER_TEMP}/mind_days_preview"
+          mkdir -p assets/brand
+          rsvg-convert -w 512 -h 512 "${RUNNER_TEMP}/brand.svg" -o assets/brand/icon.png
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            density="${pair%:*}"; size="${pair#*:}"
+            dir="android/app/src/main/res/mipmap-$density"
+            mkdir -p "$dir"
+            rsvg-convert -w "$size" -h "$size" "${RUNNER_TEMP}/brand.svg" -o "$dir/ic_launcher.png"
+            rsvg-convert -w "$((size*108/48))" -h "$((size*108/48))" "${RUNNER_TEMP}/brand-foreground.svg" -o "$dir/ic_launcher_foreground.png"
+          done
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26
+          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'XML'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/launcher_background"/>
+            <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          XML
+          mkdir -p android/app/src/main/res/values
+          cat > android/app/src/main/res/values/launcher_colors.xml <<'XML'
+          <resources><color name="launcher_background">#faf2e7</color></resources>
+          XML
           flutter pub add shared_preferences
           python3 - <<'PY'
           from pathlib import Path
           p = Path("pubspec.yaml")
-          s = p.read_text().replace("  uses-material-design: true", "  uses-material-design: true\n  assets:\n    - assets/themes/\n    - assets/food/")
+          s = p.read_text().replace("  uses-material-design: true", "  uses-material-design: true\n  assets:\n    - assets/themes/\n    - assets/food/\n    - assets/brand/")
           p.write_text(s)
           PY
           rm -f test/widget_test.dart
@@ -48,13 +69,13 @@ jobs:
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
           s = s.replace("<application", '<uses-permission android:name="android.permission.INTERNET" />' + chr(10) + "    <application", 1)
-          s = s.replace('android:label="mind_days_preview"', 'android:label="Mind &amp; Days (aperçu)"')
+          s = s.replace('android:label="mind_days_preview"', 'android:label="Mind &amp; Days"')
           p.write_text(s)
           PY
           flutter pub get
           # Material import deprecation is informational; errors and warnings remain fatal.
           flutter analyze --no-fatal-infos
-          flutter build apk --debug --build-name=0.3.0 --build-number=3
+          flutter build apk --debug --build-name=0.4.0 --build-number=4
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp build/app/outputs/flutter-apk/app-debug.apk "$GITHUB_WORKSPACE/out/MindAndDays-Flutter-preview.apk"
       - uses: actions/upload-artifact@v4
