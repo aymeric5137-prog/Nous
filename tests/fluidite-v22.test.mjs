@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {app} from "../src/app.js";
+const worker=readFileSync(new URL("../src/worker.js",import.meta.url),"utf8");
+const start=app.indexOf("function lifeAge("),end=app.indexOf("\n",start);
+const age=new Function('const dayKey=()=>"2026-12-09";'+app.slice(start,end)+";return lifeAge")();
+test("V22 : âge facultatif et anniversaire",()=>{assert.equal(age("2000-12-10"),25);assert.equal(age("2000-12-09"),26);assert.equal(age(""),null)});
+test("V22 : profil privé, lecture limitée au propriétaire et validation serveur",()=>{assert.ok(worker.includes("kind='lifepref'"));assert.ok(worker.includes("owner_id=? AND couple_id IS NULL AND kind='lifepref'"));assert.ok(worker.includes('if(shared||typeof date!=="string"'))});
+test("V22 : illustrations locales, recherche instantanée, filtres",()=>{assert.ok(app.includes('recipeDrawing(x[0],!!q)'));assert.ok(app.includes('results.classList.toggle("v22-swipe",!q)'));assert.ok(app.includes("search.oninput=()=>{limit=12;list()}"));assert.ok(app.includes('if(group==="main")'))});
+test("V22 : courses, suppression et annulation",()=>{assert.ok(app.includes("marketSwipe(wrap,row,remove"));assert.ok(app.includes("()=>removeOne(e)"));assert.ok(app.includes('button("Annuler"'));assert.ok(app.includes("Déjà dans la liste"))});
+test("V22 : sélection visible et astuces",()=>{assert.ok(app.includes("button[aria-pressed=true]"));assert.ok(app.includes("outline:2px solid currentColor!important"));assert.ok(app.includes('stockAdvicePanel(x.place,x.text)'))});
