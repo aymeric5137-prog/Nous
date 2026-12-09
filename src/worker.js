@@ -25,10 +25,20 @@ function brainClassify(note){
    }
   }
   const task=part.replace(other,"").trim();
-  if(action.test(task)&&task.length<=160&&!/\b(?:ne pas|pas besoin|inutile|peut-être|peut etre|si|sauf|déjà|deja)\b/i.test(task)){if(!tasks.includes(task))tasks.push(task)}
+  if((action.test(task)||brainDestination(task).route==="council")&&task.length<=160&&!/\b(?:ne pas|pas besoin|inutile|peut-être|peut etre|si|sauf|déjà|deja)\b/i.test(task)){if(!tasks.includes(task))tasks.push(task)}
   else uncertain.push(part);
  }
  return {items:items.slice(0,20),tasks:tasks.slice(0,20),uncertain:uncertain.slice(0,20)};
+}
+
+function brainDestination(text){
+ const n=text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/œ/g,"oe");
+ if(/\b(rendez[ -]?vous|rdv|consultation)\b/.test(n)||/\b(appeler|contacter|reserver)\b.*\b(dentiste|medecin|pediatre|ophtalmo|veterinaire|orthodontiste|sage.femme)\b/.test(n))return {route:"event"};
+ if(/\b(conseil de famille|discuter|parler de|projet|idee|on pourrait|rever de|envisager)\b/.test(n)||/\b(organiser|prevoir|preparer)\b.*\b(vacances|voyage|sortie|anniversaire|travaux|fete)\b/.test(n)){
+  const category=/vacances|voyage/.test(n)?"Voyages":/sortie|cinema|restaurant/.test(n)?"Sorties":/travaux|maison|cuisine|jardin/.test(n)?"Maison":/enfant|famille|anniversaire/.test(n)?"Famille":/reve/.test(n)?"Rêves":/projet/.test(n)?"Projets":"Autres";
+  return {route:"council",category};
+ }
+ return {route:"task"};
 }
 
 const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","medschedule","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread","shoppingrule","intimatemessage","appmode","fruitprofile","fruitmood","fruitpact","fruitpandora","fruitcatalog","household","horoscopepref","lifepref"]);
@@ -352,6 +362,15 @@ async function api(req,env,path,ctx){
    const rows=await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM (SELECT *,ROW_NUMBER() OVER (PARTITION BY json_extract(payload,'$.day') ORDER BY updated_at DESC,created_at DESC) AS rank FROM nous_entries WHERE kind='cycleday' AND owner_id=? AND couple_id IS NULL) WHERE rank=1 ORDER BY updated_at DESC LIMIT 1500",u.id).all();
    return json({entries:rows.results.map(r=>({...r,payload:JSON.parse(r.payload)}))});
   }
+  if(k==="message"&&new URL(req.url).searchParams.get("brain")==="1"){
+   if(!c)return json({entries:[],more:false});
+   const offset=Math.min(100000,Math.max(0,Math.floor(Number(new URL(req.url).searchParams.get("offset"))||0)));
+   const notes=await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind='message' AND couple_id=? AND json_extract(payload,'$.type')='brain' ORDER BY created_at DESC,id DESC LIMIT 51 OFFSET ?",c.id,offset).all();
+   const selected=notes.results.slice(0,50),ids=selected.map(x=>x.id);
+   let replies=[];
+   if(ids.length){const rows=await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind='message' AND couple_id=? AND json_extract(payload,'$.type') IN ('brainreply','brainplan') AND json_extract(payload,'$.messageId') IN ("+ids.map(()=>"?").join(",")+") ORDER BY created_at ASC",c.id,...ids).all();replies=rows.results;}
+   return json({entries:[...selected,...replies].map(r=>({...r,payload:JSON.parse(r.payload)})),more:notes.results.length>50});
+  }
   if(k==="shopping")await materializeShoppingRules(env,u,c,now);
   const period=new URL(req.url).searchParams.get("month"),budgetMonth=k==="housebudget"&&period&&/^\d{4}-\d{2}$/.test(period);
   const rows=budgetMonth?await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind=? AND (owner_id=? AND couple_id IS NULL OR couple_id=?) AND substr(json_extract(payload,'$.day'),1,7)=? ORDER BY created_at DESC LIMIT 1000",k,u.id,c?.id||"",period).all():await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE kind=? AND (owner_id=? AND couple_id IS NULL OR couple_id=?) ORDER BY updated_at DESC,created_at DESC LIMIT 200",k,u.id,c?.id||"").all();
@@ -488,8 +507,10 @@ async function api(req,env,path,ctx){
     if(p.key!=="home"||p.version!==2)return fail("Configuration invalide.");
     q.version=2;
    }else if(p.type==="routine"){
+    let rotationAllowed=[u.id,...(c&&shared?[c.partner_id]:[])];
+    if(p.assignee==="rotate"){const rows=await db(env,"SELECT payload FROM nous_entries WHERE kind='household' AND ((?=1 AND couple_id=?) OR (?=0 AND owner_id=? AND couple_id IS NULL)) AND json_extract(payload,'$.type')='member'",shared?1:0,c?.id||"",shared?1:0,u.id).all();rotationAllowed.push(...rows.results.map(x=>JSON.parse(x.payload)).filter(x=>!x.deleted).map(x=>x.key));}
     if(!string(p.text,160)||!validKey(p.room)||!validKey(p.assignee)||!day(p.start)||!["once","daily","weekly","biweekly","monthly","quarterly","halfyear","yearly","interval"].includes(p.repeat)||!["morning","day","evening"].includes(p.moment)||!Number.isInteger(p.minutes)||p.minutes<1||p.minutes>180||!Array.isArray(p.days)||p.days.length>7||p.days.some(x=>!Number.isInteger(x)||x<0||x>6)||!Number.isInteger(p.interval)||p.interval<1||p.interval>365)return fail("Routine invalide.");
-    Object.assign(q,{text:p.text,room:p.room,assignee:p.assignee,start:p.start,repeat:p.repeat,moment:p.moment,minutes:p.minutes,days:[...new Set(p.days)],interval:p.interval,afterDone:p.afterDone===true,reminder:p.reminder===true,priority:p.priority==="essential"?"essential":p.priority==="flexible"?"flexible":"normal",libraryId:validKey(p.libraryId)?p.libraryId:undefined,rotation:p.assignee==="rotate"&&Array.isArray(p.rotation)?[...new Set(p.rotation.filter(x=>[u.id,...(c?[c.partner_id]:[])].includes(x)))]:[]});
+    Object.assign(q,{text:p.text,room:p.room,assignee:p.assignee,start:p.start,repeat:p.repeat,moment:p.moment,minutes:p.minutes,days:[...new Set(p.days)],interval:p.interval,afterDone:p.afterDone===true,reminder:p.reminder===true,priority:p.priority==="essential"?"essential":p.priority==="flexible"?"flexible":"normal",libraryId:validKey(p.libraryId)?p.libraryId:undefined,rotation:p.assignee==="rotate"&&Array.isArray(p.rotation)?[...new Set(p.rotation.filter(x=>rotationAllowed.includes(x)))]:[]});
    }else if(p.type==="occurrence"){
     if(!validKey(p.routine)||!day(p.day)||p.key!==p.routine+":"+p.day||!["done","undo","skip","postpone"].includes(p.action)||(p.action==="postpone"&&(!day(p.to)||p.to<=p.day)))return fail("Action invalide.");
     const rootId=await hash("household:"+String(shared)+":"+scope+":routine:"+p.routine),root=await db(env,"SELECT payload FROM nous_entries WHERE id=? AND kind='household'",rootId).first();
@@ -543,7 +564,7 @@ async function api(req,env,path,ctx){
    }
    await env.DB.batch(writes);return json({id});
   }
-  if(data.kind==="message"&&["brain","brainreply"].includes(data.payload.type)){
+  if(data.kind==="message"&&["brain","brainreply","brainplan"].includes(data.payload.type)){
    const p=data.payload;if(!shared||!c||typeof p.token!=="string"||!/^[a-zA-Z0-9-]{1,80}$/.test(p.token))return fail("Vide-tête invalide.");
    const id=await hash("brain:"+c.id+":"+u.id+":"+p.token);
    const prior=await db(env,"SELECT id FROM nous_entries WHERE id=? AND kind='message' AND couple_id=? AND owner_id=?",id,c.id,u.id).first();
@@ -559,7 +580,22 @@ async function api(req,env,path,ctx){
      if(found){if(found.payload.checked){writes.push(db(env,"UPDATE nous_entries SET payload=?,updated_at=? WHERE id=? AND couple_id=?",JSON.stringify({...found.payload,checked:false}),now,found.id,c.id));}items.push({name,id:found.id});}
      else{const sid=await hash("brain-shopping:"+c.id+":"+key);writes.push(insert(sid,"shopping",{text:name,quantity:1,unit:"unité",checked:false,source:"brain"}));items.push({name,id:sid});}
     }
-    q={type:"brain",text:p.text.trim(),items,tasks:classified.tasks,uncertain:classified.uncertain};
+    q={type:"brain",text:p.text.trim(),items,tasks:classified.tasks,destinations:classified.tasks.map(brainDestination),uncertain:classified.uncertain};
+   }else if(p.type==="brainplan"){
+    if(!string(p.messageId,100)||!Number.isInteger(p.index)||p.index<0||!string(p.title,120)||typeof p.day!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(p.day)||!Number.isFinite(Date.parse(p.day+"T00:00:00Z"))||new Date(p.day+"T00:00:00Z").toISOString().slice(0,10)!==p.day||typeof p.time!=="string"||(p.time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(p.time)))return fail("Rendez-vous invalide.");
+    const target=await db(env,"SELECT owner_id,payload FROM nous_entries WHERE id=? AND kind='message' AND couple_id=?",p.messageId,c.id).first();
+    if(!target||target.owner_id===u.id||JSON.parse(target.payload).type!=="brain")return fail("Vide-tête introuvable.",404);
+    const rs=await db(env,"SELECT payload FROM nous_entries WHERE kind='message' AND couple_id=? AND owner_id=? AND json_extract(payload,'$.type')='brainreply' AND json_extract(payload,'$.messageId')=?",c.id,u.id,p.messageId).all();
+    const claim=rs.results.flatMap(x=>JSON.parse(x.payload).claims||[]).find(x=>x.index===p.index&&x.route==="event");
+    if(!claim)return fail("Prends d'abord ce rendez-vous en charge.",403);
+    const scheduled=await hash("brain-event:"+c.id+":"+p.messageId+":"+p.index);
+    const priorEvent=await db(env,"SELECT id FROM nous_entries WHERE id=? AND kind='event' AND couple_id=?",scheduled,c.id).first();
+    if(priorEvent)return json({id:scheduled});
+    const members=await db(env,"SELECT payload FROM nous_entries WHERE kind='household' AND couple_id=? AND json_extract(payload,'$.type')='member'",c.id).all();
+    const allowed=[u.id,c.partner_id,...members.results.map(x=>JSON.parse(x.payload)).filter(x=>!x.deleted).map(x=>x.key)];
+    if(!Array.isArray(p.people)||!p.people.length||p.people.length>30||p.people.some(x=>!allowed.includes(x)))return fail("Choisis les personnes concernées.");
+    writes.push(insert(scheduled,"event",{title:p.title.trim(),day:p.day,time:p.time,endTime:"",text:"",eventType:"event",people:[...new Set(p.people)],icon:"📅"}));
+    q={type:"brainplan",messageId:p.messageId,index:p.index,eventId:scheduled,day:p.day,time:p.time,text:"📅 Rendez-vous planifié : "+p.title.trim()+" · "+p.day+(p.time?" "+p.time:"")};
    }else{
     if(!string(p.messageId,100)||!Array.isArray(p.claims)||p.claims.length>20||typeof p.verified!=="boolean")return fail("Réponse invalide.");
     const target=await db(env,"SELECT owner_id,payload FROM nous_entries WHERE id=? AND kind='message' AND couple_id=?",p.messageId,c.id).first();
@@ -570,15 +606,18 @@ async function api(req,env,path,ctx){
     if(p.claims.some(x=>!x||!Number.isInteger(x.index)||x.index<0||x.index>=original.tasks.length||!string(x.text,160)))return fail("Tâche invalide.");
     for(const x of p.claims){if(taken.has(x.index))continue;taken.add(x.index);
      const key="brain-"+p.messageId+"-"+x.index,tid=await hash("household:true:"+c.id+":routine:"+key),day=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris"}).format(now);
-     writes.push(insert(tid,"household",{type:"routine",key,text:x.text.trim(),room:"general",assignee:u.id,start:day,repeat:"once",moment:"day",minutes:5,days:[],interval:1,afterDone:false,reminder:true,priority:"normal",rotation:[]}));
-     claims.push({index:x.index,text:x.text.trim(),key});
+     const proposed=original.destinations?.[x.index]||{route:"task"},route=["task","event","council"].includes(x.route)?x.route:proposed.route;
+     const categories=["Maison","Famille","Sorties","Voyages","Projets","Rêves","Les petits couacs","Autres"],category=categories.includes(x.category)?x.category:(categories.includes(proposed.category)?proposed.category:"Autres");
+     if(route==="task")writes.push(insert(tid,"household",{type:"routine",key,text:x.text.trim(),room:"general",assignee:u.id,start:day,repeat:"once",moment:"day",minutes:5,days:[],interval:1,afterDone:false,reminder:true,priority:"normal",rotation:[]}));
+     if(route==="council"){const cid=await hash("brain-council:"+c.id+":"+p.messageId+":"+x.index);writes.push(insert(cid,"council",{title:x.text.trim().slice(0,120),category,text:x.text.trim().length>120?x.text.trim():""}));claims.push({index:x.index,text:x.text.trim(),route,category,topicId:cid});}
+     else claims.push({index:x.index,text:x.text.trim(),route,key});
     }
     const verified=p.verified&&!previous.some(x=>x.verified);
     if(!claims.length&&!verified)return json({ok:true});
     q={type:"brainreply",messageId:p.messageId,claims,verified,text:[verified?"✓ J’ai vérifié les courses.":"",claims.length?"Je prends en charge : "+claims.map(x=>x.text).join(" ; "):""].filter(Boolean).join("\n")};
    }
    writes.push(insert(id,"message",q));await env.DB.batch(writes);
-   if(ctx)ctx.waitUntil(entryPush(env,c,u,"message",{text:p.type==="brain"?"🧠 Un vide-tête à découvrir":"♡ Ton partenaire a répondu au vide-tête"},id).catch(()=>{}));
+   if(ctx)ctx.waitUntil(entryPush(env,c,u,"message",{text:p.type==="brain"?"🧠 Un vide-tête à découvrir":p.type==="brainplan"?"📅 Un rendez-vous a été planifié":"♡ Ton partenaire a répondu au vide-tête"},id).catch(()=>{}));
    return json({id},201);
   }
   if(data.kind==="intimatemessage"&&(!shared||!string(data.payload.text,4000)))return fail("Message invalide.");
@@ -908,7 +947,7 @@ export default {async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env,ev
   return new Response(null,{status:308,headers:{Location:ORIGIN+url.pathname+url.search,"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
  }
  try{
-  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-09-fluidite-v22"});
+  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-09-vide-tete-cocon-v23"});
   if(path==="/recettes-mind-days.json"&&(req.method==="GET"||req.method==="HEAD")){if(!env.AVATARS)return new Response("Catalogue indisponible",{status:404});return env.AVATARS.fetch(req);}
   if(path.startsWith("/api/"))return await api(req,env,path,ctx);
   if(/^\/avatars\/avatar-(0[1-9]|1[0-2])\.webp$/.test(path)&&(req.method==="GET"||req.method==="HEAD")){
