@@ -16,3 +16,8 @@
 - Portage des courses, des réserves, des actions de relais, des raccourcis de suivi privé et de la checklist Maison. Récurrences calendaires et attribution tournante selon le code web.
 - Confidentialité : symptômes privés, partage des périodes via consentement serveur, effacement des données partagées en cas d'échec de rafraîchissement.
 - Correction de la libération des contrôleurs de dialogues ; build Android 0.3.0+3, annulation des builds supplantés. Compilation non encore confirmée.
+
+
+## V0.4 — 9 décembre 2026
+- Icône officielle Harmonie, ressources Android toutes densités et icône adaptative, logo de bienvenue.
+- Création de compte, récupération du mot de passe et renvoi du lien de vérification par les API existantes. Build Android 0.4.0+4 lancé, validation restant à confirmer.
