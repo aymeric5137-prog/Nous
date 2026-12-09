@@ -14,3 +14,5 @@
 - V20 : Outils remplace Messages dans la barre basse ; Messages accessible en haut avec badge, suppression de la carte redondante Maison. Syntaxe, unicité et routage des sous-pages outils vérifiés.
 
 - V21 (branche d'essai) : cerveau Accueil, note privée locale ou partagée, classement local par règles prudentes, courses automatiques, message interactif, vérification des courses, acceptations partielles et tâches attribuées au partenaire. Réponses via messagerie/push existant. Tests isolés de classement et syntaxe réussis.
+
+- V22 (9 décembre 2026) : dictée facultative du vide-tête, recherche de recettes dès la première lettre et cartes illustrées défilantes, corbeille directe dans chaque ligne du panier, astuces filtrables et repères de sélection contrastés. Syntaxe isolée du gabarit, du script navigateur et du Worker et 11 assertions de classement/présence réussies lors de la reprise. Build complet et production non vérifiés.
