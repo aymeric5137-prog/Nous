@@ -195,3 +195,10 @@
 ## V25 — Nos occasions (9 décembre 2026)
 - Portage ciblé depuis occasions-v19 sur main V24, sans fusion de la branche divergente. Accès direct Quotidien, Courses, Conseil et agenda ; cadeaux, courses exceptionnelles, menus, préparatifs, budget et archivage. Les cadeaux surprises ne sont pas partagés et sont exclus du budget commun. Validation côté serveur, lien événement de même confidentialité, stockage nous_entries existant sans migration. Ajout rapide et corbeille directe, détails facultatifs.
 - Syntaxe du gabarit, navigateur et Worker vérifiée ; deux tests isolés (validation et confidentialité/totaux), cas URL positive omis faute de constructeur URL dans l’isolat. Suite npm, D1, téléphone et Cloudflare non vérifiés. Version cible 2026-12-09-occasions-v25.
+
+## V26 — transition enfant (9 décembre 2026)
+- Main V25 vérifié au commit `03fb8ab9804056bf8a91c7497a74c24ea94ab5fd` ; occasions déjà intégrées lors de la reprise, ne pas réimporter occasions-v19. Version publique non vérifiable depuis cet environnement.
+- Branche `transition-enfant-v26` : ajout direct dans Outils > Enfants de « Encore un petit moment ». Choix de 1 à 15 minutes et du compagnon ; étape suivante libre, parcours à cinq repères, aucun chiffre dans la scène enfant, compte à rebours et pause/reprise dans les réglages parent. Calcul sur une échéance réelle, arrêt à la fermeture, animations réduites si préférence système. Aucun stockage ou changement de schéma ; pas de notification de fond.
+- Contrôles isolés de syntaxe du module et du script navigateur, sept assertions de progression et bornes réussis. Fichier de tests Node ajouté. Pas d’exécution npm complète, ni validation D1/mobile/production. Branche non fusionnée.
+
+- Accord explicite de publication V26 reçu le 9 décembre 2026 ; identifiant de version `2026-12-09-transition-enfant-v26`. Vérification de la production et tests complets restant à effectuer.

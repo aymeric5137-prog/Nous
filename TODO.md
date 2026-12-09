@@ -22,7 +22,7 @@
 - [ ] V20 : vérifier barre basse, bulle Messages, non-lus et notifications sur téléphone solo/couple et thèmes ; vérifier build et version Cloudflare. Accord reçu pour publier.
 
 - [ ] V21 : accord explicite de publication, npm run check, tests D1 et téléphones sur deux comptes. Améliorer classement libre (quantités, catégories repas/cadeaux/conseil), organisation solo, suivi des tâches non prises et notification de clôture ; corriger les courses via liste existante. Pas de relance au déposant.
-- [ ] Boîte à outils : transition enfant « Encore un petit moment » (papillon/fusée/fleur/renard, 1–15 min, étape suivante), réorganisation des outils, favoris, mode vacances, activités, listes de départ, vêtements et journée faible énergie à concevoir.
+- [ ] Boîte à outils : réorganisation, favoris, mode vacances, activités, listes de départ, vêtements et journée faible énergie à concevoir. Transition enfant reprise en V26.
 
 - [x] Accord de publication V21/V22 reçu le 9 décembre ; syntaxe et 11 assertions isolées vérifiées.
 - [ ] V22 : vérifier build Cloudflare, dictée selon navigateur, suppression des produits Autres, filtres et contrastes sur téléphone, synchronisation D1/push réelle. Compléter rendez-vous à planifier, conseil de famille, historique et organisation solo du vide-tête ; la V22 actuelle ne les automatise pas intégralement.
@@ -35,8 +35,13 @@
 - [ ] V24 : tester les parcours et la lisibilité réels sur petit écran et tous les thèmes, compte solo/couple, historique de navigation et retours Android/iOS, suite npm complète et déploiement Cloudflare. Vérifier les raccourcis secondaires et mesurer les parcours réels avant d’affirmer que toutes les fonctions sont à deux appuis.
 
 - [x] V24 : rétablir l’accès à l’activation volontaire du cycle ; vérifier la syntaxe et trois tests de régression isolés.
-- [ ] Réintégrer séparément les occasions (courses exceptionnelles et cadeaux) depuis la branche divergente `occasions-v19` ; ne pas fusionner en bloc.
+- [x] Réintégrer séparément les occasions : réalisé en V25 ; ne pas fusionner en bloc la branche ancienne.
 
 - [x] V25 : portage ciblé des occasions et tests isolés partiels ; remplace la tâche de réintégration ci-dessus.
 - [ ] V25 : vérifier sur deux comptes D1 que les surprises restent privées, panier et cadeaux, parcours mobile, suite npm (dont URL positive) et déploiement. Panier combiné dédoublonné, photos cadeau et budget privé par destinataire non réalisés.
 - [ ] Flutter : conserver la branche native séparée, reprendre les nouvelles routes et vérifier notifications FCM réelles (configuration serveur et APK), ne pas fusionner les anciennes branches en bloc.
+
+- [x] V26 : outil enfant « Encore un petit moment » intégré sur branche dédiée (progression visuelle, 1–15 min, choix du compagnon et prochaine étape). Contrôles isolés de progression et syntaxe réussis.
+- [ ] V26 : tester sur téléphone, pause/reprise, changement d’onglet, fermeture, lisibilité des thèmes, comportement de l’accessibilité et suite npm complète. Fusion/publication après accord et contrôle du main.
+
+- Accord explicite de publication V26 reçu le 9 décembre 2026 ; identifiant de version `2026-12-09-transition-enfant-v26`. Vérification de la production et tests complets restant à effectuer.
