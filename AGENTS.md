@@ -17,3 +17,5 @@
 - Vide-tête : un seul raccourci cerveau sur Accueil. Partage explicite de la note ; aucune note privée envoyée au partenaire. Courses reconnues automatiquement, cas ambigus sans action, partenaire vérifie et choisit librement ses prises en charge.
 
 - V22 : rendre les choix actifs visuellement distincts dans tous les thèmes ; préserver suppression directe et swipe dans le panier. La dictée dépend du navigateur et doit rester facultative.
+
+- V23 : conserver exactement le dessin du petit cocon. Une pièce ouvre ses tâches et la sélection directe. Organisation libre par pièce/personne ; questionnaire de budget et détails facultatifs. Plusieurs personnes = routines indépendantes, ou tâche commune unique / rotation explicite. Le placard ménager et ses astuces appartiennent aux réserves, avec le panier commun. Le raccourci cerveau unique est dans l’en-tête près des messages et paramètres (remplace le raccourci accueil V21).
