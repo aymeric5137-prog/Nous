@@ -31,7 +31,7 @@ function brainClassify(note){
  return {items:items.slice(0,20),tasks:tasks.slice(0,20),uncertain:uncertain.slice(0,20)};
 }
 
-const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","medschedule","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread","shoppingrule","intimatemessage","appmode","fruitprofile","fruitmood","fruitpact","fruitpandora","fruitcatalog","household","horoscopepref"]);
+const kinds = new Set(["battery","emotion","journal","message","event","task","memory","project","connection","review","council","shopping","meal","comfort","need","cycle","portrait","outing","global","cyclepref","cycleday","medication","medtake","medschedule","welcome","happiness","magquiz","avatarpref","sport","wellness","media","mascot","adventure","housebudget","chatreaction","chatread","shoppingrule","intimatemessage","appmode","fruitprofile","fruitmood","fruitpact","fruitpandora","fruitcatalog","household","horoscopepref","lifepref"]);
 
 const fruitTopics=["seduction","tenderness","words","intimacy","novelty","games","surprise","space"];
 const fruitCatalogKeys=["face","side","kd-03","kd-04","kd-05","kd-06","kd-07","kd-08","supported","kd-10","sitting","standing","kd-13","comfort","kd-15","kd-16"];
@@ -331,6 +331,7 @@ async function api(req,env,path,ctx){
  if(method==="GET"&&path==="/api/entries"){
   const k=new URL(req.url).searchParams.get("kind");
   if(!kinds.has(k))return fail("Module invalide.");
+  if(k==="lifepref"){const row=await db(env,"SELECT id,owner_id,couple_id,kind,payload,created_at,updated_at FROM nous_entries WHERE id=? AND owner_id=? AND couple_id IS NULL AND kind='lifepref'",await hash("lifepref:"+u.id),u.id).first();return json({entries:row?[{...row,payload:JSON.parse(row.payload)}]:[]});}
   if(["fruitprofile","fruitmood","fruitpact","fruitcatalog"].includes(k)){
    const scope=c?.id||"solo",own=await fruitPrivate(env,u.id,k,scope),other=c?await fruitPrivate(env,c.partner_id,k,scope):null;
    if(k==="fruitpact")return json({own,open:own?.accepted===true&&other?.accepted===true});
@@ -404,6 +405,11 @@ async function api(req,env,path,ctx){
    if(!p.text.trim())return fail("Échange vide.");
    const level=p.level||"personnel";if(!["decouverte","audace","sansfiltre","personnel"].includes(level))return fail("Intensité invalide.");
    data.payload={text:p.text.trim(),type,level,...(type==="answer"?{parentId:p.parentId}:{})};
+  }
+  if(data.kind==="lifepref"){
+   const p=data.payload,goals=["Alléger ma charge mentale","Mieux m’organiser","Prendre soin de moi","Du temps à deux"],interests=["Cuisine","Sport","Bien-être","Créativité","Voyages","Famille"],date=p.birth;
+   if(shared||typeof date!=="string"||(date!==""&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||date<"1900-01-01"||date>new Date(now).toISOString().slice(0,10)))||!["","solo","couple","solo-child","couple-child"].includes(p.situation)||!Array.isArray(p.goals)||!p.goals.every(x=>goals.includes(x))||p.goals.length>goals.length||!Array.isArray(p.interests)||!p.interests.every(x=>interests.includes(x))||p.interests.length>interests.length)return fail("Préférences invalides.");
+   const id=await hash("lifepref:"+u.id),q={birth:date,situation:p.situation,goals:[...new Set(p.goals)],interests:[...new Set(p.interests)]};await db(env,"INSERT INTO nous_entries(id,owner_id,couple_id,kind,payload,created_at,updated_at) VALUES(?,?,NULL,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at",id,u.id,"lifepref",JSON.stringify(q),now,now).run();return json({id});
   }
   if(data.kind==="horoscopepref"){
    const signs=data.payload.signs,allowed=["Bélier","Taureau","Gémeaux","Cancer","Lion","Vierge","Balance","Scorpion","Sagittaire","Capricorne","Verseau","Poissons"];
@@ -902,7 +908,7 @@ export default {async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env,ev
   return new Response(null,{status:308,headers:{Location:ORIGIN+url.pathname+url.search,"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
  }
  try{
-  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-08-vide-tete-v21"});
+  if(path==="/version"&&req.method==="GET")return json({version:"2026-12-09-fluidite-v22"});
   if(path==="/recettes-mind-days.json"&&(req.method==="GET"||req.method==="HEAD")){if(!env.AVATARS)return new Response("Catalogue indisponible",{status:404});return env.AVATARS.fetch(req);}
   if(path.startsWith("/api/"))return await api(req,env,path,ctx);
   if(/^\/avatars\/avatar-(0[1-9]|1[0-2])\.webp$/.test(path)&&(req.method==="GET"||req.method==="HEAD")){
