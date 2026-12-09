@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:geolocator/geolocator.dart';
 import 'dart:convert';
+import 'dart:async';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'api.dart';
 import 'design.dart';
 
@@ -9,6 +12,7 @@ part 'features.dart';
 part 'daily.dart';
 part 'house.dart';
 part 'weather.dart';
+part 'native_notifications.dart';
 
 final ambiance = ValueNotifier<Ambiance>(Ambiance.all.first);
 void main()=>runApp(ValueListenableBuilder<Ambiance>(valueListenable:ambiance,builder:(context,a,_)=>MaterialApp(title:'Mind & Days',debugShowCheckedModeBanner:false,theme:a.theme,home:const MindDays())));
@@ -36,6 +40,11 @@ class _MindDaysState extends State<MindDays> {
  final data=<String,List<RowData>>{},errors=<String,String>{};
  Map<String,dynamic>? profile;
  bool restoring=true,restoreFailed=false;
+ bool pushConfigured=false,pushActive=false,pushBusy=false;
+ String? pushToken,pushError;
+ Set<String> pushPrefs=pushLabels.keys.toSet();
+ StreamSubscription<String>? pushTokenSub;
+ StreamSubscription<RemoteMessage>? pushMessageSub,pushOpenedSub;
  bool weatherBusy=false;
  String? weatherError;
  RowData? weatherPlace;
@@ -71,7 +80,7 @@ class _MindDaysState extends State<MindDays> {
    return m;
  }
  @override void initState(){super.initState();restoreSession();}
- @override void dispose(){email.dispose();password.dispose();message.dispose();firstName.dispose();api.dispose();super.dispose();}
+ @override void dispose(){pushTokenSub?.cancel();pushMessageSub?.cancel();pushOpenedSub?.cancel();email.dispose();password.dispose();message.dispose();firstName.dispose();api.dispose();super.dispose();}
  String err(Object e)=>e.toString().replaceFirst('Exception: ','');
  void notice(String t){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(t)));}
  Future<void> openSession()async{
@@ -85,6 +94,7 @@ class _MindDaysState extends State<MindDays> {
    ambiance.value=Ambiance.all.where((x)=>x.id==saved).firstOrNull??Ambiance.all.first;
    setState(()=>checkin=mood??'weather');
    await loadWeatherPreference();
+   await startPush();
    await refresh();
    if(api.storageWarning)notice('Session non conservée : stockage sécurisé indisponible.');
  }
@@ -122,7 +132,7 @@ class _MindDaysState extends State<MindDays> {
    try{await reload(k);if(k=='meal')await reload('shopping');notice(confirmation);}catch(_){notice('Enregistré, mais actualisation impossible.');}
    finally{if(mounted)setState(()=>writing=false);}
  }
- Future<void> disconnect() async {if(writing)return;setState((){profile=null;data.clear();errors.clear();recipes=[];catalogueReady=false;busy=true;tab=0;page='home';message.clear();filter='all';partnerAllows=false;periods=[];cycleSharing={};cycleReady=false;cycleDate=dayDate(DateTime.now());weatherPlace=null;forecasts={};weatherFetched=null;weatherError=null;});try{await api.logout();}catch(_){if(mounted)setState(()=>error='Session locale fermée ; révocation serveur non confirmée.');}finally{if(mounted)setState(()=>busy=false);}}
+ Future<void> disconnect() async {if(writing||pushBusy)return;setState((){profile=null;data.clear();errors.clear();recipes=[];catalogueReady=false;busy=true;tab=0;page='home';message.clear();filter='all';partnerAllows=false;periods=[];cycleSharing={};cycleReady=false;cycleDate=dayDate(DateTime.now());weatherPlace=null;forecasts={};weatherFetched=null;weatherError=null;weatherBusy=false;});try{await stopPushForLogout();await api.logout();}catch(_){if(mounted)setState(()=>error='Session locale fermée ; révocation serveur non confirmée.');}finally{if(mounted)setState(()=>busy=false);}}
  void change(VoidCallback action)=>setState(action);
  void go(String p)=>setState(()=>page=p);
  void nav(int i)=>setState((){tab=i;page=['home','daily','nous','messages','moi'][i];});
@@ -171,7 +181,7 @@ class _MindDaysState extends State<MindDays> {
      ]else TextButton(onPressed:busy?null:()=>switchAuth('login'),child:const Text('Retour à la connexion')),
    ]))),const Text('Version mobile bêta',textAlign:TextAlign.center,style:TextStyle(fontSize:11))
  ]))))));
- Widget settings()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[door('🌦️','Météo','Localisation ou commune','weather'),headline('Mon ambiance'),const Text('Choisis un décor qui te ressemble.'),const SizedBox(height:10),GridView.count(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisCount:2,childAspectRatio:1.55,mainAxisSpacing:10,crossAxisSpacing:10,children:[for(final x in Ambiance.all)InkWell(onTap:()=>selectTheme(x),child:Container(decoration:BoxDecoration(color:x.paper,borderRadius:x.radius,border:Border.all(color:x.id==a.id?x.accent:x.trim,width:x.id==a.id?2:1)),child:Column(children:[Expanded(child:Art(x,height:90)),Padding(padding:const EdgeInsets.all(7),child:Text('${x.id==a.id?'✓ ':''}${x.name}',style:TextStyle(color:x.ink,fontSize:12))) ])))]),const SizedBox(height:16),Paper(a,title:'Mon accueil',child:Column(children:[for(final x in ['weather','battery','mood'])RadioListTile<String>(value:x,groupValue:checkin,onChanged:(v){if(v!=null)selectCheckin(v);},title:Text({'weather':'Météo intérieure','battery':'Batterie','mood':'Humeur'}[x]!))])),OutlinedButton(onPressed:writing?null:disconnect,child:const Text('Se déconnecter'))]);
+ Widget settings()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[door('🔔','Notifications','Messages, rappels et relais','notifications'),door('🌦️','Météo','Localisation ou commune','weather'),headline('Mon ambiance'),const Text('Choisis un décor qui te ressemble.'),const SizedBox(height:10),GridView.count(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisCount:2,childAspectRatio:1.55,mainAxisSpacing:10,crossAxisSpacing:10,children:[for(final x in Ambiance.all)InkWell(onTap:()=>selectTheme(x),child:Container(decoration:BoxDecoration(color:x.paper,borderRadius:x.radius,border:Border.all(color:x.id==a.id?x.accent:x.trim,width:x.id==a.id?2:1)),child:Column(children:[Expanded(child:Art(x,height:90)),Padding(padding:const EdgeInsets.all(7),child:Text('${x.id==a.id?'✓ ':''}${x.name}',style:TextStyle(color:x.ink,fontSize:12))) ])))]),const SizedBox(height:16),Paper(a,title:'Mon accueil',child:Column(children:[for(final x in ['weather','battery','mood'])RadioListTile<String>(value:x,groupValue:checkin,onChanged:(v){if(v!=null)selectCheckin(v);},title:Text({'weather':'Météo intérieure','battery':'Batterie','mood':'Humeur'}[x]!))])),OutlinedButton(onPressed:writing||pushBusy?null:disconnect,child:const Text('Se déconnecter'))]);
  Widget daily()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline(solo?'Mon quotidien':'Notre quotidien'),Row(children:[Expanded(child:door('📅','Planning','','agenda')),const SizedBox(width:8),Expanded(child:door('🎂','Anniversaires','','birthdays'))]),door('🍽️','À table','Menus, courses et réserves','food'),door('🏡',solo?'Ma maison':'Notre maison','Ménage, tâches et organisation','house'),door('🧰','Ma boîte à outils','Missions et routines de la famille','tools')]);
  Widget food()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline('À table'),door('🍲','Nos menus','Menus du jour et recettes','meals'),door('🧺','Nos courses','Liste de courses','shopping'),door('🫙','Nos réserves','Frigo, congélateur, placard','stock'),door('🥕','On vide le frigo','Des idées anti-gaspillage','fridgeideas')]);
  Widget house()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline(solo?'Ma maison':'Notre maison'),door('🏡','Notre petit cocon','La maison et nos routines','tasks'),door('💬','On en parle ?','Maison, sorties, projets et rêves','council'),door('🧰','Ma boîte à outils','Les petites missions et routines','tools')]);
@@ -184,6 +194,7 @@ class _MindDaysState extends State<MindDays> {
    case 'moi':return moi();
    case 'settings':return settings();
    case 'weather':return this.weatherPage();
+   case 'notifications':return this.pushPage();
    case 'agenda':return this.agenda();
    case 'birthdays':return this.generic('event','Anniversaires',where:(r)=>pOf(r)['eventType']=='birthday');
    case 'meals':return this.mealsPage();
