@@ -20,3 +20,8 @@
 - Vide-tête V21 : note en un clic sur Accueil, choix explicite privé/partagé, courses explicites reconnues automatiquement, message de vérification et choix de prise en charge, tâches attribuées et réponse au partenaire ; pas de double saisie. Notes privées locales. Classification par règles, pas de traitement externe.
 
 - V22 : saisie écrite ou dictée selon navigateur, séparation note privée/partage, courses classées et ajoutées, prise en charge du partenaire via message ; recettes à recherche immédiate, illustrations défilantes, suppression directe des articles et swipe, astuces filtrables et états actifs contrastés.
+
+## V23 : règles à préserver
+- Cerveau discret et unique en haut, accès direct à la saisie et à l’historique ; partage volontaire, notes privées sur l’appareil. Classement prudent, destination modifiable, validation partenaire avant ajout des sujets au conseil et organisation des rendez-vous. Aucune date inventée. Historique paginé et réponses possibles depuis celui-ci. Courses ajoutées automatiquement et vérifiées.
+- Notre petit cocon : dessin actuel préservé. Appui sur pièce, tâches du jour, choix direct des gestes. Attribution multiple en routines indépendantes, tâche commune unique ou rotation. Fréquence proposée, durée/priorité facultatives ; questionnaire détaillé uniquement sur demande. Routines existantes conservées.
+- À table > Nos réserves : frigo, congélateur, placard alimentaire et ménager, stock distinct, liste de courses commune, astuces de conservation et ménage en fiches pratiques.
