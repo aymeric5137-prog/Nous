@@ -27,3 +27,5 @@
 - V25 : occasions accessibles directement ; courses exceptionnelles séparées des courses quotidiennes, cadeaux surprises enregistrés en privé côté serveur, exclus du budget partagé. Rubriques et détails facultatifs.
 
 - V26 : « Encore un petit moment » dans Outils > Enfants ; progression visuelle sans compte à rebours imposé à l’enfant, repère parent replié au démarrage, 1–15 min, étape suivante libre. Arrêter le minuteur à la fermeture et respecter la réduction des animations.
+
+- Identité visuelle V27 : privilégier les illustrations originales pastel des rubriques, sans réintroduire de sous-menus. Les émojis restent adaptés aux repères ponctuels (symptômes, actions, etc.). Préserver le dessin existant du cocon.

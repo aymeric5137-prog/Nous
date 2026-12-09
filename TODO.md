@@ -48,3 +48,6 @@
 
 - [x] Correctif de deux tests de régression obsolètes (maison et outils parents), cinq contrôles isolés réussis.
 - [ ] Confirmer le nouveau build Cloudflare ; en cas d'échec, récupérer le journal détaillé. Vérifier la version servie et exécuter npm run check complet.
+
+- [x] V27 : rétablir les illustrations des cartes de navigation, conserver les accès directs.
+- [ ] V27 : vérifier rendu mobile et thème nuit, contrôle Cloudflare après accord de publication.
