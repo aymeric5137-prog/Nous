@@ -17,3 +17,9 @@
 - [x] Porter les actions de base courses, réserves, relais et checklist des tâches déjà configurées, ainsi que le suivi privé périodes/symptômes et le consentement au partage.
 - [ ] Confirmer compilation V0.3, tests sur compte dédié (notamment cycle, consentement révoqué, échéances Maison, modification d'un menu, dates et quantités).
 - [ ] Terminer les modules mentionnés ci-dessus : parité graphique et fonctionnelle complète, configuration et prédictions du cycle, catégories produits, préférences alimentaires, Maison complète, calendrier, Safe Place, notifications, médias, iOS et signature stable.
+
+
+## Retour V0.4
+- [x] Confirmer le build V0.3 et son artefact.
+- [x] Remplacer l'icône Flutter par le logo officiel et intégrer l'inscription native, récupération et renvoi du lien.
+- [ ] Confirmer build V0.4 et tester l'icône Android, l'inscription, la vérification email et la connexion sur compte de test.
