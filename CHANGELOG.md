@@ -21,3 +21,8 @@
 ## V0.4 — 9 décembre 2026
 - Icône officielle Harmonie, ressources Android toutes densités et icône adaptative, logo de bienvenue.
 - Création de compte, récupération du mot de passe et renvoi du lien de vérification par les API existantes. Build Android 0.4.0+4 lancé, validation restant à confirmer.
+
+
+## V0.5 — 9 décembre 2026
+- Session chiffrée persistante et restauration au lancement ; GPS facultatif et météo par commune, accueil et agenda.
+- Préparation FCM native avec activation conditionnelle, réglages et API serveur sur branche isolée. Aucun push réel validé, configuration Firebase et déploiement requis.
