@@ -51,3 +51,5 @@
 
 - [x] V27 : rétablir les illustrations des cartes de navigation, conserver les accès directs.
 - [ ] V27 : vérifier rendu mobile et thème nuit, contrôle Cloudflare après accord de publication.
+
+- Accord explicite de publication V27 reçu le 9 décembre 2026 ; version cible `2026-12-09-illustrations-v27`. Build Cloudflare et validation visuelle à confirmer.

@@ -211,3 +211,5 @@
 - Base main `baada88eb85895c277b3927c16d0ef5c69d3f04f`, dernier build Cloudflare V26 réussi (version 4d56e508). Demande de retrouver les dessins plutôt que les grandes émoticônes des items.
 - Réutilisation des dessins d'origine moiArt (journal, repas, cadeau, plantes, etc.), maison via roomArt existant, dessins nouveaux assortis pour calendrier, panier, réserves, frigo, entretien, appareil photo, minuteur, papillon, batterie, météo et médicaments. Missions enfants avec aperçu de la scène, sans modifier les missions elles-mêmes. Accès directs et actions conservés. Les pictos fonctionnels restent en place.
 - Syntaxe du gabarit et script contrôlée ; couverture de 31 routes et comparaison à la base du dessin maison, dailyPage et missionStory inchangés. Test ajouté ; suite Node et rendu réel non exécutés. Branche non fusionnée, publication à autoriser.
+
+- Accord explicite de publication V27 reçu le 9 décembre 2026 ; version cible `2026-12-09-illustrations-v27`. Build Cloudflare et validation visuelle à confirmer.
