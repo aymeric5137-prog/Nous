@@ -20,3 +20,5 @@
 - Vide-tête V21 : note en un clic sur Accueil, choix explicite privé/partagé, courses explicites reconnues automatiquement, message de vérification et choix de prise en charge, tâches attribuées et réponse au partenaire ; pas de double saisie. Notes privées locales. Classification par règles, pas de traitement externe.
 
 - V22 : saisie écrite ou dictée selon navigateur, séparation note privée/partage, courses classées et ajoutées, prise en charge du partenaire via message ; recettes à recherche immédiate, illustrations défilantes, suppression directe des articles et swipe, astuces filtrables et états actifs contrastés.
+
+- V22 : conserver menus Midi/Soir/Dessert, portions, repas libre, ingrédients synchronisés ; illustrations SVG locales, recherche instantanée, défilement horizontal et ajout direct. Courses : accès Ajouter unique, suppression directe ou swipe, annulation du dernier retrait (recréation si absent), doublons normalisés. Réserves : conseils courts, filtres surlignés, accès par aliment. Profil de vie privé, facultatif et modifiable ; suggestions non prescriptives. Dictée vide-tête avec consentement de partage explicite et fallback clavier.
