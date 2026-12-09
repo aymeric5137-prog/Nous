@@ -202,3 +202,7 @@
 - Contrôles isolés de syntaxe du module et du script navigateur, sept assertions de progression et bornes réussis. Fichier de tests Node ajouté. Pas d’exécution npm complète, ni validation D1/mobile/production. Branche non fusionnée.
 
 - Accord explicite de publication V26 reçu le 9 décembre 2026 ; identifiant de version `2026-12-09-transition-enfant-v26`. Vérification de la production et tests complets restant à effectuer.
+
+## Incident de publication V26 — 9 décembre 2026
+- Main `45ce8219f2b8d517fd1f921219929dbfdb2e37c7` fusionné avec accord utilisateur, mais contrôle Cloudflare Workers Builds en échec. Les builds main V24 et V25 ont également échoué. Journaux détaillés privés Cloudflare non accessibles via GitHub.
+- Deux tests obsolètes reproduits : accès direct parentToolsPage(cycleTab) et ouverture de pièce via go("room",r.key). Assertions adaptées aux comportements voulus, cinq tests rejoués avec succès dans un isolat JS. La suite Node complète et la cause exacte Cloudflare restent non confirmées ; ne pas modifier la configuration D1 sans diagnostic.
