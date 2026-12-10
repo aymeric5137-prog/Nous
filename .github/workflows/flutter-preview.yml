@@ -93,8 +93,12 @@ jobs:
           s=s.replace("</application>", '<meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />' + chr(10) + '<meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />' + chr(10) + '<meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_launcher_notification" />' + chr(10) + '</application>')
           p.write_text(s)
           cfg=os.environ.get("FIREBASE_ANDROID_CONFIG","").strip()
+          if not cfg:
+              raise SystemExit("FIREBASE_ANDROID_CONFIG missing; refusing a push-disabled build")
           if cfg:
               data=json.loads(cfg)
+              if data.get("project_info",{}).get("project_id")!="mindanddays":
+                  raise SystemExit("Firebase project mismatch")
               if not any(x.get("client_info",{}).get("android_client_info",{}).get("package_name")=="app.aftech.mind_days_preview" for x in data.get("client",[])):
                   raise SystemExit("Firebase Android package mismatch")
               Path("android/app/google-services.json").write_text(cfg)
@@ -113,7 +117,8 @@ jobs:
           flutter pub get
           # Material import deprecation is informational; errors and warnings remain fatal.
           flutter analyze --no-fatal-infos
-          flutter build apk --debug --build-name=0.6.0 --build-number=6 --dart-define=NATIVE_PUSH_CONFIGURED=$PUSH_CONFIGURED
+          flutter build apk --debug --build-name=0.6.1 --build-number=7 --dart-define=NATIVE_PUSH_CONFIGURED=$PUSH_CONFIGURED
+          test "$PUSH_CONFIGURED" = true
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp build/app/outputs/flutter-apk/app-debug.apk "$GITHUB_WORKSPACE/out/MindAndDays-Flutter-preview.apk"
       - uses: actions/upload-artifact@v4
