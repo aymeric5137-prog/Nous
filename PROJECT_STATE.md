@@ -116,3 +116,8 @@
 
 ## Flutter V0.6.1 — 10 décembre 2026
 - Configuration Firebase client et secret Worker confirmés par utilisateur, sans lecture des secrets. Build Android obligatoire FCM (projet mindanddays, package inchangé), run 48541756974. Ancien build V0.5 réussi mais antérieur à la configuration. Serveur sur `native-push-ready` basé sur main récent ; migration, déploiement et test réel restent nécessaires. Pas de publication sans accord.
+
+
+## Flutter V0.7 — 10 décembre 2026
+- Accord de déploiement FCM reçu ; PR serveur #16 fusionnée sur main (2a2ef0e43e35b04018a2ce9854a88b42ef6624ac). 42 tests serveur et migration SQLite réussis ; déploiement Cloudflare/D1 distant non confirmé. V0.6.1 Firebase obligatoire compilée, run 48541756974, artefact 16405225469.
+- Audit statique web V27 / Android consigné dans ANDROID_PARITY.md. V0.7 : profil, invitations, acceptation manuelle de lien, permissions planning, anniversaires avec rappels, conseil de famille (sujets/checklist/commentaires/archive), sommeil, notes et journal privés texte, petits bonheurs. Compilation run 48543121293 à confirmer. Aucune parité complète ni test téléphone affirmé.
