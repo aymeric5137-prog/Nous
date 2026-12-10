@@ -213,3 +213,9 @@
 - Syntaxe du gabarit et script contrôlée ; couverture de 31 routes et comparaison à la base du dessin maison, dailyPage et missionStory inchangés. Test ajouté ; suite Node et rendu réel non exécutés. Branche non fusionnée, publication à autoriser.
 
 - Accord explicite de publication V27 reçu le 9 décembre 2026 ; version cible `2026-12-09-illustrations-v27`. Build Cloudflare et validation visuelle à confirmer.
+
+
+## Notifications natives — 10 décembre 2026
+- L'utilisateur confirme avoir renseigné FIREBASE_ANDROID_CONFIG (GitHub) et FCM_SERVICE_ACCOUNT (Cloudflare). Valeurs privées non lues ni vérifiées.
+- Branche `native-push-ready` créée sur main 9e7e2a16099eff83298a722879ba6ecaffd0e35e : intégration de FCM aux notifications et rappels existants, migration D1 additive 0099, tests de validation et workflow isolé sans déploiement. Aucun changement de production. Contrôles serveur run 48541888823 ; résultats à confirmer.
+- Client Flutter branche `flutter-android-preview`, V0.6.1+7 : compilation obligatoire avec configuration Firebase mindanddays, package Android existant. Run 48541756974. Tester notification, permissions, fermeture et déconnexion après activation serveur. Fusion, migration et déploiement soumis à accord explicite.
