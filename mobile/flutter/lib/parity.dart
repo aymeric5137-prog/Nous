@@ -84,4 +84,23 @@ extension NativeParity on _MindDaysState {
    await postEntry('wellness',{'type':'sleep','day':dayKey(d),'hours':hours,'quality':quality},shared:false);
  }
  Widget sleepPage()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline('Sommeil'),const Text('Note tes nuits si tu en as envie, sans objectif imposé.'),FilledButton(onPressed:writing?null:addSleep,child:const Text('Enregistrer une nuit')),status('wellness'),for(final r in rows('wellness').where((r)=>r['owner_id']==uid&&r['couple_id']==null&&pOf(r)['type']=='sleep').take(14))Paper(a,child:ListTile(contentPadding:EdgeInsets.zero,title:Text('${pOf(r)['day']} · ${pOf(r)['hours']} h'),subtitle:Text({'good':'Bonne','average':'Moyenne','poor':'Mauvaise'}[pOf(r)['quality']]??''),trailing:IconButton(onPressed:writing?null:()=>deleteOwn('wellness',r),icon:const Icon(Icons.delete_outline))))]);
+ Future<void> addPrivateNote(bool pocket)async{
+   final text=await askText(pocket?'Mon petit coin à trier':'Mon carnet','Mes pensées',max:pocket?1000:2000);
+   if(text==null||text.isEmpty||!mounted)return;
+   await postEntry('journal',pocket?{'type':'pocket','text':text,'color':0}:{'text':text,'drawing':[],'background':'#fffcf5','version':1},shared:false);
+ }
+ Widget privateNotesPage(bool pocket){final notes=rows('journal').where((r)=>r['owner_id']==uid&&r['couple_id']==null&&(pOf(r)['type']=='pocket')==pocket).toList();return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+   headline(pocket?'Mon petit coin à trier':'Mon carnet'),const Text('Tes notes restent privées.'),FilledButton.icon(onPressed:writing?null:()=>addPrivateNote(pocket),icon:const Icon(Icons.edit_note),label:const Text('Déposer une pensée')),status('journal'),
+   for(final r in notes)Paper(a,child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[Text(sOf(pOf(r)['text']).isEmpty?'Une page dessinée':sOf(pOf(r)['text'])),if(pOf(r)['drawing'] is List&&(pOf(r)['drawing'] as List).isNotEmpty)const Text('Dessin disponible sur le site.',style:TextStyle(fontSize:11)),Align(alignment:Alignment.centerRight,child:IconButton(onPressed:writing?null:()=>deleteOwn('journal',r),icon:const Icon(Icons.delete_outline)))])),
+   Text(pocket?'Le tri et le transfert des notes restent à porter.':'Le dessin, les stickers et le partage de pages restent à porter.',style:const TextStyle(fontSize:12))
+ ]);}
+ static const comforts=['Un câlin','Du calme','Être écouté(e)','Un coup de main','Une boisson chaude','Un bain chaud','Un film sous le plaid','Une gourmandise','Ma musique','Prendre l’air','Un moment seule ou seul','Un soin','Une sieste','Lire quelques pages','Une petite sortie'];
+ Set<String> get ownComforts=>(rows('happiness').where((r)=>r['owner_id']==uid&&r['couple_id']==null).map(pOf).firstOrNull?['comforts'] as List? ?? []).whereType<String>().toSet();
+ Future<void> saveComforts()async{
+   if(writing||!data.containsKey('happiness')||errors['happiness']!=null)return;
+   final selected=ownComforts;
+   final result=await showDialog<bool>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,update)=>AlertDialog(title:const Text('Mes petits bonheurs'),scrollable:true,content:Wrap(spacing:6,children:[for(final x in {...comforts,...selected})FilterChip(label:Text(x),selected:selected.contains(x),onSelected:(v)=>update((){if(v){if(selected.length<60)selected.add(x);}else{selected.remove(x);}}))]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Annuler')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Enregistrer'))])));
+   if(result==true&&mounted)await postEntry('happiness',{'comforts':selected.toList()},shared:false);
+ }
+ Widget happinessPage(){final own=ownComforts,choices=own.isEmpty?comforts:own.toList(),index=DateTime.now().millisecondsSinceEpoch~/86400000%choices.length;return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline('Ma boîte à bonheur'),Art(a,height:100),const SizedBox(height:12),Paper(a,title:'Ma petite inspiration du jour',child:Text('Et si je m’offrais… ${choices[index]} ?')),status('happiness'),Paper(a,title:'Mes petits bonheurs',child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[Wrap(spacing:5,children:[for(final x in own)Chip(label:Text(x))]),FilledButton(onPressed:writing||!data.containsKey('happiness')||errors['happiness']!=null?null:saveComforts,child:const Text('Choisir mes petits plaisirs'))])),const Text('Les tests magazine et les préférences partagées restent à porter.',style:TextStyle(fontSize:12))]);}
 }
