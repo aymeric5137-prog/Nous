@@ -38,3 +38,7 @@ Chaque fonctionnalité nécessite un test réel sur téléphone et une vérifica
 - Session persistante chiffrée avec validation serveur ; météo GPS à la demande ou commune, prévisions accueil/agenda. Push natif FCM préparé mais non activé ; les clés et déploiement serveur restent nécessaires.
 
 - Flutter 0.6 : occasions natives via API, données partagées/privées selon serveur, pas de reprise automatique des budgets ou rubriques avancées. Accès directs sans hubs pour les fonctions portées.
+
+
+## V0.7
+Voir ANDROID_PARITY.md pour le tableau web/Android détaillé. Profil et association partenaire, anniversaires, Conseil (sujets/checklists/commentaires), sommeil, notes/journal texte privés et petits bonheurs sont intégrés aux sources ; build et tests réels en attente. Safe Place, boîte à outils, vide-tête, anti-gaspillage, portrait et plusieurs modules restent à porter.
