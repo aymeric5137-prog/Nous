@@ -42,3 +42,8 @@ Chaque fonctionnalité nécessite un test réel sur téléphone et une vérifica
 
 ## V0.7
 Voir ANDROID_PARITY.md pour le tableau web/Android détaillé. Profil et association partenaire, anniversaires, Conseil (sujets/checklists/commentaires), sommeil, notes/journal texte privés et petits bonheurs sont intégrés aux sources ; build et tests réels en attente. Safe Place, boîte à outils, vide-tête, anti-gaspillage, portrait et plusieurs modules restent à porter.
+
+
+## Distribution Android
+- APK preview pour installation manuelle (package app.aftech.mind_days_preview).
+- AAB release signé pour Play Console (app.aftech.minddays), workflow distinct et signature vérifiée à chaque build réussi ; aucune publication automatique. Première compilation en cours.
