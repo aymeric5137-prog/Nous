@@ -15,6 +15,7 @@ part 'house.dart';
 part 'weather.dart';
 part 'native_notifications.dart';
 part 'occasions.dart';
+part 'parity.dart';
 
 final ambiance = ValueNotifier<Ambiance>(Ambiance.all.first);
 void main()=>runApp(ValueListenableBuilder<Ambiance>(valueListenable:ambiance,builder:(context,a,_)=>MaterialApp(title:'Mind & Days',debugShowCheckedModeBanner:false,theme:a.theme,home:const MindDays())));
@@ -58,13 +59,14 @@ class _MindDaysState extends State<MindDays> {
  Map<String,dynamic> cycleSharing={};
  String? error,authNotice;
  String authMode='login';
- String occasionKey='';
+ String occasionKey='',councilTopicId='';
+ bool ownPlanningPermission=false;
  String page='home',filter='all',mode='event',view='day',checkin='weather';
  int tab=0;
  DateTime selected=dayDate(DateTime.now());
  List<RowData> recipes=[];
  bool catalogueReady=false;
- static const kinds=['event','meal','global','message','household','shopping','task','council','project','outing','memory','cyclepref','cycleday','avatarpref','comfort','media','journal','need','occasion'];
+ static const kinds=['event','meal','global','message','household','shopping','task','council','project','outing','memory','cyclepref','cycleday','avatarpref','comfort','media','journal','need','occasion','wellness'];
  Ambiance get a=>ambiance.value;
  Map get user=>profile?['user'] as Map? ?? {};
  Map? get couple=>profile?['couple'] as Map?;
@@ -125,7 +127,7 @@ class _MindDaysState extends State<MindDays> {
    if(!api.hasSession&&identical(current,profile)){await disconnect();if(mounted)setState(()=>error='Ta session a expiré. Reconnecte-toi.');return;}
    await cycleRefresh();
    await refreshWeather();
-   if(!solo){try{final r=await api.get('/api/planning-permissions');if(mounted&&identical(current,profile))setState(()=>partnerAllows=r['partnerAllows']==true);}catch(_){if(mounted&&identical(current,profile))setState(()=>partnerAllows=false);}}
+   if(!solo){try{final r=await api.get('/api/planning-permissions');if(mounted&&identical(current,profile))setState((){partnerAllows=r['partnerAllows']==true;ownPlanningPermission=r['enabled']==true;});}catch(_){if(mounted&&identical(current,profile))setState((){partnerAllows=false;ownPlanningPermission=false;});}}
  }
  Future<void> reload(String k) async {final current=profile;final r=await api.get('/api/entries?kind=$k');if(mounted&&identical(current,profile))setState((){data[k]=(r['entries'] as List? ?? []).whereType<RowData>().toList();errors.remove(k);});}
  Future<void> mutate(String k,Future<dynamic> Function() action,{String confirmation='Enregistré'}) async {
@@ -135,10 +137,10 @@ class _MindDaysState extends State<MindDays> {
    try{await reload(k);if(k=='meal')await reload('shopping');notice(confirmation);}catch(_){notice('Enregistré, mais actualisation impossible.');}
    finally{if(mounted)setState(()=>writing=false);}
  }
- Future<void> disconnect() async {if(writing||pushBusy)return;setState((){profile=null;occasionKey='';data.clear();errors.clear();recipes=[];catalogueReady=false;busy=true;tab=0;page='home';message.clear();filter='all';partnerAllows=false;periods=[];cycleSharing={};cycleReady=false;cycleDate=dayDate(DateTime.now());weatherPlace=null;forecasts={};weatherFetched=null;weatherError=null;weatherBusy=false;});try{await stopPushForLogout();await api.logout();}catch(_){if(mounted)setState(()=>error='Session locale fermée ; révocation serveur non confirmée.');}finally{if(mounted)setState(()=>busy=false);}}
+ Future<void> disconnect() async {if(writing||pushBusy)return;setState((){profile=null;occasionKey='';councilTopicId='';ownPlanningPermission=false;data.clear();errors.clear();recipes=[];catalogueReady=false;busy=true;tab=0;page='home';message.clear();filter='all';partnerAllows=false;periods=[];cycleSharing={};cycleReady=false;cycleDate=dayDate(DateTime.now());weatherPlace=null;forecasts={};weatherFetched=null;weatherError=null;weatherBusy=false;});try{await stopPushForLogout();await api.logout();}catch(_){if(mounted)setState(()=>error='Session locale fermée ; révocation serveur non confirmée.');}finally{if(mounted)setState(()=>busy=false);}}
  void change(VoidCallback action)=>setState(action);
  void go(String p)=>setState(()=>page=p);
- void nav(int i)=>setState((){tab=i;page=['home','daily','nous','messages','moi'][i];});
+ void nav(int i)=>setState((){councilTopicId='';tab=i;page=['home','daily','nous','messages','moi'][i];});
  String get root=>['home','daily','nous','messages','moi'][tab];
  void selectTheme(Ambiance x){ambiance.value=x;prefs.setString('theme-$uid',x.id);setState((){});}
  void selectCheckin(String x){prefs.setString('checkin-$uid',x);setState(()=>checkin=x);}
@@ -184,11 +186,11 @@ class _MindDaysState extends State<MindDays> {
      ]else TextButton(onPressed:busy?null:()=>switchAuth('login'),child:const Text('Retour à la connexion')),
    ]))),const Text('Version mobile bêta',textAlign:TextAlign.center,style:TextStyle(fontSize:11))
  ]))))));
- Widget settings()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[door('🔔','Notifications','Messages, rappels et relais','notifications'),door('🌦️','Météo','Localisation ou commune','weather'),headline('Mon ambiance'),const Text('Choisis un décor qui te ressemble.'),const SizedBox(height:10),GridView.count(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisCount:2,childAspectRatio:1.55,mainAxisSpacing:10,crossAxisSpacing:10,children:[for(final x in Ambiance.all)InkWell(onTap:()=>selectTheme(x),child:Container(decoration:BoxDecoration(color:x.paper,borderRadius:x.radius,border:Border.all(color:x.id==a.id?x.accent:x.trim,width:x.id==a.id?2:1)),child:Column(children:[Expanded(child:Art(x,height:90)),Padding(padding:const EdgeInsets.all(7),child:Text('${x.id==a.id?'✓ ':''}${x.name}',style:TextStyle(color:x.ink,fontSize:12))) ])))]),const SizedBox(height:16),Paper(a,title:'Mon accueil',child:Column(children:[for(final x in ['weather','battery','mood'])RadioListTile<String>(value:x,groupValue:checkin,onChanged:(v){if(v!=null)selectCheckin(v);},title:Text({'weather':'Météo intérieure','battery':'Batterie','mood':'Humeur'}[x]!))])),OutlinedButton(onPressed:writing||pushBusy?null:disconnect,child:const Text('Se déconnecter'))]);
+ Widget settings()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[door('👤','Mon compte','Profil et partenaire','account'),door('🔔','Notifications','Messages, rappels et relais','notifications'),door('🌦️','Météo','Localisation ou commune','weather'),headline('Mon ambiance'),const Text('Choisis un décor qui te ressemble.'),const SizedBox(height:10),GridView.count(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisCount:2,childAspectRatio:1.55,mainAxisSpacing:10,crossAxisSpacing:10,children:[for(final x in Ambiance.all)InkWell(onTap:()=>selectTheme(x),child:Container(decoration:BoxDecoration(color:x.paper,borderRadius:x.radius,border:Border.all(color:x.id==a.id?x.accent:x.trim,width:x.id==a.id?2:1)),child:Column(children:[Expanded(child:Art(x,height:90)),Padding(padding:const EdgeInsets.all(7),child:Text('${x.id==a.id?'✓ ':''}${x.name}',style:TextStyle(color:x.ink,fontSize:12))) ])))]),const SizedBox(height:16),Paper(a,title:'Mon accueil',child:Column(children:[for(final x in ['weather','battery','mood'])RadioListTile<String>(value:x,groupValue:checkin,onChanged:(v){if(v!=null)selectCheckin(v);},title:Text({'weather':'Météo intérieure','battery':'Batterie','mood':'Humeur'}[x]!))])),OutlinedButton(onPressed:writing||pushBusy?null:disconnect,child:const Text('Se déconnecter'))]);
  Widget daily()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline(solo?'Mon quotidien':'Notre quotidien'),Row(children:[Expanded(child:door('📅','Planning','','agenda')),const SizedBox(width:8),Expanded(child:door('🎂','Anniversaires','','birthdays'))]),door('🍽️','Menus','Repas du jour et recettes','meals'),door('🛒','Courses','Liste du quotidien','shopping'),door('🫙','Réserves','Frigo, congélateur et placards','stock'),door('🏡','Notre petit cocon','Pièces et tâches','tasks'),door('💬','Conseil de famille','Idées et projets','council'),door('🎁','Nos occasions','Courses de fête et cadeaux','occasions')]);
  Widget food()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline('À table'),door('🍲','Nos menus','Menus du jour et recettes','meals'),door('🧺','Nos courses','Liste de courses','shopping'),door('🫙','Nos réserves','Frigo, congélateur, placard','stock'),door('🥕','On vide le frigo','Des idées anti-gaspillage','fridgeideas')]);
  Widget house()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline(solo?'Ma maison':'Notre maison'),door('🏡','Notre petit cocon','La maison et nos routines','tasks'),door('💬','On en parle ?','Maison, sorties, projets et rêves','council'),door('🧰','Ma boîte à outils','Les petites missions et routines','tools')]);
- Widget moi()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline('Mon espace personnel'),Art(a,height:100),const SizedBox(height:12),door('♡','Ma boîte à bonheur','Mes goûts et mes petits plaisirs','comfort'),door('🌿','Au fil de moi','Quiz et découvertes','portrait'),door('🌸','Mon cycle','Mon rythme et mon cocon','cycle'),door('🧘','Mon énergie','Santé, sommeil et sport','health'),door('📚','Mes inspirations','Livres et films','media'),door('⚙️','Paramètres','Mon ambiance et mon accueil','settings')]);
+ Widget moi()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline('Mon espace personnel'),Art(a,height:100),const SizedBox(height:12),door('♡','Ma boîte à bonheur','Mes goûts et mes petits plaisirs','comfort'),door('🌿','Au fil de moi','Quiz et découvertes','portrait'),door('🌸','Mon cycle','Mon rythme et mon cocon','cycle'),door('🧘','Mon énergie','Santé, sommeil et sport','health'),door('🌙','Sommeil','Mes nuits','sleep'),door('📚','Mes inspirations','Livres et films','media'),door('⚙️','Paramètres','Mon ambiance et mon accueil','settings')]);
  Widget screen(){switch(page){
    case 'home':return this.home();
    case 'daily':return daily();
@@ -199,13 +201,16 @@ class _MindDaysState extends State<MindDays> {
    case 'weather':return this.weatherPage();
    case 'notifications':return this.pushPage();
    case 'agenda':return this.agenda();
-   case 'birthdays':return this.generic('event','Anniversaires',where:(r)=>pOf(r)['eventType']=='birthday');
+   case 'birthdays':return this.birthdaysPage();
    case 'meals':return this.mealsPage();
    case 'shopping':return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[door('🎉','Courses exceptionnelles','Nos occasions','occasions'),this.shoppingPage()]);
    case 'occasions':return this.occasionsPage();
    case 'stock':return this.stockPage();
    case 'tasks':return this.tasksPage();
-   case 'council':return this.generic('council','On en parle ?');
+   case 'council':return this.councilPage();
+   case 'account':return this.accountPage();
+   case 'sleep':return this.sleepPage();
+   case 'health':return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline('Mon espace santé'),door('🌙','Sommeil','Mes nuits','sleep'),door('🌸','Mon cycle','Suivi personnel','cycle'),pending('Sport et médicaments')]);
    case 'messages':return this.chat();
    case 'comfort':return this.generic('comfort','Ma boîte à bonheur');
    case 'media':return this.generic('media','Mes inspirations');
