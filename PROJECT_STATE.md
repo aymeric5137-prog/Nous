@@ -112,3 +112,7 @@
 
 ## Flutter 0.6 — 9 décembre 2026
 - Dernier APK 0.5 confirmé par Actions run 48262203257 ; nouveau port natif des occasions et navigation directe, build 0.6 à confirmer. Nécessite le serveur V25 déployé. FCM réel reste conditionné à la configuration et à l’intégration serveur. Pas de parité complète du site, pas d’iOS compilé.
+
+
+## Flutter V0.6.1 — 10 décembre 2026
+- Configuration Firebase client et secret Worker confirmés par utilisateur, sans lecture des secrets. Build Android obligatoire FCM (projet mindanddays, package inchangé), run 48541756974. Ancien build V0.5 réussi mais antérieur à la configuration. Serveur sur `native-push-ready` basé sur main récent ; migration, déploiement et test réel restent nécessaires. Pas de publication sans accord.
