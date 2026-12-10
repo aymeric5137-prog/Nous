@@ -117,7 +117,7 @@ jobs:
           flutter pub get
           # Material import deprecation is informational; errors and warnings remain fatal.
           flutter analyze --no-fatal-infos
-          flutter build apk --debug --build-name=0.6.1 --build-number=7 --dart-define=NATIVE_PUSH_CONFIGURED=$PUSH_CONFIGURED
+          flutter build apk --debug --build-name=0.7.0 --build-number=8 --dart-define=NATIVE_PUSH_CONFIGURED=$PUSH_CONFIGURED
           test "$PUSH_CONFIGURED" = true
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp build/app/outputs/flutter-apk/app-debug.apk "$GITHUB_WORKSPACE/out/MindAndDays-Flutter-preview.apk"
