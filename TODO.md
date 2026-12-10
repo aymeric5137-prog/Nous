@@ -32,3 +32,11 @@
 - [ ] Configurer projet Firebase, secret GitHub client et secret Cloudflare serveur ; rebaser `native-push-server-preview`, valider migration et déployer après accord. Tester push en arrière-plan sur deux comptes dédiés.
 
 - [ ] Flutter 0.6 : valider workflow, APK sur téléphone, API V25, confidentialité à deux comptes, port des détails avancés et budgets, Safe Place, outils, anti-gaspi, vide-tête et autres fonctions ; notifications FCM réelles et iOS.
+
+
+## Parité Android V27
+- [x] Audit statique des routes, contrats et écrans ; voir ANDROID_PARITY.md.
+- [x] Ajouter les parcours de base compte/anniversaires/conseil/sommeil/notes/bonheurs.
+- [ ] Confirmer build V0.7 et tester les parcours natifs sur deux comptes dédiés.
+- [ ] Porter les routes manquantes fridgeideas, tools, portrait ; Safe Place sécurisé et consentements ; vide-tête et médias ; compléter maison, recettes, planning, budget, réglages et illustrations. Vérifier tous les parcours de bout en bout avant annonce de parité.
+- [ ] Confirmer déploiement Cloudflare et migration distante, tester notification en arrière-plan.
