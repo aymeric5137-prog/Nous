@@ -26,9 +26,9 @@ export async function nativeNotify(env,user,cat,n,key){
  const a=account(env);if(!a)return;
  const rows=await db(env,"SELECT s.* FROM nous_native_push s JOIN nous_sessions a ON a.token_hash=s.session_hash AND a.user_id=s.user_id AND a.expires_at>? WHERE s.user_id=? LIMIT 8",Date.now(),user).all();
  await Promise.allSettled(rows.results.map(async s=>{
-   let prefs;try{prefs=JSON.parse(s.prefs)}catch{return}if(!prefs.includes(cat))return;
+   let prefs;try{prefs=JSON.parse(s.prefs)}catch{return}if(!Array.isArray(prefs)||!prefs.includes(cat))return;
    if(key){const inserted=await db(env,"INSERT OR IGNORE INTO nous_native_push_sent(token,notice_key,created_at) VALUES(?,?,?) RETURNING notice_key",s.token,key,Date.now()).first();if(!inserted)return;}
-   try{await send(env,a,s.token,n)}catch(e){if(key)await db(env,"DELETE FROM nous_native_push_sent WHERE token=? AND notice_key=?",s.token,key).run();console.warn("Native push failed",e?.message||"Error");}
+   try{await send(env,a,s.token,n)}catch(e){if(key)await db(env,"DELETE FROM nous_native_push_sent WHERE token=? AND notice_key=?",s.token,key).run();console.warn("Native push failed",e?.name||"Error");}
  }));
 }
 export async function nativeLogout(env,session){if(session)await db(env,"DELETE FROM nous_native_push WHERE session_hash=?",session).run();}
@@ -38,7 +38,7 @@ export async function nativeAPI(req,env,u,data,path,session,categories){
  const fail=(error,status=400)=>json({error},status),a=account(env);
  if(path==="/api/push/native/config"&&req.method==="GET")return json({configured:!!a});
  if(req.method!=="POST")return fail("Méthode non autorisée.",405);
- if(!session||!tokenValid(data.token))return fail("Appareil invalide.");
+ if(!/^[a-f0-9]{64}$/.test(session)||!tokenValid(data.token))return fail("Appareil invalide.");
  const token=data.token;
  if(path==="/api/push/native/off"){await db(env,"DELETE FROM nous_native_push WHERE token=? AND user_id=? AND session_hash=?",token,u.id,session).run();return json({ok:true});}
  if(!a)return fail("Les notifications mobiles ne sont pas encore configurées sur le serveur.",503);
