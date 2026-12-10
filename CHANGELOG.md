@@ -32,3 +32,7 @@
 
 ## V0.7 — 10 décembre 2026
 - Portage des écrans compte, anniversaires, conseil, sommeil, journal et notes privés et petits bonheurs. Correction du 29 février en agenda. Audit des fonctionnalités web dans ANDROID_PARITY.md. Build Android avec Firebase obligatoire. Tests téléphone à faire.
+
+
+## Chaîne Play Store — 10 décembre 2026
+- Ajout d'une compilation AAB release signée séparée de l'APK preview ; Firebase dédié, API cible 36+, contrôle du certificat, artefact AAB seul. VersionCode automatique. Aucun déploiement Play Store.
