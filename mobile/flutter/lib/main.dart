@@ -66,7 +66,7 @@ class _MindDaysState extends State<MindDays> {
  DateTime selected=dayDate(DateTime.now());
  List<RowData> recipes=[];
  bool catalogueReady=false;
- static const kinds=['event','meal','global','message','household','shopping','task','council','project','outing','memory','cyclepref','cycleday','avatarpref','comfort','media','journal','need','occasion','wellness'];
+ static const kinds=['event','meal','global','message','household','shopping','task','council','project','outing','memory','cyclepref','cycleday','avatarpref','comfort','media','journal','need','occasion','wellness','happiness'];
  Ambiance get a=>ambiance.value;
  Map get user=>profile?['user'] as Map? ?? {};
  Map? get couple=>profile?['couple'] as Map?;
@@ -190,7 +190,7 @@ class _MindDaysState extends State<MindDays> {
  Widget daily()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline(solo?'Mon quotidien':'Notre quotidien'),Row(children:[Expanded(child:door('📅','Planning','','agenda')),const SizedBox(width:8),Expanded(child:door('🎂','Anniversaires','','birthdays'))]),door('🍽️','Menus','Repas du jour et recettes','meals'),door('🛒','Courses','Liste du quotidien','shopping'),door('🫙','Réserves','Frigo, congélateur et placards','stock'),door('🏡','Notre petit cocon','Pièces et tâches','tasks'),door('💬','Conseil de famille','Idées et projets','council'),door('🎁','Nos occasions','Courses de fête et cadeaux','occasions')]);
  Widget food()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline('À table'),door('🍲','Nos menus','Menus du jour et recettes','meals'),door('🧺','Nos courses','Liste de courses','shopping'),door('🫙','Nos réserves','Frigo, congélateur, placard','stock'),door('🥕','On vide le frigo','Des idées anti-gaspillage','fridgeideas')]);
  Widget house()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline(solo?'Ma maison':'Notre maison'),door('🏡','Notre petit cocon','La maison et nos routines','tasks'),door('💬','On en parle ?','Maison, sorties, projets et rêves','council'),door('🧰','Ma boîte à outils','Les petites missions et routines','tools')]);
- Widget moi()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline('Mon espace personnel'),Art(a,height:100),const SizedBox(height:12),door('♡','Ma boîte à bonheur','Mes goûts et mes petits plaisirs','comfort'),door('🌿','Au fil de moi','Quiz et découvertes','portrait'),door('🌸','Mon cycle','Mon rythme et mon cocon','cycle'),door('🧘','Mon énergie','Santé, sommeil et sport','health'),door('🌙','Sommeil','Mes nuits','sleep'),door('📚','Mes inspirations','Livres et films','media'),door('⚙️','Paramètres','Mon ambiance et mon accueil','settings')]);
+ Widget moi()=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline('Mon espace personnel'),Art(a,height:100),const SizedBox(height:12),door('♡','Ma boîte à bonheur','Mes goûts et mes petits plaisirs','comfort'),door('📓','Mon carnet','Mes pensées personnelles','journal'),door('📝','Mes notes','Mon petit coin à trier','pocket'),door('🌿','Au fil de moi','Quiz et découvertes','portrait'),door('🌸','Mon cycle','Mon rythme et mon cocon','cycle'),door('🧘','Mon énergie','Santé, sommeil et sport','health'),door('🌙','Sommeil','Mes nuits','sleep'),door('📚','Mes inspirations','Livres et films','media'),door('⚙️','Paramètres','Mon ambiance et mon accueil','settings')]);
  Widget screen(){switch(page){
    case 'home':return this.home();
    case 'daily':return daily();
@@ -212,7 +212,9 @@ class _MindDaysState extends State<MindDays> {
    case 'sleep':return this.sleepPage();
    case 'health':return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[headline('Mon espace santé'),door('🌙','Sommeil','Mes nuits','sleep'),door('🌸','Mon cycle','Suivi personnel','cycle'),pending('Sport et médicaments')]);
    case 'messages':return this.chat();
-   case 'comfort':return this.generic('comfort','Ma boîte à bonheur');
+   case 'comfort':return this.happinessPage();
+   case 'journal':return this.privateNotesPage(false);
+   case 'pocket':return this.privateNotesPage(true);
    case 'media':return this.generic('media','Mes inspirations');
    case 'cycle':return this.cyclePage();
    case 'relay':return this.relayPage();
