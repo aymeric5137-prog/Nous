@@ -28,3 +28,7 @@
 - Préparation FCM native avec activation conditionnelle, réglages et API serveur sur branche isolée. Aucun push réel validé, configuration Firebase et déploiement requis.
 
 - Flutter 0.6 : navigation Quotidien directe et premier port natif des occasions (création, ajout/modification, cases, états cadeaux, cadeau privé, archivage). Workflow Android incrémenté ; compilation à confirmer.
+
+
+## V0.7 — 10 décembre 2026
+- Portage des écrans compte, anniversaires, conseil, sommeil, journal et notes privés et petits bonheurs. Correction du 29 février en agenda. Audit des fonctionnalités web dans ANDROID_PARITY.md. Build Android avec Firebase obligatoire. Tests téléphone à faire.
