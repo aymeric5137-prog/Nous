@@ -40,3 +40,11 @@
 - [ ] Confirmer build V0.7 et tester les parcours natifs sur deux comptes dédiés.
 - [ ] Porter les routes manquantes fridgeideas, tools, portrait ; Safe Place sécurisé et consentements ; vide-tête et médias ; compléter maison, recettes, planning, budget, réglages et illustrations. Vérifier tous les parcours de bout en bout avant annonce de parité.
 - [ ] Confirmer déploiement Cloudflare et migration distante, tester notification en arrière-plan.
+
+
+## Distribution Play Store
+- [x] Clé d'importation créée localement et secrets renseignés selon confirmation utilisateur.
+- [x] Workflow AAB signé créé sur flutter-android-preview.
+- [ ] Confirmer compilation 48551024440 et vérification de signature.
+- [ ] Importer manuellement l'AAB en test interne avec Play App Signing, après validation utilisateur ; ne pas publier en production sans accord.
+- [ ] Tester sur téléphone, poursuivre parité, vérifier conformité Play (données de santé, confidentialité, suppression de compte, Safe Place), conserver clé en lieu sûr. Les artefacts Actions du dépôt public ne sont pas un canal de test privé.
