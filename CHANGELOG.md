@@ -42,3 +42,5 @@
 - JDK 21 explicitement configuré pour Flutter/Gradle. Le run 48551024440 échouait dans Android Lint (`firebase_core:lintVitalAnalyzeRelease`) parce que le parseur Kotlin/Java appelait `java.util.List.removeLast()`, absent de JDK 17. Lint reste actif.
 - Versions des dépendances Dart directes du build Play alignées sur les versions résolues dans le run précédent. Contrôles supplémentaires sur le bundle signé via bundletool, métadonnées et permissions fusionnées, SDK cible précisément 36.
 - Ajout du dossier GOOGLE_PLAY.md et actualisation de la revue de parité statique. Aucun envoi en Play Console.
+
+- Builds Play 48776958192 et 48777106187 réussis. L’artefact final 16518249673 contient `MindAndDays-0.7.0-301.aab`. Signature de la clé d’importation existante, bundletool, package, SDK cible et code de version vérifiés.

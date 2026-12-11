@@ -134,3 +134,11 @@
 - Le run 48551024440 a échoué dans `:firebase_core:lintVitalAnalyzeRelease` à cause d’un `NoSuchMethodError` sur `java.util.List.removeLast()` dans `JavaDocParser.parseDataItem`, sous Temurin 17. L’APK debug historique 48543121293 est vert et ne couvre pas ce contrôle de release. Correctif JDK 21 : d4ea5f1e36275344cf6c1c5b529de3fe167c85fa, run 48776958192.
 - Validation additionnelle signée (package, SDK cible 36, versions et permissions du manifeste via bundletool) : 5a2e248129015820172694dd63008861f6d42755, run 48777106187. Clé JKS et Firebase release réutilisés par Actions. Aucun changement sur la livraison FCM du Worker.
 - Points ouverts : test matériel et réception FCM réelle, parité, URL et parcours de suppression de compte, politique et déclarations. Voir ANDROID_PARITY.md et GOOGLE_PLAY.md.
+
+### Résultat de la compilation
+
+- Runs 48776958192 et 48777106187 réussis avec Flutter 3.50.2, Temurin 21, Gradle 9.5.0, AGP 9.3.1 et plugin Kotlin Android 2.4.20 déclaré par le gabarit. Lint release actif. Firebase Core 5.2.0 et Messaging 17.1.0 résolus.
+- [MindAndDays-Play-signed](https://github.com/aymeric5137-prog/Nous/actions/runs/48777106187/artifacts/16518249673) contient `MindAndDays-0.7.0-301.aab`. Package `app.aftech.minddays`, cible API 36, minimum API 24. Code 301 issu du run 3, première tentative. Pour une mise à jour, utiliser un nouveau run et un code supérieur à tout code déjà importé.
+- JAR vérifié, certificat d’importation vérifié contre le JKS alias `minddays` (SHA-256 `6d6bd1cb3fa7c0eb8de075d7da1299e8677fc74399c515afd4f8fe35dbe4a413`). SHA-256 du fichier AAB `2ae89dbad382042aa1e51be1ec49876b38477197e94bafeb69e81d60117b5d6c`.
+- Manifeste fusionné contrôlé : `ACCESS_COARSE_LOCATION`, `ACCESS_NETWORK_STATE`, `INTERNET`, `POST_NOTIFICATIONS`, `WAKE_LOCK`, `app.aftech.minddays.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` et `com.google.android.c2dm.permission.RECEIVE`. Aucun `AD_ID`, accès GPS en arrière-plan, caméra, microphone ou permission Health Connect détecté.
+- Les 42 tests serveur et la migration SQLite ont été reconfirmés à partir du run 48541888823. Validation sur appareil et acceptation dans Google Play Console restent à confirmer.

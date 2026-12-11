@@ -46,7 +46,7 @@ Voir ANDROID_PARITY.md pour le tableau web/Android détaillé. Profil et associa
 
 ## Distribution Android
 - APK preview pour installation manuelle (package app.aftech.mind_days_preview).
-- AAB release signé pour Play Console (app.aftech.minddays), workflow distinct et signature vérifiée à chaque build réussi ; aucune publication automatique. Première compilation en cours.
+- AAB release signé pour Play Console (app.aftech.minddays), workflow distinct et signature vérifiée à chaque build réussi ; aucune publication automatique. AAB signé et validé par le run 48777106187, version 0.7.0 / code 301, cible API 36.
 
 ## Android Play — 11 décembre 2026
 
