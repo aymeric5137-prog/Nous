@@ -29,6 +29,7 @@ jobs:
       - name: Install SVG renderer
         run: sudo apt-get update -qq && sudo apt-get install -y librsvg2-bin
       - name: Generate Android project and sign release bundle
+        id: release
         env:
           FIREBASE_ANDROID_RELEASE_CONFIG: ${{ secrets.FIREBASE_ANDROID_RELEASE_CONFIG }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -77,7 +78,7 @@ jobs:
           cat > android/app/src/main/res/values/launcher_colors.xml <<'XML'
           <resources><color name="launcher_background">#faf2e7</color></resources>
           XML
-          flutter pub add shared_preferences flutter_secure_storage geolocator firebase_core firebase_messaging
+          flutter pub add shared_preferences:2.5.6 flutter_secure_storage:11.2.0 geolocator:14.2.0 firebase_core:5.2.0 firebase_messaging:17.1.0
           python3 - <<'PY'
           from pathlib import Path
           p = Path("pubspec.yaml")
@@ -96,7 +97,7 @@ jobs:
           p.write_text(s)
           gradle = Path('android/app/build.gradle.kts')
           if gradle.exists():
-              gradle.write_text(gradle.read_text().replace('minSdk = flutter.minSdkVersion', 'minSdk = maxOf(24, flutter.minSdkVersion)').replace('compileSdk = flutter.compileSdkVersion', 'compileSdk = maxOf(36, flutter.compileSdkVersion)').replace('targetSdk = flutter.targetSdkVersion', 'targetSdk = maxOf(36, flutter.targetSdkVersion)'))
+              gradle.write_text(gradle.read_text().replace('minSdk = flutter.minSdkVersion', 'minSdk = maxOf(24, flutter.minSdkVersion)').replace('compileSdk = flutter.compileSdkVersion', 'compileSdk = maxOf(36, flutter.compileSdkVersion)').replace('targetSdk = flutter.targetSdkVersion', 'targetSdk = 36'))
           PY
           mkdir -p android/app/src/main/res/drawable
           cat > android/app/src/main/res/drawable/ic_launcher_notification.xml <<'XML'
@@ -136,7 +137,7 @@ jobs:
           from pathlib import Path
           p=Path("android/app/build.gradle.kts")
           s=p.read_text()
-          if 'applicationId = "app.aftech.minddays"' not in s or 'targetSdk = maxOf(36, flutter.targetSdkVersion)' not in s or 'compileSdk = maxOf(36, flutter.compileSdkVersion)' not in s:
+          if 'applicationId = "app.aftech.minddays"' not in s or 'targetSdk = 36' not in s or 'compileSdk = maxOf(36, flutter.compileSdkVersion)' not in s:
               raise SystemExit("Unexpected Android package or SDK configuration")
           if 'signingConfig = signingConfigs.getByName("debug")' not in s or '    buildTypes {' not in s:
               raise SystemExit("Unsupported Gradle release signing template")
@@ -191,11 +192,58 @@ jobs:
           PY
           mkdir -p "$GITHUB_WORKSPACE/out-play"
           cp "$AAB" "$GITHUB_WORKSPACE/out-play/MindAndDays-$BUILD_NAME-$BUILD_CODE.aab"
-          printf 'Signed AAB: %s (%s) — app.aftech.minddays\n' "$BUILD_NAME" "$BUILD_CODE" >> "$GITHUB_STEP_SUMMARY"
+          printf 'build_name=%s\nbuild_code=%s\n' "$BUILD_NAME" "$BUILD_CODE" >> "$GITHUB_OUTPUT"
       - name: Remove temporary signing material
         if: always()
         run: |
           rm -f "$RUNNER_TEMP/minddays-upload.jks" "$RUNNER_TEMP/upload-cert.pem" "$RUNNER_TEMP/bundle-cert.pem" "$RUNNER_TEMP/aab-verification.txt" "$RUNNER_TEMP/minddays/android/app/google-services.json"
+      - name: Validate signed bundle and inspect its merged Android manifest
+        env:
+          BUILD_NAME: ${{ steps.release.outputs.build_name }}
+          BUILD_CODE: ${{ steps.release.outputs.build_code }}
+          BUNDLETOOL_VERSION: '1.18.2'
+        run: |
+          set -euo pipefail
+          AAB="out-play/MindAndDays-$BUILD_NAME-$BUILD_CODE.aab"
+          BUNDLETOOL="$RUNNER_TEMP/bundletool.jar"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/google/bundletool/releases/download/$BUNDLETOOL_VERSION/bundletool-all-$BUNDLETOOL_VERSION.jar" \
+            --output "$BUNDLETOOL"
+          java -jar "$BUNDLETOOL" validate --bundle="$AAB"
+          java -jar "$BUNDLETOOL" dump manifest --bundle="$AAB" --module=base > "$RUNNER_TEMP/minddays-manifest.xml"
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import os
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          manifest = ET.parse(Path(os.environ["RUNNER_TEMP"]) / "minddays-manifest.xml").getroot()
+          android = "{http://schemas.android.com/apk/res/android}"
+          sdk = manifest.find("uses-sdk")
+          if sdk is None:
+              raise SystemExit("Missing SDK metadata in bundle")
+          checks = {
+              "Package": (manifest.get("package"), "app.aftech.minddays"),
+              "Target SDK": (sdk.get(android + "targetSdkVersion"), "36"),
+              "Version name": (manifest.get(android + "versionName"), os.environ["BUILD_NAME"]),
+              "Version code": (manifest.get(android + "versionCode"), os.environ["BUILD_CODE"]),
+          }
+          print("### Validated Android App Bundle")
+          for label, (actual, expected) in checks.items():
+              if actual != expected:
+                  raise SystemExit(f"{label}: expected {expected}, found {actual}")
+              print(f"- {label}: {actual}")
+          minimum = int(sdk.get(android + "minSdkVersion", "0"))
+          if minimum < 24:
+              raise SystemExit(f"Unexpected min SDK: {minimum}")
+          print(f"- Min SDK: {minimum}")
+          permissions = sorted({
+              element.attrib[android + "name"]
+              for element in manifest
+              if element.tag.startswith("uses-permission")
+          })
+          print("- Merged permissions: " + ", ".join(permissions))
+          PY
+          sha256sum "$AAB" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: MindAndDays-Play-signed
