@@ -19,7 +19,8 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          # Android Lint's Kotlin parser uses java.util.List.removeLast (JDK 21).
+          java-version: '21'
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -45,7 +46,10 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
           unset ANDROID_KEYSTORE_BASE64
           keytool -list -keystore "$ANDROID_KEYSTORE_PATH" -storetype JKS -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          flutter config --jdk-dir="$JAVA_HOME"
           flutter create --platforms=android --org app.aftech --project-name minddays "${RUNNER_TEMP}/minddays"
+          (cd "$RUNNER_TEMP/minddays/android" && ./gradlew --version)
+          grep -E '^    id\("(com\.android\.application|org\.jetbrains\.kotlin\.android)"\)' "$RUNNER_TEMP/minddays/android/settings.gradle.kts" || true
           cp mobile/flutter/lib/*.dart "${RUNNER_TEMP}/minddays/lib/"
           node mobile/flutter/tools/art.mjs "${RUNNER_TEMP}/theme-svg" "${RUNNER_TEMP}/food-svg"
           mkdir -p "${RUNNER_TEMP}/minddays/assets/themes" "${RUNNER_TEMP}/minddays/assets/food"
