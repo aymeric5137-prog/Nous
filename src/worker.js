@@ -189,7 +189,12 @@ async function api(req,env,path,ctx){
    const id=crypto.randomUUID(),salt=random();
    await db(env,"INSERT INTO nous_users(id,email,name,salt,password_hash,created_at) VALUES(?,?,?,?,?,?)",id,email,data.name.trim(),salt,await passwordHash(data.password,salt),now).run();
    const token=await issueToken(env,id,"verify");
-   await mail(env,email,"Bienvenue dans Mind & Days","Vérifie ton adresse : "+ORIGIN+"/#verify="+token);
+   try{
+    await mail(env,email,"Bienvenue dans Mind & Days","Vérifie ton adresse : "+ORIGIN+"/#verify="+token);
+   }finally{
+    const alert=mail(env,"contact@aftech.app","[AF-Tech] Nouveau compte — Mind & Days",["Application : Mind & Days","Compte : "+email,"Identifiant : "+id,"Date : "+new Date(now).toISOString(),"Statut : adresse à vérifier"].join("\n")).catch(()=>console.warn("admin_signup_email_failed"));
+    if(ctx?.waitUntil)ctx.waitUntil(alert);else await alert;
+   }
   }
   return json({ok:true,message:"Si ton inscription est disponible, un lien de vérification est envoyé."});
  }
