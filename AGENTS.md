@@ -29,3 +29,5 @@
 - V26 : « Encore un petit moment » dans Outils > Enfants ; progression visuelle sans compte à rebours imposé à l’enfant, repère parent replié au démarrage, 1–15 min, étape suivante libre. Arrêter le minuteur à la fermeture et respecter la réduction des animations.
 
 - Identité visuelle V27 : privilégier les illustrations originales pastel des rubriques, sans réintroduire de sous-menus. Les émojis restent adaptés aux repères ponctuels (symptômes, actions, etc.). Préserver le dessin existant du cocon.
+
+- Alertes d’inscription AF-Tech : envoi serveur à contact@aftech.app sur création effective d’un compte, sans mot de passe ni jeton ; ne jamais bloquer l’inscription pour un échec d’alerte.
