@@ -127,3 +127,10 @@
 - V0.7 preview compilée avec succès : run 48543121293, artefact 16405411628. Parité web/Android encore incomplète (ANDROID_PARITY.md).
 - Utilisateur confirme les quatre secrets de signature et le secret Firebase release. Workflow distinct `.github/workflows/flutter-play-bundle.yml` ajouté, commit c442f967036d6b4ee8aba19b574d9294c6ff6c3b, run 48551024440. Package définitif app.aftech.minddays, cible API 36 minimum, min SDK 24 minimum. JKS d'importation alias minddays ; génération release, vérification JAR et comparaison certificat upload. VersionCode = run_number*100+run_attempt. Secrets non lus ni affichés. Pas d'envoi Google Play ; test interne soumis à validation et import manuel. Vérifier résultat du run et signature avant annoncer l'AAB.
 - Capture Cloudflare utilisateur confirme Ready pour d17eb6e8 (FCM serveur), réception mobile réelle reste à vérifier.
+
+## Distribution Play Android — 11 décembre 2026
+
+- Références de reprise : web `main` 2a2ef0e43e35b04018a2ce9854a88b42ef6624ac, branche Android initiale 3e87ea0727e5c1187e507e8e0271656532cf9cd7. À la reprise, 72 commits propres Android et 162 propres web. Pour l’audit des fonctionnalités du site, lire les sources au commit web. Aucune fusion web ou publication.
+- Le run 48551024440 a échoué dans `:firebase_core:lintVitalAnalyzeRelease` à cause d’un `NoSuchMethodError` sur `java.util.List.removeLast()` dans `JavaDocParser.parseDataItem`, sous Temurin 17. L’APK debug historique 48543121293 est vert et ne couvre pas ce contrôle de release. Correctif JDK 21 : d4ea5f1e36275344cf6c1c5b529de3fe167c85fa, run 48776958192.
+- Validation additionnelle signée (package, SDK cible 36, versions et permissions du manifeste via bundletool) : 5a2e248129015820172694dd63008861f6d42755, run 48777106187. Clé JKS et Firebase release réutilisés par Actions. Aucun changement sur la livraison FCM du Worker.
+- Points ouverts : test matériel et réception FCM réelle, parité, URL et parcours de suppression de compte, politique et déclarations. Voir ANDROID_PARITY.md et GOOGLE_PLAY.md.

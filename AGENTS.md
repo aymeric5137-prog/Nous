@@ -8,3 +8,5 @@
 - Ne jamais committer de mots de passe, jetons ou clés privées. Prévoir une signature de bêta stable pour les MAJ Android.
 
 - Flutter 0.6 : accès directs Quotidien et occasions via l’API V25, sans WebView. Respecter les cadeaux privés, pas de copie dans le panier quotidien. Ne pas publier stores sans accord.
+
+- Distribution Android : utiliser le workflow signé sur `flutter-android-preview` avec JDK 21 et Android Lint actif. Vérifier le manifeste AAB, le certificat d’importation et le code de version dans le dernier run avant de désigner un fichier à importer. Consulter GOOGLE_PLAY.md pour les déclarations, et ne jamais envoyer une release sur Play sans l’accord explicite de l’utilisateur.

@@ -48,3 +48,11 @@
 - [ ] Confirmer compilation 48551024440 et vérification de signature.
 - [ ] Importer manuellement l'AAB en test interne avec Play App Signing, après validation utilisateur ; ne pas publier en production sans accord.
 - [ ] Tester sur téléphone, poursuivre parité, vérifier conformité Play (données de santé, confidentialité, suppression de compte, Safe Place), conserver clé en lieu sûr. Les artefacts Actions du dépôt public ne sont pas un canal de test privé.
+
+## Reprise Play Android — 11 décembre 2026
+
+- [x] Diagnostiquer le crash JDK 17 dans le parseur Android Lint et passer le build Play à JDK 21.
+- [ ] Confirmer l’AAB signé et le manifeste dans le run 48777106187, puis vérifier l’artefact.
+- [ ] Tester sur appareil (solo + couple) les parcours du dossier GOOGLE_PLAY.md, dont livraison FCM après fermeture ordinaire, refus des permissions, retour système et persistance.
+- [ ] Préparer les URL publiques et le parcours de suppression de compte, finaliser Sécurité des données, santé et IARC selon la version distribuée.
+- [ ] Après accord explicite et fin des tests internes, préparer test fermé et accès production. Poursuivre les portages manquants de ANDROID_PARITY.md avant de promettre la parité.

@@ -47,3 +47,8 @@ Voir ANDROID_PARITY.md pour le tableau web/Android détaillé. Profil et associa
 ## Distribution Android
 - APK preview pour installation manuelle (package app.aftech.mind_days_preview).
 - AAB release signé pour Play Console (app.aftech.minddays), workflow distinct et signature vérifiée à chaque build réussi ; aucune publication automatique. Première compilation en cours.
+
+## Android Play — 11 décembre 2026
+
+- V0.7.0 conserve Flutter natif et ses écrans existants. La revue statique confirme inscription avec vérification e-mail, stockage sécurisé de session, météo approximative sur demande, retour par PopScope, icône Harmonie, utilisation des API du site et configuration client FCM.
+- Le web V27 reste plus complet. Safe Place, Vide-tête, boîte à outils et routines enfant, anti-gaspillage et médias restent à porter. Se reporter à ANDROID_PARITY.md pour les parcours partiels et à GOOGLE_PLAY.md pour les validations avant distribution. Réception FCM, synchronisation en situation réelle et installation sur appareil restent à confirmer.

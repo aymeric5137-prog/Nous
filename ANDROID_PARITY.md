@@ -28,3 +28,10 @@ Méthode : inspection du routeur web `src/app.js`, des contrats `src/worker.js` 
 Contrôle mécanique : 27 routes explicites dans screen(), dont Safe Place en attente, inspirations en consultation et santé partiel. Destinations sans écran associé : fridgeideas, tools, portrait. Certains hubs sont présents dans le code sans raccourci direct. Ajouter des routes réellement implémentées et vérifier leur accessibilité, ne pas maquiller les modules en utilisant une WebView.
 
 Critères de sortie : chaque fonction web a un parcours Android accessible et testable ; mêmes règles API et confidentialité ; scénarios sur compte de test solo et couple ; tests UI, erreurs réseau, cycle de vie, synchronisation, droits et notifications. La compilation seule ne valide pas ces critères.
+
+## Vérifications complémentaires — 11 décembre 2026
+
+- Le paquet Play est distinct de l’APK de prévisualisation. La session réutilise le jeton du stockage sécurisé puis vérifie `/api/me`. Les écrans empruntent les mêmes ressources serveur que le site. Le bouton retour est géré via `PopScope` dans les parcours d’authentification et de navigation. Ces éléments ont été vérifiés dans le code.
+- Météo — demande facultative de localisation au premier plan, coordonnées arrondies à deux décimales, possibilité de recherche manuelle. Le Worker transmet les coordonnées à Open-Meteo pour les prévisions.
+- Push — le client doit obtenir une configuration serveur, autoriser FCM et enregistrer le jeton de l’appareil avec la session. Le serveur envoie des notifications visibles par FCM HTTP v1. Aucune mesure de réception en arrière-plan ou processus fermé dans cet audit.
+- Safe Place est un écran d’attente. Le code V0.7 ne fournit pas la prise en charge du Vide-tête via la messagerie, ni les missions et routines enfants. Les notes sur le web et les dernières illustrations V27 restent des références de portage.
