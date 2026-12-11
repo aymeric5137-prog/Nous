@@ -219,3 +219,6 @@
 - L'utilisateur confirme avoir renseigné FIREBASE_ANDROID_CONFIG (GitHub) et FCM_SERVICE_ACCOUNT (Cloudflare). Valeurs privées non lues ni vérifiées.
 - Branche `native-push-ready` créée sur main 9e7e2a16099eff83298a722879ba6ecaffd0e35e : intégration de FCM aux notifications et rappels existants, migration D1 additive 0099, tests de validation et workflow isolé sans déploiement. Aucun changement de production. Contrôles serveur run 48541888823 ; résultats à confirmer.
 - Client Flutter branche `flutter-android-preview`, V0.6.1+7 : compilation obligatoire avec configuration Firebase mindanddays, package Android existant. Run 48541756974. Tester notification, permissions, fermeture et déconnexion après activation serveur. Fusion, migration et déploiement soumis à accord explicite.
+
+## 11 décembre 2026 — alerte administrative
+- Branche `feature/admin-signup-email` : envoi après insertion d’un compte neuf, envoi utilisateur prioritaire, alerte non bloquante via waitUntil. Aucun changement de production. Une panne de transport peut faire perdre l’alerte (pas de file de reprise).

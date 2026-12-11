@@ -37,3 +37,5 @@
 - V26 : Outils > Enfants > Encore un petit moment, compagnon visuel choisi, durée 1–15 min, prochaine étape libre, progression sans chiffres dans la scène enfant, repère et pause parent repliables. Session temporaire sans données persistées, fermeture arrête le minuteur.
 
 - V27 : cartes Quotidien, raccourcis Moi et outils illustrées par SVG locaux, avec dessins historiques réutilisés ; navigation directe et actions inchangées. Cocon et animations des missions conservés.
+
+- Alerte AF-Tech lors de la création d’un compte Mind & Days : adresse de compte, identifiant, date et statut en attente de vérification ; aucune donnée de santé, mot de passe ou jeton transmis. En préparation sur branche dédiée.
